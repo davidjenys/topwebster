@@ -1,13 +1,15 @@
 # Render Blueprint: BestWeby ve stávajícím workspace, 0 $ navíc (ADR 0002).
-# Databáze se NEvytváří: používá se samostatná databáze `bestweby` v existující instanci pokerprize-staging-db (docs/deployment.md).
+# Databáze se NEvytváří: samostatná databáze `bestweby` v existující instanci pokerprize-staging-db (scripts/bootstrap-db.sh).
+# Bez rootDir: build potřebuje sdílené soubory mimo apps/* (docs/legal, ceník). buildFilter hlídá, co spouští deploy.
 services:
   - type: web
     name: bestweby-web
     runtime: static
-    rootDir: apps/web
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
+    buildCommand: cd apps/web && npm ci && npm run build
+    staticPublishPath: apps/web/dist
     pullRequestPreviewsEnabled: false
+    buildFilter:
+      paths: [apps/web/**, docs/legal/**, apps/api/src/pricing.data.json]
     headers:
       - path: /*
         name: Strict-Transport-Security
@@ -20,46 +22,73 @@ services:
         value: strict-origin-when-cross-origin
       - path: /*
         name: Permissions-Policy
-        value: camera=(), microphone=(), geolocation=(), interest-cohort=()
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.bestweby.cz; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.bestweby.cz"
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.bestweby.cz; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
       - path: /_astro/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
-    routes:
-      - type: rewrite
-        source: /
-        destination: /index.html
+      - path: /*/nabidka/*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*/nabidka/*
+        name: Cache-Control
+        value: no-store
 
   - type: web
     name: bestweby-api
     runtime: node
     plan: free
     region: frankfurt
-    rootDir: apps/api
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
+    buildCommand: cd apps/api && npm ci && npm run build
+    startCommand: cd apps/api && npm start
     healthCheckPath: /health
     autoDeploy: true
+    buildFilter:
+      paths: [apps/api/**, docs/legal/**]
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: NODE_VERSION
         value: "22"
+      - key: BRAND_NAME
+        value: BestWeby
       - key: CHAT_MODEL
         value: claude-haiku-5-5
       - key: CLAUDE_MONTHLY_BUDGET_EUR
         value: "20"
       - key: ALLOWED_ORIGINS
-        value: https://bestweby.cz,https://bestweby.com
+        value: https://bestweby.cz,https://www.bestweby.cz
+      - key: PUBLIC_WEB_URL
+        value: https://bestweby.cz
       - key: PUBLIC_API_URL
         value: https://api.bestweby.cz
+      - key: MAIL_FROM
+        value: BestWeby <objednavky@bestweby.cz>
+      - key: MAIL_REPLY_TO
+        value: info@bestweby.cz
+      - key: GITHUB_REPO
+        value: davidjenys/bestweby
       - key: SIGNING_SECRET
         generateValue: true
       - key: ADMIN_TOKEN
         generateValue: true
-      - key: DATABASE_URL
+      - key: WEBHOOK_SECRET_FAKTUROID
+        generateValue: true
+      # Doplní Dave v Render → Environment (nikdy do gitu):
+      - key: DATABASE_URL          # interní URL databáze bestweby (výstup scripts/bootstrap-db.sh)
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: ANTHROPIC_API_KEY     # chat; bez klíče běží formulářový režim
+        sync: false
+      - key: MAIL_API_KEY          # Resend; bez klíče se e-maily neodesílají
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: NTFY_TOPIC            # náhodný název tématu pro push alerty (SEV1/2)
         sync: false
       - key: FAKTUROID_SLUG
         sync: false
@@ -67,13 +96,5 @@ services:
         sync: false
       - key: FAKTUROID_CLIENT_SECRET
         sync: false
-      - key: MAIL_API_KEY
+      - key: GITHUB_DISPATCH_TOKEN # fine-grained PAT jen na repo bestweby, oprávnění Contents: read/write (repository_dispatch)
         sync: false
-      - key: MAIL_FROM
-        value: BestWeby <objednavky@bestweby.cz>
-      - key: OWNER_EMAIL
-        sync: false
-      - key: NTFY_TOPIC
-        sync: false
-      - key: WEBHOOK_SECRET_FAKTUROID
-        generateValue: true

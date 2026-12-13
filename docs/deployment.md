@@ -1,43 +1,39 @@
 # Nasazení na Render: 0 $ navíc
 
-Stávající Render workspace („My Workspace“) obsahuje dvě placené služby Starter a dvě instance Postgres Basic 256 MB.
-BestWeby se do něj vejde bez nových placených zdrojů (viz ADR 0002).
+Stávající Render workspace („My Workspace“) má placené služby a instanci Postgres `pokerprize-staging-db` (Basic 256 MB, Frankfurt).
+BestWeby se do něj vejde bez nových placených zdrojů (ADR 0002).
 
 | Zdroj | Typ na Renderu | Cena | Poznámka |
 |---|---|---|---|
 | `bestweby-web` | Static Site | 0 $ | Astro build, CDN, vlastní doména, TLS zdarma |
-| `bestweby-api` | Web Service, plán **Free**, Frankfurt | 0 $ | Využívá 750 volných instance-hodin workspace (nyní nevyužité) |
-| DB `bestweby` | nová **databáze** uvnitř stávající instance `pokerprize-staging-db` (Frankfurt) | 0 $ | Vlastní role a heslo, žádný přístup k datům Pokerprize |
-| Projekt „BestWeby“ | Render Project | 0 $ | Jen organizační složka v témže workspace, fakturace zůstává jedna |
+| `bestweby-api` | Web Service **Free**, Frankfurt | 0 $ | volné instance-hodiny workspace; migrace DB při startu |
+| DB `bestweby` | databáze uvnitř `pokerprize-staging-db` | 0 $ | vlastní role a heslo, k datům Pokerprize nemá přístup (ověřeno testem) |
 
-## Kroky (jednorázově, cca 30 minut)
-1. **Projekt:** Render Dashboard → New → Project „BestWeby“, prostředí `production`.
-2. **Databáze** (v Shellu instance `pokerprize-staging-db` nebo přes `psql` s externím URL):
-   ```sql
-   CREATE ROLE bestweby LOGIN PASSWORD '<silné-heslo>';
-   CREATE DATABASE bestweby OWNER bestweby;
-   REVOKE ALL ON DATABASE bestweby FROM PUBLIC;
-   REVOKE CONNECT ON DATABASE pokerprize_staging FROM bestweby;
-   ```
-   Pak `psql "<url-na-db-bestweby>" -f apps/api/db/schema.sql`.
-3. **Blueprint:** New → Blueprint → tento repozitář (`render.yaml`). Vytvoří `bestweby-web` a `bestweby-api` (Free).
-4. **Env proměnné** `bestweby-api` (Render → Environment, nikdy do gitu):
-   `DATABASE_URL`, `ANTHROPIC_API_KEY`, `CLAUDE_MONTHLY_BUDGET_EUR=20`, `FAKTUROID_CLIENT_ID`, `FAKTUROID_CLIENT_SECRET`,
-   `FAKTUROID_SLUG`, `MAIL_API_KEY`, `MAIL_FROM=objednavky@bestweby.cz`, `OWNER_EMAIL`, `NTFY_TOPIC`,
-   `SIGNING_SECRET` (32+ náhodných bajtů), `ALLOWED_ORIGINS=https://bestweby.cz,https://bestweby.com`.
-5. **Domény:** `bestweby.cz` a `bestweby.com` → `bestweby-web`, `api.bestweby.cz` → `bestweby-api`. DNS na Cloudflare (bez proxy pro Render TLS).
-6. **Probouzení free API:** web při načtení stránky zavolá `GET /health` (`navigator.sendBeacon` / `fetch` keepalive)
-   a chat začíná volbami v prohlížeči, takže studený start (~1 min) uživatel nevidí. Externí uptime monitor
-   (bezplatný tarif, interval 5 min) drží službu vzhůru i v noci kvůli webhookům a zároveň slouží pro alerty SEV1.
-   Spotřeba ~744 h z 750 volných hodin.
-7. **GitHub Secrets** pro agentní workflow: `ANTHROPIC_API_KEY`, `RENDER_API_KEY` (jen čtení metrik/logů), `API_ADMIN_TOKEN`.
+## Kroky (jednorázově, cca 30 minut; Claude zvládne body 2, 3 a 6 sám, jakmile existuje repozitář)
+1. **GitHub:** prázdné privátní repo `davidjenys/bestweby` (bez README). Kód do něj nahraje Claude.
+2. **Databáze:** Render → `pokerprize-staging` → Shell → vlož obsah `scripts/bootstrap-db.sh` → zkopíruj vypsané `DATABASE_URL`.
+3. **Blueprint:** Render → New → Blueprint → repo `bestweby` (`render.yaml`). Vytvoří `bestweby-web` a `bestweby-api` (Free).
+4. **Env `bestweby-api`** (Render → Environment, nikdy do gitu): `DATABASE_URL` (z kroku 2), `OWNER_EMAIL`,
+   `MAIL_API_KEY` (Resend), `ANTHROPIC_API_KEY`, `NTFY_TOPIC`, `FAKTUROID_SLUG/CLIENT_ID/CLIENT_SECRET`, `GITHUB_DISPATCH_TOKEN`.
+   `SIGNING_SECRET`, `ADMIN_TOKEN`, `WEBHOOK_SECRET_FAKTUROID` vygeneruje Render. Chybějící integrace API nevypne, jen danou funkci
+   (chat → formulář, e-maily → log), a hlásí je v `/admin/metrics`.
+5. **Domény:** `bestweby.cz` + `www` → `bestweby-web`, `api.bestweby.cz` → `bestweby-api`. DNS: CNAME/ALIAS dle Renderu.
+   E-mail: Resend → ověřit doménu (SPF, DKIM, DMARC `p=quarantine`).
+6. **Fakturoid:** Nastavení → Webhooky → URL `https://api.bestweby.cz/webhooks/fakturoid`, autorizační hlavička
+   `Bearer <WEBHOOK_SECRET_FAKTUROID>`, události „faktura zaplacena“ a „proforma zaplacena“.
+7. **Probouzení:** web volá `GET /health` při načtení; externí uptime monitor (zdarma, interval 5 min) na `https://api.bestweby.cz/health`
+   drží API vzhůru kvůli webhookům a slouží pro alert SEV1. Spotřeba ~744 h z 750 volných hodin.
+8. **GitHub Secrets** pro agenty: `ANTHROPIC_API_KEY`, `API_ADMIN_TOKEN` (= `ADMIN_TOKEN` z Renderu), `RENDER_API_KEY` (jen čtení).
+9. **Před spuštěním webu (G2):** `npm run legal:check` v `apps/web` musí hlásit 0 míst `[DOPLNIT]` (sídlo, datum VOP, DPA).
+   Bez toho API odmítne vystavit nabídku (`contract_has_placeholders`), takže se nic nepodepíše s neúplnou smlouvou.
 
 ## Rizika a kdy přejít na placené
 | Riziko | Dopad | Spouštěč přechodu |
 |---|---|---|
-| Free služba může být kdykoli restartována | krátký výpadek chatu | > 3 výpadky SEV2 za měsíc → Starter (7 $) |
+| Free služba se uspí / restartuje | probuzení ~1 min, chat mezitím ukáže formulář | > 3 výpadky SEV2 za měsíc → Starter (7 $) |
 | DB sdílí výkon s Pokerprize staging | zpomalení při zátěži | p95 dotazu > 300 ms |
-| Zrušení `pokerprize-staging-db` | ztráta dat BestWeby | **před zrušením instance vždy `pg_dump bestweby`** (runbook) |
+| Zrušení `pokerprize-staging-db` | ztráta dat BestWeby | **před zrušením instance vždy export databáze `bestweby`** (runbook) |
 | Volné hodiny spotřebuje jiná free služba | API usne | alert z uptime monitoru |
 
-Zálohy: GitHub Action `backup.yml` jednou denně spustí `pg_dump` databáze `bestweby`, zašifruje ho (age) a uloží jako artefakt na 30 dní (zdarma).
+Zálohy: placené instance Postgres mají na Renderu obnovu k bodu v čase (PITR; ověř v Dashboardu → databáze → Recovery). Volitelná šifrovaná záloha navíc: job `backup`
+v `ops-report.yml` (zapnout proměnnou `BACKUP_ENABLED=true`; vyžaduje externí přístup k DB z GitHub Actions).

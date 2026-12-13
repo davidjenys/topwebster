@@ -1,9 +1,10 @@
 name: Agent pipeline
-# Orchestrátor zakázek (ADR 0011). Běží každých 15 minut a hned po webhooku (repository_dispatch z API).
+# Orchestrátor zakázek (ADR 0011). Okamžitě po události (repository_dispatch z API) + pojistka podle plánu.
+# Interval je zvolený kvůli bezplatnému limitu 2 000 min/měsíc pro privátní repa (~600 min/měsíc na kontroly).
 on:
   schedule:
-    - cron: "*/15 6-21 * * *"   # přes den každých 15 min (UTC)
-    - cron: "0 0-5,22-23 * * *"  # v noci jednou za hodinu
+    - cron: "*/30 6-20 * * *"   # přes den každých 30 min (UTC)
+    - cron: "0 */3 * * *"        # v noci jednou za 3 h
   repository_dispatch:
     types: [order-event]
   workflow_dispatch:
@@ -25,7 +26,8 @@ jobs:
           API: https://api.bestweby.cz
           TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
         run: |
-          n=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/orders?needs_action=true" | jq 'length')
+          # Free API může spát: první volání ho probudí (až ~60 s).
+          n=$(curl -fsS --retry 4 --retry-delay 15 --retry-all-errors -H "Authorization: Bearer $TOKEN" "$API/admin/orders?needs_action=true" | jq 'length')
           echo "pending=$n" >> "$GITHUB_OUTPUT"
       - name: Spustit orchestrátora (Claude Code)
         if: steps.check.outputs.pending != '0'
@@ -44,5 +46,6 @@ jobs:
         if: always()
         run: |
           git config user.name "bestweby-bot"; git config user.email "bot@bestweby.cz"
+          # Do gitu jen záznamy bez osobních údajů (CLAUDE.md). Kontaktní údaje zůstávají v API.
           git add runs orders 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "agent run $(date -u +%FT%TZ)" && git push)

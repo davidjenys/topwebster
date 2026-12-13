@@ -10,9 +10,9 @@ API pro faktury běží přes `apps/api/src/lib/fakturoid.ts`. Agent volá jen n
 | Akce | Endpoint | Poznámka |
 |---|---|---|
 | Zálohová faktura 50 % | `POST /admin/orders/<ID>/invoice {kind:"deposit"}` | idempotentní, VS = číslo zakázky |
-| Konečná faktura 50 % | `POST /admin/orders/<ID>/invoice {kind:"final"}` | odečte zálohu |
+| Konečná faktura | `POST /admin/orders/<ID>/invoice {kind:"final"}` | doplatek = cena − záloha, jen ve stavu LAUNCHED |
 | Stav plateb | `GET /admin/invoices?status=open` | |
-| Upomínka | `POST /admin/invoices/<id>/remind` | D+7, D+14 (šablona v jazyce klienta) |
+| Upomínka | `POST /admin/invoices/<id>/remind` | po splatnosti, max. 3, odstup ≥ 6 dní; odpověď `recommend: "G4"` po 21 dnech |
 
 Kontroly před vystavením:
 - Klient má fakturační údaje (název, adresa, IČO/DIČ u firmy). Chybí → sales-manager si je vyžádá.
