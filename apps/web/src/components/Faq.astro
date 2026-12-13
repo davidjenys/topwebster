@@ -1,0 +1,17 @@
+---
+import type { T } from '../i18n/t';
+interface Props { t: T }
+const { t } = Astro.props;
+const items = [1, 2, 3, 4, 5, 6].map((n) => ({ q: t(`faq.q${n}`), a: t(`faq.a${n}`) }));
+---
+<section id="faq" class="card" aria-labelledby="faq-h">
+  <h2 id="faq-h">{t('faq.title')}</h2>
+  <div class="faq">
+    {items.map((i) => (
+      <details>
+        <summary>{i.q}</summary>
+        <p>{i.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

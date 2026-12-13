@@ -16,7 +16,9 @@ export function createApp() {
 
   app.use('*', secureHeaders({
     contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"], formAction: ["'self'"], baseUri: ["'none'"] },
-    strictTransportSecurity: 'max-age=63072000; includeSubDomains'
+    strictTransportSecurity: 'max-age=63072000; includeSubDomains',
+    // Web (jiný origin) volá /health v režimu no-cors kvůli probuzení; CORP same-origin by ho blokoval.
+    crossOriginResourcePolicy: 'cross-site'
   }));
   // Velikost těla: veřejné endpointy 32 kB, admin (smlouvy, reporty) 512 kB.
   const tooLarge = (c: { json: (b: unknown, s: 413) => Response }) => c.json({ error: 'too_large' }, 413);

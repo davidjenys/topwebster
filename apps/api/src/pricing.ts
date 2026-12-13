@@ -1,18 +1,12 @@
 // Zdroj pravdy pro ceny. Chatbot ani agenti si ceny nevymýšlejí, berou je odsud (ADR 0004, OQ-05).
+import data from './pricing.data.json' with { type: 'json' };
+
 export type PackageId = 'vizitka' | 'firemni' | 'system';
 
-export const PACKAGES: Record<PackageId, { name: string; priceEur: number; weeks: [number, number]; pages: number; langs: number }> = {
-  vizitka: { name: 'Vizitka', priceEur: 590, weeks: [1, 2], pages: 3, langs: 1 },
-  firemni: { name: 'Firemní web', priceEur: 990, weeks: [2, 3], pages: 8, langs: 2 },
-  system: { name: 'Webový systém', priceEur: 1490, weeks: [3, 6], pages: 10, langs: 2 }
-};
+export const PACKAGES: Record<PackageId, { name: string; priceEur: number; weeks: [number, number]; pages: number; langs: number }> =
+  data.packages as Record<PackageId, { name: string; priceEur: number; weeks: [number, number]; pages: number; langs: number }>;
 
-export const EXTRAS = {
-  extraLanguage: 90,
-  extraPage: 60,
-  maintenanceMonthly: 29,
-  rushSurchargePct: 20 // termín kratší než dolní hranice balíčku
-} as const;
+export const EXTRAS = data.extras;
 
 export interface QuoteInput {
   pkg: PackageId;

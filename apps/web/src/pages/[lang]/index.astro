@@ -1,7 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Pricing from '../../components/Pricing.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Reviews from '../../components/Reviews.astro';
 import { LOCALES } from '../../i18n/locales.mjs';
 import { useT } from '../../i18n/t';
+import { SITE } from '../../site.mjs';
 
 export function getStaticPaths() {
   return LOCALES.map((l) => ({ params: { lang: l.code } }));
@@ -9,26 +14,71 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: string };
 const t = useT(lang);
 const steps = [1, 2, 3, 4, 5].map((n) => t(`steps.${n}`));
+const facts = t('hero.facts').split('|');
+const seoPoints = t('seo.points').split('|');
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({ '@type': 'Question', name: t(`faq.q${n}`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.a${n}`) } }))
+};
 ---
-<Base lang={lang}>
+<Base lang={lang} jsonLd={[faqLd]}>
   <section class="hero" id="top">
     <p class="eyebrow">{t('hero.eyebrow')}</p>
     <h1>{t('hero.title1')} <mark>{t('hero.title2')}</mark></h1>
     <p class="lead">{t('hero.sub')}</p>
     <p class="ctas"><a class="btn" href="#poptavka">{t('cta.quote')} →</a> <a class="btn ghost" href="#ukazky">{t('cta.work')}</a></p>
+    <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>
   </section>
 
-  <section id="proces" class="card">
-    <h2>{t('adv1.title')}</h2>
+  <section id="sluzby" aria-labelledby="sluzby-h">
+    <h2 id="sluzby-h" class="section-h">{t('services.title')}</h2>
+    <div class="bento">
+      {[1, 2, 3].map((n) => (
+        <article class={`tile t${n}`}>
+          <h3>{t(`services.${n}.title`)}</h3>
+          <p>{t(`services.${n}.text`)}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="proces" class="card" aria-labelledby="proces-h">
+    <h2 id="proces-h">{t('adv1.title')}</h2>
     <p>{t('adv1.text')}</p>
-    <ol class="steps">{steps.map((s, i) => <li class={i === 2 || i === 3 ? 'review' : ''}>{s}</li>)}</ol>
+    <ol class="steps">{steps.map((s, i) => <li class={i === 2 || i === 3 ? 'review' : ''}>{s}{(i === 2 || i === 3) && <span class="tag">↻ {t('steps.review')}</span>}</li>)}</ol>
   </section>
 
-  <section class="card accent">
-    <h2>{t('adv2.title')}</h2>
+  <section class="card accent" aria-labelledby="adv2-h">
+    <h2 id="adv2-h">{t('adv2.title')}</h2>
     <p>{t('adv2.text')}</p>
   </section>
 
-  <!-- Další sekce (SEO, ukázky, ceník, recenze, FAQ, poptávka) podle schváleného designu: docs/design/directions.md -->
-  <section id="poptavka" class="card"><h2>{t('cta.quote')}</h2><p><a href="mailto:info@bestweby.cz">info@bestweby.cz</a></p></section>
+  <section class="card dark" aria-labelledby="seo-h">
+    <h2 id="seo-h">{t('seo.title')}</h2>
+    <p>{t('seo.text')}</p>
+    <ul class="ticks two">{seoPoints.map((p) => <li>{p}</li>)}</ul>
+    <pre class="code" aria-hidden="true"><code># llms.txt
+&gt; {SITE.brand}: {t('hero.title1')} {t('hero.title2')}
+- sitemap.xml · schema.org · hreflang</code></pre>
+  </section>
+
+  <section id="ukazky" class="card" aria-labelledby="work-h">
+    <h2 id="work-h">{t('work.title')}</h2>
+    <p>{t('work.text')}</p>
+    <ul class="work">
+      {SITE.work.map((w) => (
+        <li>
+          <h3>{w.name}</h3>
+          <p>{t(w.key)}</p>
+          <a href={w.url} rel="noopener">{t('work.visit')} ↗</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Pricing t={t} lang={lang} />
+  <Reviews t={t} lang={lang} />
+  <Faq t={t} />
+  <LeadForm t={t} lang={lang} />
 </Base>

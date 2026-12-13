@@ -9,11 +9,13 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "i18n:check": "node scripts/i18n-check.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "legal:check": "node scripts/legal-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.1"
+    "astro": "^7.5.1",
+    "marked": "^18.4.1"
   },
   "devDependencies": {
     "flag-icons": "^7.2.3"

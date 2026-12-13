@@ -1,0 +1,32 @@
+---
+import type { T } from '../i18n/t';
+import { SITE } from '../site.mjs';
+interface Props { t: T; lang: string }
+const { t, lang } = Astro.props;
+const msgs = { ok: t('reviews.form.ok'), err: t('reviews.form.err'), verified: t('reviews.verified') };
+---
+<section id="recenze" class="card" aria-labelledby="rev-h">
+  <h2 id="rev-h">{t('reviews.title')}</h2>
+  <div id="reviews" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)}>
+    <p class="muted" id="reviews-empty">{t('reviews.empty')} <a href={`/${lang}/zasady-recenzi/`}>{t('reviews.policy')}</a></p>
+    <ul id="reviews-list" class="reviews"></ul>
+  </div>
+  <details class="review-form">
+    <summary>{t('reviews.form.title')}</summary>
+    <form id="review-form" novalidate>
+      <div class="row">
+        <label>{t('reviews.form.code')}<input name="orderCode" required pattern="BW-\d{4}-\d{4}" placeholder="BW-2027-0001" /></label>
+        <label>{t('reviews.form.email')}<input name="email" type="email" required autocomplete="email" /></label>
+      </div>
+      <fieldset class="stars">
+        <legend>{t('reviews.form.rating')}</legend>
+        {[5, 4, 3, 2, 1].map((n) => <label><input type="radio" name="rating" value={n} required checked={n === 5} /> {'★'.repeat(n)}<span class="sr-only"> {n}/5</span></label>)}
+      </fieldset>
+      <label>{t('reviews.form.body')}<textarea name="body" required minlength="10" maxlength="2000" rows="4"></textarea></label>
+      <label>{t('reviews.form.name')}<input name="displayName" maxlength="80" /></label>
+      <button class="btn" type="submit">{t('reviews.form.submit')}</button>
+      <p id="review-status" role="status" aria-live="polite"></p>
+    </form>
+  </details>
+</section>
+<script is:inline src="/reviews.js" defer></script>

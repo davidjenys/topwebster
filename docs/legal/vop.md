@@ -39,7 +39,7 @@ Pokud objednatel do 10 dní nesdělí vady bránící užívání, má se za to,
 6.3 Zhotovitel smí dílo uvádět ve svém portfoliu, pokud objednatel nevysloví nesouhlas.
 
 ## 7. Odpovědnost za vady a záruka
-7.1 Zhotovitel odstraní bezplatně vady díla nahlášené do 30 dní od předání (do [DOPLNIT, OQ-16] dní).
+7.1 Zhotovitel odstraní bezplatně vady díla nahlášené do 30 dní od předání (OQ-16).
 7.2 Zhotovitel neodpovídá za vady způsobené zásahy třetích osob, změnou hostingu, aktualizacemi služeb třetích stran nebo podklady objednatele.
 7.3 B2C: spotřebitel má práva z vadného plnění dle § 2615 a násl. občanského zákoníku.
 7.4 Celková náhrada škody vůči podnikateli je omezena cenou díla, ledaže byla škoda způsobena úmyslně nebo hrubou nedbalostí.
@@ -54,9 +54,18 @@ Pokud objednatel do 10 dní nesdělí vady bránící užívání, má se za to,
 
 ## 10. Závěrečná ustanovení
 10.1 Vztahy se řídí právem České republiky. Spotřebiteli tím nejsou odňata práva dle práva státu jeho bydliště.
-10.2 Spory s podnikateli rozhoduje věcně příslušný soud dle sídla zhotovitele. Spotřebitel se může obrátit na ČOI (adr.coi.cz)
-nebo na platformu ODR (ec.europa.eu/consumers/odr).
+10.2 Spory s podnikateli rozhoduje věcně příslušný soud dle sídla zhotovitele. Spotřebitel se může obrátit na Českou obchodní
+inspekci jako subjekt mimosoudního řešení spotřebitelských sporů (adr.coi.cz).
 10.3 Zhotovitel může VOP měnit; pro již uzavřené smlouvy platí znění účinné v době jejich uzavření.
 
 ---
-Příloha: Formulář pro odstoupení od smlouvy (B2C) [DOPLNIT ze vzoru dle nařízení vlády č. 363/2013 Sb.]
+## Příloha: Formulář pro odstoupení od smlouvy (B2C)
+(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy; vzor dle nařízení vlády č. 363/2013 Sb.)
+
+- Adresát: Ing. David Jenyš, IČO 05168791, e-mail info@bestweby.cz
+- Oznamuji, že tímto odstupuji od smlouvy o dílo (tvorba webových stránek), číslo zakázky: …
+- Datum uzavření smlouvy: …
+- Jméno a příjmení spotřebitele: …
+- Adresa spotřebitele: …
+- Podpis spotřebitele (pouze pokud je tento formulář zasílán v listinné podobě): …
+- Datum: …

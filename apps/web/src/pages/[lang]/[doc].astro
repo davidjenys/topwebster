@@ -1,0 +1,28 @@
+---
+// Právní dokumenty z docs/legal (jeden zdroj pravdy, revize advokátem). Závazné je české znění (docs/legal/README.md).
+import { marked } from 'marked';
+import Base from '../../layouts/Base.astro';
+import { LOCALES } from '../../i18n/locales.mjs';
+import { useT } from '../../i18n/t';
+import { DOCS } from '../../legal.mjs';
+
+const sources = import.meta.glob<string>('../../../../../docs/legal/*.md', { query: '?raw', import: 'default', eager: true });
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) => Object.keys(DOCS).map((doc) => ({ params: { lang: l.code, doc } })));
+}
+const { lang, doc } = Astro.params as { lang: string; doc: string };
+const t = useT(lang);
+const d = DOCS[doc as keyof typeof DOCS];
+const md = Object.entries(sources).find(([path]) => path.endsWith(`/${d.file}`))![1];
+// Zdroj je náš repozitář (důvěryhodný), přesto HTML v Markdownu zakazujeme; nevyplněná místa jsou vidět.
+const html = (marked.parse(md.replace(/</g, '&lt;'), { async: false }) as string)
+  .replace(/\[DOPLNIT[^\]]*\]/g, (m) => `<mark class="todo">${m}</mark>`);
+---
+<Base lang={lang} path={`${doc}/`} title={t(d.key)}>
+  <article class="card legal" lang="cs">
+    {lang !== 'cs' && <p class="notice" lang={lang}>{t('legal.binding')}</p>}
+    <Fragment set:html={html} />
+    <p lang={lang}><a href={`/${lang}/`}>← {t('legal.back')}</a></p>
+  </article>
+</Base>

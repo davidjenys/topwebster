@@ -16,7 +16,7 @@
 - Render Services, Inc. (hosting, region EU Frankfurt)
 - Anthropic (AI asistent pro zpracování poptávky; obsah chatu se nepoužívá k trénování modelů dle podmínek API) [DOPLNIT ověřit aktuální podmínky a DPA]
 - Fakturoid s.r.o. (fakturace)
-- [DOPLNIT poskytovatel e-mailu] (odesílání e-mailů)
+- Resend, Inc. (odesílání transakčních e-mailů) [DOPLNIT ověřit DPA a předání do USA]
 - Cloudflare, Inc. (DNS a přeposílání e-mailů)
 - GitHub, Inc. (správa zdrojového kódu a automatizace; osobní údaje klientů se v repozitáři neukládají)
 

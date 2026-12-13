@@ -1,0 +1,56 @@
+---
+// Stránka nabídky (ADR 0005). Token je ve fragmentu URL (#…): neodchází na server webu ani v hlavičce Referer.
+import Base from '../../../layouts/Base.astro';
+import { LOCALES } from '../../../i18n/locales.mjs';
+import { useT } from '../../../i18n/t';
+import { SITE } from '../../../site.mjs';
+
+export function getStaticPaths() {
+  return LOCALES.map((l) => ({ params: { lang: l.code } }));
+}
+const { lang } = Astro.params as { lang: string };
+const t = useT(lang);
+const keys = ['loading', 'invalid', 'accepted', 'notAcceptable', 'for', 'item', 'qty', 'price', 'total', 'deposit', 'weeks', 'validUntil', 'contract', 'hash', 'codeSent', 'wrong', 'error'];
+const msgs = {
+  ...Object.fromEntries(keys.map((k) => [k, t(`quote.${k}`, { email: SITE.email })])),
+  // Názvy položek z API (česky) → jazyk stránky.
+  names: {
+    Vizitka: t('pricing.vizitka.name'), 'Firemní web': t('pricing.firemni.name'), 'Webový systém': t('pricing.system.name'),
+    'Stránka navíc': t('quote.extraPage'), 'Jazyková verze navíc': t('quote.extraLang'), 'Expresní termín': t('quote.rush')
+  }
+};
+---
+<Base lang={lang} path="nabidka/" title={t('quote.title')} noindex chat={false}>
+  <section class="card quote" aria-labelledby="q-h">
+    <h1 id="q-h">{t('quote.title')}</h1>
+    <div id="quote" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)}>
+      <p id="q-status" role="status" aria-live="polite">{t('quote.loading')}</p>
+      <div id="q-body" hidden>
+        <p id="q-for" class="muted"></p>
+        <table class="q-table">
+          <thead><tr><th scope="col">{t('quote.item')}</th><th scope="col">{t('quote.qty')}</th><th scope="col">{t('quote.price')}</th></tr></thead>
+          <tbody id="q-lines"></tbody>
+          <tfoot>
+            <tr><th scope="row" colspan="2">{t('quote.total')}</th><td id="q-total"></td></tr>
+            <tr><th scope="row" colspan="2">{t('quote.deposit')}</th><td id="q-deposit"></td></tr>
+          </tfoot>
+        </table>
+        <p id="q-weeks"></p>
+        <p id="q-valid" class="muted"></p>
+        <h2>{t('quote.contract')}</h2>
+        <div id="q-contract" class="contract" tabindex="0"></div>
+        <p class="muted small">{t('quote.hash')}: <code id="q-hash"></code></p>
+        <form id="q-accept">
+          <label class="check"><input type="checkbox" name="agreeTerms" required /> <span>{t('quote.agreeTerms')} <a href={`/${lang}/obchodni-podminky/`} target="_blank" rel="noopener">{t('legal.terms')}</a></span></label>
+          <label class="check"><input type="checkbox" name="agreeContract" required /> <span>{t('quote.agreeContract')}</span></label>
+          <button class="btn" type="submit">{t('quote.sendCode')}</button>
+        </form>
+        <form id="q-confirm" hidden>
+          <label>{t('quote.code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required /></label>
+          <button class="btn" type="submit">{t('quote.confirm')}</button>
+        </form>
+      </div>
+    </div>
+  </section>
+  <script is:inline src="/quote.js" defer></script>
+</Base>

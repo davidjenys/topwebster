@@ -3,6 +3,9 @@
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const base = process.env.TEST_DATABASE_URL;
 const skip = !base && 'TEST_DATABASE_URL není nastaveno';
@@ -27,7 +30,14 @@ before(async () => {
   await admin.end();
   const u = new URL(base!);
   u.pathname = `/${dbName}`;
+  // Vyplněná kopie právních šablon (v repu zůstávají [DOPLNIT] pro Davea).
+  const legal = mkdtempSync(join(tmpdir(), 'legal-'));
+  for (const f of ['smlouva-o-dilo.md', 'vop.md']) {
+    const src = readFileSync(new URL(`../../../docs/legal/${f}`, import.meta.url), 'utf8');
+    writeFileSync(join(legal, f), src.replace(/\[DOPLNIT[^\]]*\]/g, 'Testovací 1, 602 00 Brno').replace('Účinné od Testovací 1, 602 00 Brno', 'Účinné od 1. 1. 2027'));
+  }
   Object.assign(process.env, {
+    LEGAL_DIR: legal,
     NODE_ENV: 'test', DATABASE_URL: u.toString(), SIGNING_SECRET: 's'.repeat(40), ADMIN_TOKEN: ADMIN,
     WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://bestweby.cz',
     FAKTUROID_SLUG: 'test', FAKTUROID_CLIENT_ID: 'id', FAKTUROID_CLIENT_SECRET: 'secret', PUBLIC_WEB_URL: 'https://bestweby.cz'
@@ -76,7 +86,7 @@ const lead = (over: Record<string, unknown> = {}) => ({
   kind: 'presentation', purpose: 'Web pro truhlářství', name: 'Jana Nováková', email: 'jana@example.com',
   country: 'CZ', consent: true, lang: 'cs', ...over
 });
-const CONTRACT = '# Smlouva o dílo\n\n' + 'Ustanovení smlouvy o dílo mezi zhotovitelem a objednatelem. '.repeat(10);
+const BILLING = { billing: { street: 'Masarykova 1', city: 'Brno', zip: '60200' } };
 const lastMail = (to: string) => [...outbox].reverse().find((m) => m.to === to)!;
 const status = async (id: string) => (await (await adm(`/orders/${id}`)).json()).status as string;
 async function go(id: string, ...states: string[]) {
@@ -124,9 +134,11 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
   const detail = await (await adm(`/orders/${id}`)).json();
   assert.equal(detail.email, 'f***@example.com', 'agent vidí jen maskovaný e-mail');
   await go(id, 'BRIEFING', 'QUOTE_DRAFT');
-  assert.equal((await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2, contractMarkdown: 'krátká' })).status, 400);
-  assert.equal((await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2, contractMarkdown: CONTRACT + '[DOPLNIT: sídlo]' })).status, 422);
-  const qt = await (await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2, contractMarkdown: CONTRACT })).json();
+  assert.equal((await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2 })).status, 422, 'bez fakturační adresy nelze');
+  assert.equal((await adm(`/orders/${id}`, BILLING, 'PATCH')).status, 200);
+  const special = await (await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2, specialTerms: 'Sleva 10 %' })).json();
+  assert.equal(special.autoApproved, false, 'zvláštní ujednání vždy přes G1');
+  const qt = await (await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 6, langs: 2, languages: ['cs', 'en'] })).json();
   assert.equal(qt.quote.totalEur, 990);
   assert.equal(qt.autoApproved, true);
   assert.equal(JSON.stringify(qt).includes('nabidka'), false, 'odkaz k přijetí nikdy nevrací agentům');
@@ -136,7 +148,10 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
 
   const view = await (await app.request('/public/quotes/view', json({ token }))).json();
   assert.equal(view.acceptable, true);
-  assert.equal(view.contractMarkdown, CONTRACT);
+  assert.match(view.contractMarkdown, new RegExp(`Smlouva o dílo č\\. ${id}`));
+  assert.match(view.contractMarkdown, /Masarykova 1, 60200 Brno, CZ/);
+  assert.match(view.contractMarkdown, /990 EUR/);
+  assert.doesNotMatch(view.contractMarkdown, /\{\{|Sleva 10/);
   assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true }))).status, 400);
   assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true, agreeContract: true }))).status, 200);
   const code = lastMail('flow@example.com').text.match(/(\d{6})/)![1];
@@ -196,7 +211,8 @@ test('bezpečnost odkazů a bran', { skip }, async () => {
   resetRateLimits();
   const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'de@example.com', country: 'DE' })))).json();
   await go(id, 'BRIEFING', 'QUOTE_DRAFT');
-  const qt = await (await adm(`/orders/${id}/quote`, { pkg: 'vizitka', pages: 3, langs: 1, contractMarkdown: CONTRACT })).json();
+  await adm(`/orders/${id}`, BILLING, 'PATCH');
+  const qt = await (await adm(`/orders/${id}/quote`, { pkg: 'vizitka', pages: 3, langs: 1 })).json();
   assert.equal(qt.autoApproved, false, 'klient mimo CZ/SK jde přes G1');
   assert.equal((await adm(`/orders/${id}/quote/send`, {})).status, 409);
 
@@ -210,7 +226,7 @@ test('bezpečnost odkazů a bran', { skip }, async () => {
   assert.equal((await app.request(`/public/gates/${forged}.${sig}`)).status, 410);
 
   // Nová kalkulace zneplatní dřívější schválení G1 (schválená cena ≠ odeslaná cena).
-  await adm(`/orders/${id}/quote`, { pkg: 'system', pages: 10, langs: 2, contractMarkdown: CONTRACT });
+  await adm(`/orders/${id}/quote`, { pkg: 'system', pages: 10, langs: 2 });
   assert.equal((await adm(`/orders/${id}/quote/send`, {})).status, 409);
   await adm('/gates', { orderId: id, gate: 'G1', summary: 'Nová nabídka DE', recommendation: 'Schválit' });
   await decideGate('G1', 'approve');

@@ -1,0 +1,45 @@
+---
+import type { T } from '../i18n/t';
+import { SITE } from '../site.mjs';
+interface Props { t: T; lang: string }
+const { t, lang } = Astro.props;
+const EU = ['AT','BE','BG','CY','CZ','DE','DK','EE','ES','FI','FR','GR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK','UA'];
+const names = new Intl.DisplayNames([lang, 'en'], { type: 'region' });
+const countries = EU.map((c) => ({ c, n: names.of(c) ?? c })).sort((a, b) => a.n.localeCompare(b.n, lang));
+const defaultCountry = { cs: 'CZ', sk: 'SK', de: 'DE', pl: 'PL', uk: 'UA' }[lang] ?? '';
+const msgs = { ok: t('lead.ok'), err: t('lead.err', { email: SITE.email }) };
+---
+<section id="poptavka" class="card lead" aria-labelledby="lead-h">
+  <h2 id="lead-h">{t('lead.title')}</h2>
+  <p>{t('lead.text')}</p>
+  <form id="lead-form" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)} novalidate>
+    <fieldset>
+      <legend>{t('lead.kind')}</legend>
+      <div class="chips">
+        {['presentation', 'system', 'eshop', 'other'].map((k, i) => (
+          <label class="chip"><input type="radio" name="kind" value={k} checked={i === 0} /> {t(`lead.kind.${k}`)}</label>
+        ))}
+      </div>
+    </fieldset>
+    <label>{t('lead.purpose')}<textarea name="purpose" required maxlength="500" rows="3"></textarea></label>
+    <div class="row">
+      <label>{t('lead.name')}<input name="name" required maxlength="120" autocomplete="name" /></label>
+      <label>{t('lead.email')}<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+    </div>
+    <div class="row">
+      <label>{t('lead.company')}<input name="company" maxlength="160" autocomplete="organization" /></label>
+      <label>{t('lead.country')}
+        <select name="country" required>
+          <option value="">–</option>
+          {countries.map(({ c, n }) => <option value={c} selected={c === defaultCountry}>{n}</option>)}
+          <option value="XX">…</option>
+        </select>
+      </label>
+    </div>
+    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+    <label class="check"><input type="checkbox" name="consent" required /> <span>{t('lead.consent')} <a href={`/${lang}/ochrana-udaju/`}>{t('lead.privacy')}</a></span></label>
+    <button class="btn" type="submit">{t('lead.submit')}</button>
+    <p id="lead-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<script is:inline src="/lead.js" defer></script>

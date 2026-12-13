@@ -1,0 +1,29 @@
+---
+import pricing from '../../../api/src/pricing.data.json';
+import type { T } from '../i18n/t';
+interface Props { t: T; lang: string }
+const { t, lang } = Astro.props;
+const fmt = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const pkgs = Object.entries(pricing.packages) as [string, { priceEur: number; weeks: number[]; pages: number; langs: number }][];
+const x = pricing.extras;
+---
+<section id="cenik" class="card" aria-labelledby="cenik-h">
+  <h2 id="cenik-h">{t('pricing.title')}</h2>
+  <ul class="price-grid">
+    {pkgs.map(([id, p], i) => (
+      <li class={i === 1 ? 'price featured' : 'price'}>
+        <h3>{t(`pricing.${id}.name`)}</h3>
+        <p class="amount">{id === 'system' && <small>{t('pricing.from')} </small>}{fmt.format(p.priceEur)}</p>
+        <p>{t(`pricing.${id}.desc`)}</p>
+        <ul class="ticks">
+          <li>{t('pricing.weeks', { a: p.weeks[0], b: p.weeks[1] })}</li>
+          <li>{t('pricing.pages', { n: p.pages })}</li>
+          <li>{t('pricing.langs', { n: p.langs })}</li>
+        </ul>
+        <a class={i === 1 ? 'btn' : 'btn ghost'} href="#poptavka">{t('cta.quote')}</a>
+      </li>
+    ))}
+  </ul>
+  <p class="muted">{t('pricing.extras', { page: x.extraPage, lang: x.extraLanguage, maint: x.maintenanceMonthly, days: pricing.freeFixDays })}</p>
+  <p class="muted">{t('pricing.note')}</p>
+</section>

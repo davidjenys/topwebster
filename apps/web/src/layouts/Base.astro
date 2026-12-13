@@ -1,71 +1,78 @@
 ---
-import { LOCALES, HUMAN_REVIEWED } from '../i18n/locales.mjs';
-import { useT } from '../i18n/t';
+import { HUMAN_REVIEWED } from '../i18n/locales.mjs';
+import { useT, isTranslated, translatedLocales, contentLang } from '../i18n/t';
+import { SITE } from '../site.mjs';
 import LangSwitch from '../components/LangSwitch.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import '../styles/global.css';
 
-interface Props { lang: string; path?: string }
-const { lang, path = '' } = Astro.props;
+interface Props { lang: string; path?: string; title?: string; description?: string; noindex?: boolean; jsonLd?: Record<string, unknown>[]; chat?: boolean }
+const { lang, path = '', title, description, noindex = false, jsonLd = [], chat = true } = Astro.props;
 const t = useT(lang);
 const site = Astro.site!.origin;
-const jsonLd = {
+const translated = isTranslated(lang);
+const robots = noindex || !translated ? 'noindex, follow' : 'index, follow';
+const alternates = translatedLocales();
+const pageTitle = title ? `${title} · ${SITE.brand}` : t('meta.title');
+const desc = description ?? t('meta.description');
+const org = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
-  name: 'BestWeby',
+  '@id': `${site}/#org`,
+  name: SITE.brand,
   url: site,
-  email: 'info@bestweby.cz',
-  founder: { '@type': 'Person', name: 'Ing. David Jenyš' },
-  identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: '05168791' },
-  address: { '@type': 'PostalAddress', addressLocality: 'Brno', addressCountry: 'CZ' },
+  email: SITE.email,
+  founder: { '@type': 'Person', name: SITE.operator },
+  identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: SITE.ico },
+  address: { '@type': 'PostalAddress', addressLocality: SITE.city, addressCountry: 'CZ' },
   areaServed: 'EU',
-  availableLanguage: LOCALES.map((l) => l.code),
+  availableLanguage: alternates.map((l) => l.code),
   priceRange: '€590–€1490+'
 };
+const nav = [['sluzby', 'nav.services'], ['proces', 'nav.process'], ['ukazky', 'nav.work'], ['cenik', 'nav.pricing'], ['recenze', 'nav.reviews'], ['faq', 'nav.faq']];
+const legal = [['obchodni-podminky', 'legal.terms'], ['ochrana-udaju', 'legal.privacy'], ['cookies', 'legal.cookies'], ['zasady-recenzi', 'legal.reviews'], ['ai-asistent', 'legal.ai'], ['provozovatel', 'legal.operator']];
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={contentLang(lang)} data-api={SITE.api}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t('meta.title')}</title>
-    <meta name="description" content={t('meta.description')} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="robots" content={robots} />
     <link rel="canonical" href={`${site}/${lang}/${path}`} />
-    {LOCALES.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/${path}`} />)}
-    <link rel="alternate" hreflang="x-default" href={`${site}/en/${path}`} />
-    <meta property="og:title" content={t('meta.title')} />
-    <meta property="og:description" content={t('meta.description')} />
+    {translated && !noindex && alternates.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/${path}`} />)}
+    {translated && !noindex && <link rel="alternate" hreflang="x-default" href={`${site}/en/${path}`} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={`${site}/${lang}/${path}`} />
+    <meta name="theme-color" content="#2F4BFF" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify([org, ...jsonLd])} />
     <script is:inline src="/wake.js" defer></script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="logo" href={`/${lang}/`}>bestweby</a>
+      <a class="logo" href={`/${lang}/`}>{SITE.logo}<span aria-hidden="true">.</span></a>
       <nav aria-label="Menu">
-        <a href="#sluzby">{t('nav.services')}</a>
-        <a href="#proces">{t('nav.process')}</a>
-        <a href="#ukazky">{t('nav.work')}</a>
-        <a href="#cenik">{t('nav.pricing')}</a>
-        <a href="#recenze">{t('nav.reviews')}</a>
-        <a href="#faq">{t('nav.faq')}</a>
+        {nav.map(([id, key]) => <a href={`/${lang}/#${id}`}>{t(key)}</a>)}
       </nav>
       <LangSwitch lang={lang} path={path} />
-      <a class="btn" href="#poptavka">{t('cta.quote')}</a>
+      <a class="btn small" href={`/${lang}/#poptavka`}>{t('cta.quote')}</a>
     </header>
-    <main><slot /></main>
+    <main id="main">
+      {!translated && <p class="notice" role="note">{t('notTranslated')}</p>}
+      <slot />
+    </main>
     <footer>
-      <p>{t('footer.operator')} · <a href="mailto:info@bestweby.cz">info@bestweby.cz</a></p>
+      <p>{t('footer.operator')} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
       <nav aria-label="Legal">
-        <a href={`/${lang}/obchodni-podminky/`}>{t('legal.terms')}</a>
-        <a href={`/${lang}/ochrana-udaju/`}>{t('legal.privacy')}</a>
-        <a href={`/${lang}/cookies/`}>{t('legal.cookies')}</a>
-        <a href={`/${lang}/zasady-recenzi/`}>{t('legal.reviews')}</a>
-        <a href={`/${lang}/ai-asistent/`}>{t('legal.ai')}</a>
+        {legal.map(([slug, key]) => <a href={`/${lang}/${slug}/`}>{t(key)}</a>)}
       </nav>
-      {!HUMAN_REVIEWED.includes(lang) && <p class="ai-note">{t('footer.ai')}</p>}
+      {translated && !HUMAN_REVIEWED.includes(lang) && <p class="ai-note">{t('footer.ai')}</p>}
     </footer>
-    <ChatWidget lang={lang} />
+    {chat && <ChatWidget lang={lang} />}
   </body>
 </html>

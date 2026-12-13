@@ -1,20 +1,25 @@
 ---
 import { LOCALES } from '../i18n/locales.mjs';
+import { translatedLocales } from '../i18n/t';
+import { SITE } from '../site.mjs';
 const site = Astro.site!.origin;
+const alt = translatedLocales();
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>BestWeby</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.brand}</title>
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={`${site}/en/`} />
-    {LOCALES.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/`} />)}
+    {alt.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/`} />)}
     <link rel="alternate" hreflang="x-default" href={`${site}/en/`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline src="/root-redirect.js"></script>
   </head>
   <body>
-    <noscript><p>Choose your language:</p></noscript>
-    <ul>{LOCALES.map((l) => <li><a href={`/${l.code}/`} hreflang={l.hreflang}>{l.name}</a></li>)}</ul>
+    <h1>{SITE.brand}</h1>
+    <ul>{LOCALES.map((l) => <li><a href={`/${l.code}/`} hreflang={l.hreflang} lang={l.code}>{l.name}</a></li>)}</ul>
   </body>
 </html>

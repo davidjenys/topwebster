@@ -3,15 +3,12 @@
   const root = document.getElementById('bw-chat');
   if (!root) return;
   const cfg = JSON.parse(root.dataset.config);
-  const panel = document.getElementById('bw-chat-panel');
-  const log = document.getElementById('bw-chat-log');
-  const opts = document.getElementById('bw-chat-opts');
-  const form = document.getElementById('bw-chat-form');
-  const input = document.getElementById('bw-chat-input');
-  const toggle = document.getElementById('bw-chat-toggle');
+  const $ = (id) => document.getElementById(id);
+  const panel = $('bw-chat-panel'), log = $('bw-chat-log'), opts = $('bw-chat-opts'), form = $('bw-chat-form'), input = $('bw-chat-input'), toggle = $('bw-chat-toggle');
   const quick = [];
   let sessionId;
   let started = false;
+  let busy = false;
 
   const say = (text, who = 'bot') => {
     const li = document.createElement('li');
@@ -19,12 +16,20 @@
     li.textContent = text;
     log.appendChild(li);
     log.scrollTop = log.scrollHeight;
+    return li;
+  };
+
+  const fallback = () => {
+    say(cfg.fallback);
+    form.hidden = true;
+    const lead = document.getElementById('poptavka');
+    if (lead) lead.scrollIntoView({ behavior: 'smooth' });
   };
 
   const showOptions = () => {
     opts.replaceChildren();
     const step = quick.length;
-    if (step >= cfg.q.length) { form.hidden = false; input.focus(); return; }
+    if (step >= cfg.q.length) { say(cfg.next); form.hidden = false; input.focus(); return; }
     for (const label of cfg.q[step]) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -40,31 +45,40 @@
     toggle.setAttribute('aria-expanded', String(open));
     if (open && !started) {
       started = true;
-      form.hidden = true;
       say(cfg.hello);
       showOptions();
-      fetch(cfg.api + '/health', { mode: 'cors' }).catch(() => {}); // probudit free API (ADR 0002)
     }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
   });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const message = input.value.trim();
-    if (!message) return;
+    if (!message || busy) return;
+    busy = true;
     input.value = '';
     say(message, 'me');
+    const typing = say('…');
     try {
       const res = await fetch(cfg.api + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId, lang: cfg.lang, message, quick: sessionId ? undefined : quick })
       });
-      const data = await res.json();
-      if (data.mode === 'form' || !res.ok) { say(cfg.fallback); return; }
+      const data = await res.json().catch(() => ({}));
+      typing.remove();
+      if (data.mode === 'form' || !res.ok) return fallback();
       sessionId = data.sessionId;
-      say(data.reply);
+      if (data.reply) say(data.reply);
+      if (data.orderId) form.hidden = true;
     } catch {
-      say(cfg.fallback);
+      typing.remove();
+      fallback();
+    } finally {
+      busy = false;
     }
   });
 })();

@@ -9,6 +9,7 @@ import { quote, autoApproveG1, PACKAGES } from '../pricing.js';
 import { sendMail } from '../lib/mail.js';
 import { createInvoice, sendInvoiceEmail, upsertSubject } from '../lib/fakturoid.js';
 import { apiUrl, brand, missingIntegrations, webUrl } from '../config.js';
+import { renderContract } from '../lib/contract.js';
 
 export const admin = new Hono();
 
@@ -98,19 +99,35 @@ admin.post('/orders/:id/transition', async (c) => {
   }
 });
 
-/** Nabídka + smlouva: cena jen z ceníku, uloží přesný text smlouvy a jeho hash (ADR 0005). Předchozí návrh se zneplatní. */
+/**
+ * Nabídka + smlouva: cena jen z ceníku, smlouvu skládá API ze šablony (agent dodá jen data). Uloží přesný text a jeho hash
+ * (ADR 0005). Předchozí návrh se zneplatní. Zvláštní ujednání nebo nestandardní rozsah = vždy G1.
+ */
 admin.post('/orders/:id/quote', async (c) => {
   const id = c.req.param('id');
   const b = z.object({
     pkg: z.enum(['vizitka', 'firemni', 'system']), pages: z.number().int().min(1).max(100), langs: z.number().int().min(1).max(25),
-    rush: z.boolean().default(false), contractMarkdown: z.string().min(200).max(100_000)
+    languages: z.array(z.string().regex(/^[a-z]{2}$/)).max(25).optional(),
+    rush: z.boolean().default(false), deadline: z.iso.date().optional(), specialTerms: z.string().max(2000).optional()
   }).parse(await c.req.json());
-  if (/\[DOPLNIT/.test(b.contractMarkdown)) return c.json({ error: 'contract_has_placeholders' }, 422);
-  const [o] = await q<{ country: string; status: State }>('SELECT cl.country, o.status FROM orders o JOIN clients cl ON cl.id = o.client_id WHERE o.id = $1', [id]);
+  const [o] = await q<{ country: string; status: State; name: string; email: string; company: string | null; ico: string | null; billing: Record<string, string> }>(
+    'SELECT cl.country, o.status, cl.name, cl.email, cl.company, cl.ico, cl.billing FROM orders o JOIN clients cl ON cl.id = o.client_id WHERE o.id = $1', [id]
+  );
   if (!o) return c.json({ error: 'not_found' }, 404);
   if (o.status !== 'QUOTE_DRAFT') return c.json({ error: `wrong_state ${o.status}` }, 409);
+  if (!o.billing?.street || !o.billing?.city || !o.billing?.zip) return c.json({ error: 'billing_required', hint: 'PATCH /admin/orders/:id {billing:{street,city,zip}}' }, 422);
   const qt = quote({ pkg: b.pkg, pages: b.pages, langs: b.langs, rush: b.rush });
-  const auto = autoApproveG1(qt, o.country);
+  let contractMd: string;
+  try {
+    contractMd = renderContract({
+      orderId: id, client: { name: o.name, email: o.email, company: o.company, ico: o.ico, country: o.country, billing: o.billing },
+      pkg: b.pkg, languages: b.languages ?? [], weeks: qt.weeks, deadline: b.deadline, totalEur: qt.totalEur, reverseCharge: o.country !== 'CZ', specialTerms: b.specialTerms
+    });
+  } catch (e) {
+    return c.json({ error: String((e as Error).message) }, 422);
+  }
+  if (/\[DOPLNIT/.test(contractMd)) return c.json({ error: 'contract_has_placeholders', hint: 'Doplnit údaje v docs/legal (npm run legal:check)' }, 422);
+  const auto = autoApproveG1(qt, o.country) && !b.specialTerms?.trim();
   await tx(async (cl) => {
     await cl.query('UPDATE orders SET package = $2, quote = $3, price_eur = $4, updated_at = now() WHERE id = $1', [id, b.pkg, JSON.stringify(qt), qt.totalEur]);
     const v = await cl.query<{ v: number }>(
@@ -122,7 +139,7 @@ admin.post('/orders/:id/quote', async (c) => {
     await cl.query(
       `INSERT INTO contracts (order_id, version, pdf_sha256, pdf_url, contract_md, token_hash, expires_at)
        VALUES ($1,$2,$3,$4,$5,'unsent', now() + interval '14 days')`,
-      [id, version, sha256(b.contractMarkdown), `contracts/${id}-v${version}.md`, b.contractMarkdown]
+      [id, version, sha256(contractMd), `contracts/${id}-v${version}.md`, contractMd]
     );
     if (auto) {
       await cl.query(

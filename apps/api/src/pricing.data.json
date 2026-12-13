@@ -1,0 +1,10 @@
+{
+  "_comment": "Jediný zdroj pravdy pro ceny (ADR 0004, OQ-05). Používá API (nabídky, chatbot) i web (ceník). Změna = G1 rozhodnutí majitele.",
+  "packages": {
+    "vizitka": { "name": "Vizitka", "priceEur": 590, "weeks": [1, 2], "pages": 3, "langs": 1 },
+    "firemni": { "name": "Firemní web", "priceEur": 990, "weeks": [2, 3], "pages": 8, "langs": 2 },
+    "system": { "name": "Webový systém", "priceEur": 1490, "weeks": [3, 6], "pages": 10, "langs": 2 }
+  },
+  "extras": { "extraLanguage": 90, "extraPage": 60, "maintenanceMonthly": 29, "rushSurchargePct": 20 },
+  "freeFixDays": 30
+}
