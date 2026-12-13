@@ -1,0 +1,48 @@
+name: Agent pipeline
+# Orchestrátor zakázek (ADR 0011). Běží každých 15 minut a hned po webhooku (repository_dispatch z API).
+on:
+  schedule:
+    - cron: "*/15 6-21 * * *"   # přes den každých 15 min (UTC)
+    - cron: "0 0-5,22-23 * * *"  # v noci jednou za hodinu
+  repository_dispatch:
+    types: [order-event]
+  workflow_dispatch:
+concurrency:
+  group: agent-pipeline
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Má něco čekat na agenta?
+        id: check
+        env:
+          API: https://api.bestweby.cz
+          TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+        run: |
+          n=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/admin/orders?needs_action=true" | jq 'length')
+          echo "pending=$n" >> "$GITHUB_OUTPUT"
+      - name: Spustit orchestrátora (Claude Code)
+        if: steps.check.outputs.pending != '0'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Jsi agent `orchestrator` (viz .claude/agents/orchestrator.md a CLAUDE.md).
+            Zpracuj zakázky čekající na akci podle docs/pipeline.md. Nezastavuj se kvůli drobnostem,
+            na branách G1–G5 vytvoř bránu přes API a pokračuj. Na konci zapiš shrnutí do runs/.
+          claude_args: --max-turns 60
+        env:
+          BESTWEBY_API: https://api.bestweby.cz
+          BESTWEBY_ADMIN_TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+      - name: Uložit logy běhu
+        if: always()
+        run: |
+          git config user.name "bestweby-bot"; git config user.email "bot@bestweby.cz"
+          git add runs orders 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "agent run $(date -u +%FT%TZ)" && git push)

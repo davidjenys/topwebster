@@ -1,0 +1,25 @@
+# ADR 0009: Bezpečnostní základ
+
+- **Stav:** přijato · **Datum:** 2026-12-13
+
+## Rozhodnutí
+**Web (statický):** CSP bez `unsafe-inline` pro skripty (hash/nonce), HSTS (preload po ověření), `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimální, `frame-ancestors 'none'`, SRI pro vše externí
+(cíl: nic externího), `/.well-known/security.txt`.
+
+**API:** TLS only; CORS jen pro `ALLOWED_ORIGINS`; validace všech vstupů (zod); parametrizované SQL; rate limiting;
+podpisy webhooků ověřovány (HMAC, časové okno 5 min, idempotence); admin endpointy jen s tokenem + IP allowlist GitHub Actions;
+žádné stack traces navenek; logy bez osobních údajů (e-mail hash).
+
+**Data:** minimalizace (jen co je potřeba pro nabídku a smlouvu), retence: leady bez zakázky 90 dní, smlouvy a faktury 10 let
+(zákonné), DB role s minimem práv, šifrované zálohy (age), oddělená DB od Pokerprize.
+
+**Supply chain:** lockfile, Dependabot, `npm audit --omit=dev` v CI (High/Critical = fail), GitHub secret scanning, CodeQL.
+
+**AI:** obsah od klientů = nedůvěryhodná data; agenti nemají přístup k produkčním tajemstvím mimo potřebné; chatbot bez
+nástrojů se zápisem mimo `submit_brief`; žádné spouštění kódu z obsahu klienta.
+
+**Účty:** 2FA na Render, GitHub, Fakturoid, registrátoru, Cloudflare, e-mailu; tajemství jen v Render env / GitHub Secrets; rotace 1× ročně.
+
+## Důsledky
+Security agent kontroluje každý release (skill `security-hardening`) a měsíčně celý stack; nálezy = alerty dle matice závažnosti.

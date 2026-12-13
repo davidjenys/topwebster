@@ -1,0 +1,44 @@
+name: Ops report
+on:
+  schedule:
+    - cron: "30 6 * * *"   # denní report 7:30 SEČ
+    - cron: "30 6 * * 1"   # týdenní report v pondělí
+  workflow_dispatch:
+    inputs:
+      kind: { description: "daily | weekly", default: daily }
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retence dat (GDPR)
+        env: { API: https://api.bestweby.cz, TOKEN: "${{ secrets.API_ADMIN_TOKEN }}" }
+        run: curl -fsS -X POST -H "Authorization: Bearer $TOKEN" "$API/admin/retention" || true
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Jsi agent `ops-monitor` (.claude/agents/ops-monitor.md). Sestav ${{ github.event.schedule == '30 6 * * 1' && 'týdenní' || inputs.kind == 'weekly' && 'týdenní' || 'denní' }} report
+            podle skillu .claude/skills/ops-report/SKILL.md a odešli ho přes POST /admin/reports.
+            Vyhodnoť alerty podle docs/operations/severity-matrix.md; u každého problému navrhni řešení.
+          claude_args: --max-turns 25 --model claude-haiku-5-5
+        env:
+          BESTWEBY_API: https://api.bestweby.cz
+          BESTWEBY_ADMIN_TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+  backup:
+    runs-on: ubuntu-latest
+    if: github.event.schedule == '30 6 * * *'
+    steps:
+      - name: pg_dump databáze bestweby (šifrovaně)
+        env:
+          DB: ${{ secrets.BESTWEBY_DB_URL }}
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          sudo apt-get install -y postgresql-client age >/dev/null
+          pg_dump "$DB" -Fc | age -r "$AGE_RECIPIENT" > bestweby-$(date +%F).dump.age
+      - uses: actions/upload-artifact@v4
+        with: { name: db-backup, path: "*.dump.age", retention-days: 30 }

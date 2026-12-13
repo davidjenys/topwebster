@@ -1,0 +1,31 @@
+---
+// AI asistent (ADR 0004): první 3 kroky lokálně (bez čekání na probuzení API), pak Claude přes /chat.
+import { useT } from '../i18n/t';
+interface Props { lang: string }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cfg = {
+  lang,
+  api: 'https://api.bestweby.cz',
+  hello: t('chat.hello'),
+  q: [t('chat.q1').split('|'), t('chat.q2').split('|'), t('chat.q3').split('|')],
+  fallback: t('chat.fallback')
+};
+---
+<div id="bw-chat" data-config={JSON.stringify(cfg)}>
+  <section id="bw-chat-panel" hidden aria-label={t('chat.title')}>
+    <header>
+      <strong>{t('chat.title')}</strong>
+      <small>{t('chat.disclosure')}</small>
+    </header>
+    <ol id="bw-chat-log" aria-live="polite"></ol>
+    <div id="bw-chat-opts"></div>
+    <form id="bw-chat-form">
+      <label class="sr-only" for="bw-chat-input">{t('chat.placeholder')}</label>
+      <input id="bw-chat-input" maxlength="2000" autocomplete="off" placeholder={t('chat.placeholder')} />
+      <button type="submit">{t('chat.send')}</button>
+    </form>
+  </section>
+  <button id="bw-chat-toggle" type="button" aria-expanded="false" aria-controls="bw-chat-panel" aria-label={t('chat.title')}>💬</button>
+</div>
+<script is:inline src="/chat.js" defer></script>

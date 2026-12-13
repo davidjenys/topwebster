@@ -1,0 +1,43 @@
+/* Základ podle směru C „Bento“ (doporučení OQ-10). Tokeny převezme designer ze schváleného návrhu. */
+:root { --bg: #F4F6FF; --ink: #0F1433; --muted: #3A4170; --accent: #2F4BFF; --sun: #FFD23F; --card: #fff; --r: 28px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+.top { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 12px 24px; background: #fff; }
+.top nav { display: flex; flex-wrap: wrap; gap: 18px; flex: 1; justify-content: center; }
+.top nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+.logo { font-weight: 800; font-size: 22px; color: var(--ink); text-decoration: none; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.btn.ghost { background: #fff; color: var(--ink); }
+main { max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+.hero { text-align: center; padding: 80px 0 48px; }
+.hero h1 { font-size: clamp(40px, 7vw, 84px); line-height: 1; letter-spacing: -0.04em; margin: 0; }
+.hero mark { background: var(--sun); color: inherit; border-radius: 16px; padding: 0 12px; }
+.lead { max-width: 680px; margin: 24px auto; font-size: 20px; color: var(--muted); }
+.card { background: var(--card); border-radius: var(--r); padding: 40px; margin-top: 18px; }
+.card.accent { background: var(--accent); color: #fff; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { counter-increment: s; background: var(--bg); border-radius: 22px; padding: 20px; }
+.steps li::before { content: counter(s); display: block; font-weight: 800; font-size: 22px; }
+.steps li.review::after { content: "↻ Review"; display: inline-block; margin-top: 8px; background: var(--sun); border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 700; }
+.lang { position: relative; }
+.lang summary { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #D9DCE3; border-radius: 10px; cursor: pointer; list-style: none; font-weight: 600; }
+.lang ul { position: absolute; right: 0; top: 52px; width: 380px; max-width: 86vw; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 10px; list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
+.lang a { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.lang a[aria-current] { background: var(--bg); }
+footer { max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; color: var(--muted); font-size: 14px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.ai-note { font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+#bw-chat { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+#bw-chat-toggle { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 26px; cursor: pointer; }
+#bw-chat-panel { width: 370px; max-width: calc(100vw - 32px); background: #fff; border-radius: 18px; box-shadow: 0 30px 70px rgba(0,0,0,.25); overflow: hidden; }
+#bw-chat-panel header { background: var(--accent); color: #fff; padding: 14px 16px; display: grid; }
+#bw-chat-log { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow: auto; }
+#bw-chat-log li { max-width: 85%; padding: 10px 12px; border-radius: 14px; background: #EEF0F6; }
+#bw-chat-log li.me { align-self: flex-end; background: var(--accent); color: #fff; }
+#bw-chat-opts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
+#bw-chat-opts button { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--accent); background: #fff; cursor: pointer; }
+#bw-chat-form { display: flex; gap: 6px; padding: 0 16px 16px; }
+#bw-chat-form input { flex: 1; min-height: 42px; border-radius: 10px; border: 1px solid #D9DCE3; padding: 0 10px; }
+#bw-chat-form button { min-height: 42px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; padding: 0 14px; font-weight: 700; }

@@ -1,0 +1,20 @@
+---
+import { LOCALES } from '../i18n/locales.mjs';
+const site = Astro.site!.origin;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BestWeby</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={`${site}/en/`} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${site}/en/`} />
+    <script is:inline src="/root-redirect.js"></script>
+  </head>
+  <body>
+    <noscript><p>Choose your language:</p></noscript>
+    <ul>{LOCALES.map((l) => <li><a href={`/${l.code}/`} hreflang={l.hreflang}>{l.name}</a></li>)}</ul>
+  </body>
+</html>

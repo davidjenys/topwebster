@@ -1,0 +1,79 @@
+# Render Blueprint: BestWeby ve stávajícím workspace, 0 $ navíc (ADR 0002).
+# Databáze se NEvytváří: používá se samostatná databáze `bestweby` v existující instanci pokerprize-staging-db (docs/deployment.md).
+services:
+  - type: web
+    name: bestweby-web
+    runtime: static
+    rootDir: apps/web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), interest-cohort=()
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.bestweby.cz; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.bestweby.cz"
+      - path: /_astro/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /
+        destination: /index.html
+
+  - type: web
+    name: bestweby-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: apps/api
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: CHAT_MODEL
+        value: claude-haiku-5-5
+      - key: CLAUDE_MONTHLY_BUDGET_EUR
+        value: "20"
+      - key: ALLOWED_ORIGINS
+        value: https://bestweby.cz,https://bestweby.com
+      - key: PUBLIC_API_URL
+        value: https://api.bestweby.cz
+      - key: SIGNING_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: FAKTUROID_SLUG
+        sync: false
+      - key: FAKTUROID_CLIENT_ID
+        sync: false
+      - key: FAKTUROID_CLIENT_SECRET
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: BestWeby <objednavky@bestweby.cz>
+      - key: OWNER_EMAIL
+        sync: false
+      - key: NTFY_TOPIC
+        sync: false
+      - key: WEBHOOK_SECRET_FAKTUROID
+        generateValue: true

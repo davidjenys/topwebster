@@ -1,0 +1,71 @@
+---
+import { LOCALES, HUMAN_REVIEWED } from '../i18n/locales.mjs';
+import { useT } from '../i18n/t';
+import LangSwitch from '../components/LangSwitch.astro';
+import ChatWidget from '../components/ChatWidget.astro';
+import '../styles/global.css';
+
+interface Props { lang: string; path?: string }
+const { lang, path = '' } = Astro.props;
+const t = useT(lang);
+const site = Astro.site!.origin;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'BestWeby',
+  url: site,
+  email: 'info@bestweby.cz',
+  founder: { '@type': 'Person', name: 'Ing. David Jenyš' },
+  identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: '05168791' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Brno', addressCountry: 'CZ' },
+  areaServed: 'EU',
+  availableLanguage: LOCALES.map((l) => l.code),
+  priceRange: '€590–€1490+'
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('meta.title')}</title>
+    <meta name="description" content={t('meta.description')} />
+    <link rel="canonical" href={`${site}/${lang}/${path}`} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={l.hreflang} href={`${site}/${l.code}/${path}`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${site}/en/${path}`} />
+    <meta property="og:title" content={t('meta.title')} />
+    <meta property="og:description" content={t('meta.description')} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline src="/wake.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="logo" href={`/${lang}/`}>bestweby</a>
+      <nav aria-label="Menu">
+        <a href="#sluzby">{t('nav.services')}</a>
+        <a href="#proces">{t('nav.process')}</a>
+        <a href="#ukazky">{t('nav.work')}</a>
+        <a href="#cenik">{t('nav.pricing')}</a>
+        <a href="#recenze">{t('nav.reviews')}</a>
+        <a href="#faq">{t('nav.faq')}</a>
+      </nav>
+      <LangSwitch lang={lang} path={path} />
+      <a class="btn" href="#poptavka">{t('cta.quote')}</a>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>{t('footer.operator')} · <a href="mailto:info@bestweby.cz">info@bestweby.cz</a></p>
+      <nav aria-label="Legal">
+        <a href={`/${lang}/obchodni-podminky/`}>{t('legal.terms')}</a>
+        <a href={`/${lang}/ochrana-udaju/`}>{t('legal.privacy')}</a>
+        <a href={`/${lang}/cookies/`}>{t('legal.cookies')}</a>
+        <a href={`/${lang}/zasady-recenzi/`}>{t('legal.reviews')}</a>
+        <a href={`/${lang}/ai-asistent/`}>{t('legal.ai')}</a>
+      </nav>
+      {!HUMAN_REVIEWED.includes(lang) && <p class="ai-note">{t('footer.ai')}</p>}
+    </footer>
+    <ChatWidget lang={lang} />
+  </body>
+</html>

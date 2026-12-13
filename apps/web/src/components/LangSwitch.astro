@@ -1,0 +1,24 @@
+---
+// Přepínač bez JavaScriptu (<details>), vlajky self-hosted v /flags (ADR 0003). Volbu si pamatuje /lang.js.
+import { LOCALES } from '../i18n/locales.mjs';
+interface Props { lang: string; path: string }
+const { lang, path } = Astro.props;
+const cur = LOCALES.find((l) => l.code === lang)!;
+---
+<details class="lang">
+  <summary aria-label={`Language: ${cur.name}`}>
+    <img src={`/flags/${cur.flag}.svg`} alt="" width="22" height="16" />
+    <span>{cur.code.toUpperCase()}</span>
+  </summary>
+  <ul>
+    {LOCALES.map((l) => (
+      <li>
+        <a href={`/${l.code}/${path}`} hreflang={l.hreflang} lang={l.code} data-lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>
+          <img src={`/flags/${l.flag}.svg`} alt="" width="22" height="16" loading="lazy" />
+          {l.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+<script is:inline src="/lang.js" defer></script>

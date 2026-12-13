@@ -1,0 +1,34 @@
+# Zásady ochrany osobních údajů
+
+**Správce:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], e-mail info@bestweby.cz
+
+## Jaké údaje zpracováváme a proč
+| Účel | Údaje | Právní základ | Doba uchování |
+|---|---|---|---|
+| Odpověď na poptávku a příprava nabídky (chat, formulář, e-mail) | jméno, e-mail, firma, IČO, země, obsah poptávky | kroky před uzavřením smlouvy (čl. 6 odst. 1 písm. b GDPR) | 90 dní, pokud nevznikne zakázka |
+| Plnění smlouvy o dílo | identifikační a kontaktní údaje, fakturační údaje, komunikace | plnění smlouvy (písm. b) | po dobu smlouvy + 4 roky (promlčení) |
+| Účetnictví a daně | údaje na fakturách | právní povinnost (písm. c) | 10 let |
+| Záznam o uzavření smlouvy | e-mail, čas, IP adresa, prohlížeč | oprávněný zájem na prokázání smlouvy (písm. f) | po dobu smlouvy + 4 roky |
+| Ověřené recenze | text, hodnocení, zvolené zobrazované jméno | souhlas (písm. a) | do odvolání souhlasu |
+| Bezpečnost a ochrana proti zneužití | zkrácený otisk IP adresy, technické logy | oprávněný zájem (písm. f) | 30 dní |
+
+## Zpracovatelé a příjemci
+- Render Services, Inc. (hosting, region EU Frankfurt)
+- Anthropic (AI asistent pro zpracování poptávky; obsah chatu se nepoužívá k trénování modelů dle podmínek API) [DOPLNIT ověřit aktuální podmínky a DPA]
+- Fakturoid s.r.o. (fakturace)
+- [DOPLNIT poskytovatel e-mailu] (odesílání e-mailů)
+- Cloudflare, Inc. (DNS a přeposílání e-mailů)
+- GitHub, Inc. (správa zdrojového kódu a automatizace; osobní údaje klientů se v repozitáři neukládají)
+
+U zpracovatelů mimo EU je přenos zajištěn standardními smluvními doložkami nebo rámcem EU–US Data Privacy Framework.
+
+## AI a automatizované rozhodování
+Poptávku přijímá AI asistent, který je takto označen. O uzavření smlouvy, ceně ani jiných podstatných věcech nerozhoduje
+výhradně automatizovaně. Nabídky a jejich pravidla schvaluje správce.
+
+## Vaše práva
+Přístup, oprava, výmaz, omezení zpracování, přenositelnost, námitka proti zpracování na základě oprávněného zájmu, odvolání souhlasu.
+Napište na info@bestweby.cz, odpovíme do 30 dní. Máte právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz).
+
+## Cookies
+Viz samostatný dokument Cookies. Web nepoužívá reklamní ani analytické cookies.
