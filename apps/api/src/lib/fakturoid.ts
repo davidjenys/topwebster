@@ -14,7 +14,8 @@ async function auth(): Promise<string> {
       'Content-Type': 'application/json',
       'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'BestWeby API'
     },
-    body: JSON.stringify({ grant_type: 'client_credentials' })
+    body: JSON.stringify({ grant_type: 'client_credentials' }),
+    signal: AbortSignal.timeout(15_000)
   });
   if (!res.ok) throw new Error(`fakturoid auth ${res.status}`);
   const j = (await res.json()) as { access_token: string; expires_in: number };
@@ -31,9 +32,11 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
       'Content-Type': 'application/json',
       'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'BestWeby API',
       ...(init.headers ?? {})
-    }
+    },
+    signal: AbortSignal.timeout(15_000)
   });
-  if (!res.ok) throw new Error(`fakturoid ${path} ${res.status}`);
+  if (!res.ok) throw new Error(`fakturoid ${path.split('?')[0]} ${res.status}`);
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 

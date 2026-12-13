@@ -1,5 +1,4 @@
--- BestWeby schéma (Postgres 16). Spouštět v databázi `bestweby` (ne v databázi Pokerprize).
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- 001: výchozí schéma (Postgres 16). Migrace spouští API při startu (src/lib/migrate.ts), nespouštět ručně.
 
 CREATE TABLE IF NOT EXISTS clients (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),

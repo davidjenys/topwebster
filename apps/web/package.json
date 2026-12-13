@@ -12,8 +12,8 @@
     "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
-    "astro": "^5.0.0",
-    "@astrojs/sitemap": "^3.2.0"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1"
   },
   "devDependencies": {
     "flag-icons": "^7.2.3"

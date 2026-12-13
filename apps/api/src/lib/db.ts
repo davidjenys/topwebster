@@ -1,10 +1,20 @@
 import pg from 'pg';
 
 const url = process.env.DATABASE_URL;
+function needsTls(u?: string): boolean {
+  if (!u || process.env.DATABASE_SSL === 'off') return false;
+  try {
+    const host = new URL(u).hostname;
+    return host.includes('.') && host !== '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
 export const pool = new pg.Pool({
   connectionString: url,
   max: 4, // sdílená instance s Pokerprize staging: držet málo spojení (ADR 0002)
-  ssl: url && !url.includes('localhost') ? { rejectUnauthorized: true } : undefined,
+  // Interní URL Renderu (host bez tečky, např. dpg-xxx-a) je privátní síť bez TLS; externí URL vyžaduje TLS.
+  ssl: needsTls(url) ? { rejectUnauthorized: true } : undefined,
   idleTimeoutMillis: 10_000
 });
 
@@ -28,8 +38,12 @@ export async function tx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
   }
 }
 
-export async function nextOrderId(): Promise<string> {
-  const year = new Date().getFullYear();
-  const rows = await q<{ n: string }>("SELECT count(*)::text AS n FROM orders WHERE id LIKE $1", [`BW-${year}-%`]);
-  return `BW-${year}-${String(Number(rows[0].n) + 1).padStart(4, '0')}`;
+/** Atomické číslo zakázky BW-RRRR-NNNN (migrace 002). Volat uvnitř transakce. */
+export async function nextOrderId(c: pg.PoolClient | pg.Pool = pool): Promise<string> {
+  const year = new Date().getUTCFullYear();
+  const r = await c.query<{ n: number }>(
+    'INSERT INTO order_counters (year, n) VALUES ($1, 1) ON CONFLICT (year) DO UPDATE SET n = order_counters.n + 1 RETURNING n',
+    [year]
+  );
+  return `BW-${year}-${String(r.rows[0].n).padStart(4, '0')}`;
 }
