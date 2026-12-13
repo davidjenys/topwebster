@@ -43,7 +43,9 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
     const id = await nextOrderId(c);
     const cl = await c.query<{ id: string }>(
       `INSERT INTO clients (email, name, company, ico, country, lang, consent_at) VALUES ($1,$2,$3,$4,$5,$6, now())
-       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, company = COALESCE(EXCLUDED.company, clients.company),
+       ON CONFLICT (email) DO UPDATE SET
+         -- Kdokoli zná cizí e-mail, nesmí přepsat existující údaje klienta (jen doplnit chybějící).
+         name = COALESCE(clients.name, EXCLUDED.name), company = COALESCE(clients.company, EXCLUDED.company),
          consent_at = now(), anonymized_at = NULL RETURNING id`,
       [data.email, data.name, data.company ?? null, data.ico ?? null, data.country, lang]
     );

@@ -283,3 +283,17 @@ test('API hlavičky a limity', { skip }, async () => {
   assert.notEqual(pre.headers.get('access-control-allow-origin'), 'https://evil.example');
   assert.equal((await app.request('/chat', json({ lang: 'cs', message: 'ahoj' }))).status, 200, 'bez klíče chat vrací režim formuláře');
 });
+
+test('retence anonymizuje nečinné leady a cizí poptávka nepřepíše údaje klienta', { skip }, async () => {
+  resetRateLimits();
+  const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'old@example.com', name: 'Původní Jméno' })))).json();
+  await app.request('/public/leads', json(lead({ email: 'old@example.com', name: 'Útočník' })));
+  assert.equal((await (await adm('/privacy', { email: 'old@example.com', action: 'export' })).json()).client.name, 'Původní Jméno');
+  await pool.query("UPDATE orders SET updated_at = now() - interval '100 days' WHERE client_id = (SELECT id FROM clients WHERE email = 'old@example.com')");
+  const r = await (await adm('/retention', {})).json();
+  assert.ok(r.anonymizedLeads >= 2);
+  assert.ok(r.anonymizedClients >= 1);
+  const d = await (await adm(`/orders/${id}`)).json();
+  assert.equal(d.status, 'CANCELLED');
+  assert.equal(d.events.at(-1).actor, 'system');
+});

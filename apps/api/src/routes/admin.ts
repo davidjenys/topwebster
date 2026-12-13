@@ -389,13 +389,21 @@ admin.post('/privacy', async (c) => {
 /** Retence (ADR 0004, 0009): chaty bez zakázky po 90 dnech; leady bez smlouvy nečinné 90 dní se anonymizují. */
 admin.post('/retention', async (c) => {
   const chats = await q('DELETE FROM chat_sessions WHERE order_id IS NULL AND expires_at < now() RETURNING id');
-  const leads = await q(
-    `UPDATE orders SET intake = jsonb_build_object('anonymized', true), status = CASE WHEN status = 'CANCELLED' THEN status ELSE 'CANCELLED' END,
-       needs_action = false
-     WHERE status IN ('NEW_LEAD','BRIEFING','QUOTE_DRAFT','QUOTE_SENT','ON_HOLD','CANCELLED') AND updated_at < now() - interval '90 days'
-       AND NOT (intake ? 'anonymized')
-       AND NOT EXISTS (SELECT 1 FROM contracts ct WHERE ct.order_id = orders.id AND ct.accepted_at IS NOT NULL)
-     RETURNING id`
+  const leads = await q<{ id: string }>(
+    `WITH old AS (
+       SELECT id, status FROM orders
+       WHERE status IN ('NEW_LEAD','BRIEFING','QUOTE_DRAFT','QUOTE_SENT','ON_HOLD','CANCELLED') AND updated_at < now() - interval '90 days'
+         AND NOT (intake ? 'anonymized')
+         AND NOT EXISTS (SELECT 1 FROM contracts ct WHERE ct.order_id = orders.id AND ct.accepted_at IS NOT NULL)
+       FOR UPDATE
+     ), upd AS (
+       UPDATE orders o SET intake = jsonb_build_object('anonymized', true), status = 'CANCELLED', needs_action = false, updated_at = now()
+       FROM old WHERE o.id = old.id RETURNING o.id, old.status AS from_state
+     ), ev AS (
+       INSERT INTO order_events (order_id, from_state, to_state, actor, note)
+       SELECT id, from_state, 'CANCELLED', 'system', 'retence: nečinný lead 90 dní, údaje anonymizovány' FROM upd
+     )
+     SELECT id FROM upd`
   );
   await q(`DELETE FROM chat_sessions WHERE order_id = ANY($1)`, [leads.map((l) => l.id)]);
   const clients = await q(
