@@ -2,21 +2,21 @@
 
 | Část | Kde | Stav |
 |---|---|---|
-| Databáze | Neon projekt `BestWeby` (`withered-fog-99661528`), Frankfurt, PG 16, DB `bestweby` | **hotovo**: schéma nahrané, role `bestweby_app` (bez DDL) ověřena |
-| API | Cloud Run `bestweby-api`, europe-west1 | po spuštění bootstrapu a prvním pushi |
-| Web | Firebase Hosting `<projekt>.web.app` → později bestweby.cz | po prvním pushi |
+| Databáze | Neon projekt `TopWebster` (`withered-fog-99661528`), Frankfurt, PG 16, DB `bestweby` (interní název) | **hotovo**: schéma nahrané, role `bestweby_app` (bez DDL) ověřena |
+| API | Cloud Run `topwebster-api`, europe-west1 | po spuštění bootstrapu a prvním pushi |
+| Web | Firebase Hosting `<projekt>.web.app` → později topwebster.cz | po prvním pushi |
 | Agenti, retence, reporty | GitHub Actions | po prvním pushi |
 
 ## Jednorázové kroky
-1. **Dave:** prázdné privátní repo `davidjenys/bestweby` (bez README).
+1. **Dave:** prázdné privátní repo `davidjenys/topwebster` (bez README).
 2. **Dave:** přihlášení gcloud (odkaz od Clauda → kód zpět do chatu).
 3. **Claude:** `SECRETS_IN=<soubor s DB URL> scripts/bootstrap-gcp.sh <PROJECT_ID>` → API, registry, servisní účty, Workload Identity,
    secrets, Firebase Hosting, rozpočet; zapíše `deploy/gcp.env`.
 4. **Claude:** push do `main` → CI: testy → migrace → image → Cloud Run → Firebase Hosting → smoke test.
-5. **Doplnit integrace** (kdykoli, bez nového nasazení stačí nová revize): do secretu `bestweby-app-env` přidat
+5. **Doplnit integrace** (kdykoli, bez nového nasazení stačí nová revize): do secretu `topwebster-app-env` přidat
    `ANTHROPIC_API_KEY`, `MAIL_API_KEY`, `OWNER_EMAIL`, `NTFY_TOPIC`, `FAKTUROID_*`, `GITHUB_DISPATCH_TOKEN`;
-   do `bestweby-agents-env` `ANTHROPIC_API_KEY`. Starou verzi secretu zničit (limit 6 aktivních verzí zdarma).
-6. **Doména bestweby.cz:** Firebase Hosting → Add custom domain (A/TXT záznamy u registrátora); `api.bestweby.cz` → Cloud Run
+   do `topwebster-agents-env` `ANTHROPIC_API_KEY`. Starou verzi secretu zničit (limit 6 aktivních verzí zdarma).
+6. **Doména topwebster.cz:** Firebase Hosting → Add custom domain (A/TXT záznamy u registrátora); `api.topwebster.cz` → Cloud Run
    domain mapping (CNAME `ghs.googlehosted.com`). Pak v `deploy/gcp.env` přepnout `API_URL`/`WEB_URL` a pushnout.
 7. **Fakturoid webhook:** `<API_URL>/webhooks/fakturoid`, hlavička `Authorization: Bearer <WEBHOOK_SECRET_FAKTUROID>`.
 8. **Před spuštěním webu (G2):** `npm run legal:check` v `apps/web` = 0 nevyplněných míst.

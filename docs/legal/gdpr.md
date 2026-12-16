@@ -1,6 +1,6 @@
 # Zásady ochrany osobních údajů
 
-**Správce:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], e-mail info@bestweby.cz
+**Správce:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], e-mail info@topwebster.cz
 
 ## Jaké údaje zpracováváme a proč
 | Účel | Údaje | Právní základ | Doba uchování |
@@ -29,7 +29,7 @@ výhradně automatizovaně. Nabídky a jejich pravidla schvaluje správce.
 
 ## Vaše práva
 Přístup, oprava, výmaz, omezení zpracování, přenositelnost, námitka proti zpracování na základě oprávněného zájmu, odvolání souhlasu.
-Napište na info@bestweby.cz, odpovíme do 30 dní. Máte právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz).
+Napište na info@topwebster.cz, odpovíme do 30 dní. Máte právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz).
 
 ## Cookies
 Viz samostatný dokument Cookies. Web nepoužívá reklamní ani analytické cookies.

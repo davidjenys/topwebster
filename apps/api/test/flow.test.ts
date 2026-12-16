@@ -39,8 +39,8 @@ before(async () => {
   Object.assign(process.env, {
     LEGAL_DIR: legal,
     NODE_ENV: 'test', DATABASE_URL: u.toString(), SIGNING_SECRET: 's'.repeat(40), ADMIN_TOKEN: ADMIN,
-    WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://bestweby.cz',
-    FAKTUROID_SLUG: 'test', FAKTUROID_CLIENT_ID: 'id', FAKTUROID_CLIENT_SECRET: 'secret', PUBLIC_WEB_URL: 'https://bestweby.cz'
+    WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://topwebster.cz',
+    FAKTUROID_SLUG: 'test', FAKTUROID_CLIENT_ID: 'id', FAKTUROID_CLIENT_SECRET: 'secret', PUBLIC_WEB_URL: 'https://topwebster.cz'
   });
   // Fakturoid API je v testech nahrazeno: vrací předvídatelné ID faktur.
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -117,7 +117,7 @@ test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla
   const ids = await Promise.all(Array.from({ length: 4 }, (_, i) =>
     app.request('/public/leads', json(lead({ email: `p${i}@example.com` })), ).then((r) => r.json()).then((j) => j.orderId)));
   assert.equal(new Set(ids).size, 4);
-  assert.match(ids[0], /^BW-\d{4}-\d{4}$/);
+  assert.match(ids[0], /^TW-\d{4}-\d{4}$/);
   assert.match(lastMail('p0@example.com').subject, /Děkujeme za poptávku/);
 });
 

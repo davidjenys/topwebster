@@ -24,7 +24,7 @@ jobs:
       - uses: ./.github/actions/gcp
         with: { service_account: agents }
       - name: Tajné hodnoty agentů (ADMIN_TOKEN, ANTHROPIC_API_KEY)
-        run: .github/actions/gcp/load-secret.sh bestweby-agents-env
+        run: .github/actions/gcp/load-secret.sh topwebster-agents-env
       - name: Má něco čekat na agenta?
         id: check
         env:
@@ -45,12 +45,12 @@ jobs:
             na branách G1–G5 vytvoř bránu přes API a pokračuj. Na konci zapiš shrnutí do runs/.
           claude_args: --max-turns 60
         env:
-          BESTWEBY_API: ${{ env.API_URL }}
-          BESTWEBY_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
+          TOPWEBSTER_API: ${{ env.API_URL }}
+          TOPWEBSTER_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
       - name: Uložit logy běhu
         if: always()
         run: |
-          git config user.name "bestweby-bot"; git config user.email "bot@bestweby.cz"
+          git config user.name "topwebster-bot"; git config user.email "bot@topwebster.cz"
           # Do gitu jen záznamy bez osobních údajů (CLAUDE.md). Kontaktní údaje zůstávají v API.
           git add runs orders 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "agent run $(date -u +%FT%TZ)" && git push)

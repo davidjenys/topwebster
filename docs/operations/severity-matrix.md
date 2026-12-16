@@ -9,10 +9,10 @@
 
 ## Formát alertu
 ```
-[SEV2] Fakturoid API: zálohová faktura BW-2027-0007 se nevystavila
+[SEV2] Fakturoid API: zálohová faktura TW-2027-0007 se nevystavila
 Dopad: klient čeká na fakturu, start projektu se posouvá (termín v riziku za 2 dny)
 Příčina (pravděpodobná): vypršel OAuth token / změna API (HTTP 401 ve 3 pokusech)
-Navržené řešení: 1) obnovit FAKTUROID_CLIENT_SECRET v secretu bestweby-app-env 2) spustit /admin/orders/BW-2027-0007/invoice znovu
+Navržené řešení: 1) obnovit FAKTUROID_CLIENT_SECRET v secretu topwebster-app-env 2) spustit /admin/orders/TW-2027-0007/invoice znovu
 Už uděláno: 3 pokusy s backoffem, zakázka označena „čeká na fakturu“, klient informován o drobném zpoždění
 Čeká se na: nic, pokud do 2 h neopravím sám, eskaluji na SEV1
 [Otevřít detail] [Potvrdit] [Ztišit 24 h]

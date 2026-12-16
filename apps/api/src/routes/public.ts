@@ -128,7 +128,7 @@ pub.post('/quotes/confirm', async (c) => {
 pub.post('/reviews', async (c) => {
   if (!rateLimit(`review:${hashIp(clientIp(c))}`, 5, 60 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
   const b = z.object({
-    orderCode: z.string().regex(/^BW-\d{4}-\d{4}$/),
+    orderCode: z.string().regex(/^TW-\d{4}-\d{4}$/),
     email: z.email().max(254),
     rating: z.number().int().min(1).max(5),
     body: z.string().trim().min(10).max(2000),

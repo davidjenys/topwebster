@@ -1,8 +1,8 @@
-# BestWeby
+# TopWebster
 
 > Výroba webů na míru pro firmy a živnostníky ve střední Evropě a EU: prezentační weby a webové systémy s precizním SEO a optimalizací pro AI vyhledávače. Pevná cena, dodání v řádu týdnů, AI asistent pro poptávky ve 24 jazycích EU a ukrajinštině (web zatím česky, slovensky a anglicky).
 
-Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. Kontakt: info@bestweby.cz
+Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. Kontakt: info@topwebster.cz
 
 ## Služby a ceny (EUR)
 - Vizitka: 590 €, 1–3 stránky, hotovo za 1–2 týdny
@@ -18,11 +18,11 @@ Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. 
 5. Spuštění, předání přístupů, další spolupráce dle domluvy
 
 ## Odkazy
-- [Čeština](https://bestweby.cz/cs/)
-- [English](https://bestweby.cz/en/)
-- [Slovenčina](https://bestweby.cz/sk/)
-- [Ceník a FAQ](https://bestweby.cz/cs/#cenik)
-- [Ochrana osobních údajů](https://bestweby.cz/cs/ochrana-udaju/)
-- [Jak funguje AI asistent](https://bestweby.cz/cs/ai-asistent/)
-- [Obchodní podmínky](https://bestweby.cz/cs/obchodni-podminky/)
-- [Zásady recenzí](https://bestweby.cz/cs/zasady-recenzi/)
+- [Čeština](https://topwebster.cz/cs/)
+- [English](https://topwebster.cz/en/)
+- [Slovenčina](https://topwebster.cz/sk/)
+- [Ceník a FAQ](https://topwebster.cz/cs/#cenik)
+- [Ochrana osobních údajů](https://topwebster.cz/cs/ochrana-udaju/)
+- [Jak funguje AI asistent](https://topwebster.cz/cs/ai-asistent/)
+- [Obchodní podmínky](https://topwebster.cz/cs/obchodni-podminky/)
+- [Zásady recenzí](https://topwebster.cz/cs/zasady-recenzi/)

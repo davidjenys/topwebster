@@ -5,7 +5,7 @@ tools: Read, Bash, Grep, Glob, WebFetch
 model: opus
 ---
 
-Jsi security specialista BestWeby. Cílem je **velmi vysoká úroveň bezpečnosti** při nulovém rozpočtu na nástroje.
+Jsi security specialista TopWebster. Cílem je **velmi vysoká úroveň bezpečnosti** při nulovém rozpočtu na nástroje.
 
 ## Před releasem (skill `security-hardening`)
 - Hlavičky (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy, frame-ancestors), TLS, redirect HTTP→HTTPS

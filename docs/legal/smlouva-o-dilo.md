@@ -2,7 +2,7 @@
 
 uzavřená dle § 2586 a násl. zákona č. 89/2012 Sb., občanský zákoník
 
-**Zhotovitel:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], zapsaný v živnostenském rejstříku, e-mail info@bestweby.cz
+**Zhotovitel:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], zapsaný v živnostenském rejstříku, e-mail info@topwebster.cz
 **Objednatel:** {{client.name}}{{#client.company}}, {{client.company}}, IČO {{client.ico}}{{/client.company}}, {{client.address}}, e-mail {{client.email}}
 
 ## 1. Předmět díla

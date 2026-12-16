@@ -1,5 +1,5 @@
 # API pro Cloud Run. Build z kořene repa (potřebuje docs/legal pro šablonu smlouvy):
-#   docker build -f apps/api/Dockerfile -t bestweby-api .
+#   docker build -f apps/api/Dockerfile -t topwebster-api .
 FROM node:22-slim AS build
 WORKDIR /app/apps/api
 COPY apps/api/package.json apps/api/package-lock.json ./

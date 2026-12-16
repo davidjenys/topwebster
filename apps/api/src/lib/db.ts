@@ -45,12 +45,12 @@ export async function tx<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
   }
 }
 
-/** Atomické číslo zakázky BW-RRRR-NNNN (migrace 002). Volat uvnitř transakce. */
+/** Atomické číslo zakázky TW-RRRR-NNNN (migrace 002). Volat uvnitř transakce. */
 export async function nextOrderId(c: pg.PoolClient | pg.Pool = pool): Promise<string> {
   const year = new Date().getUTCFullYear();
   const r = await c.query<{ n: number }>(
     'INSERT INTO order_counters (year, n) VALUES ($1, 1) ON CONFLICT (year) DO UPDATE SET n = order_counters.n + 1 RETURNING n',
     [year]
   );
-  return `BW-${year}-${String(r.rows[0].n).padStart(4, '0')}`;
+  return `TW-${year}-${String(r.rows[0].n).padStart(4, '0')}`;
 }

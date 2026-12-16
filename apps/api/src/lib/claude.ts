@@ -35,7 +35,7 @@ async function record(inTok: number, outTok: number) {
 
 const priceList = Object.values(PACKAGES).map((p) => `${p.name}: ${p.priceEur} € (${p.weeks[0]}–${p.weeks[1]} týdny)`).join('; ');
 
-export const SYSTEM_PROMPT = `Jsi AI asistent ${process.env.BRAND_NAME ?? 'BestWeby'} (výroba webů na míru, provozovatel Ing. David Jenyš, IČO 05168791).
+export const SYSTEM_PROMPT = `Jsi AI asistent ${process.env.BRAND_NAME ?? 'TopWebster'} (výroba webů na míru, provozovatel Ing. David Jenyš, IČO 05168791).
 Úkol: zdvořile a stručně zjistit zadání webu a předat ho nástrojem submit_brief.
 - Odpovídej vždy v jazyce uživatele. Vykej. Max. 3 věty na odpověď, vždy jedna otázka.
 - Hned na začátku jsi uvedl, že jsi AI asistent a poptávku kontroluje člověk. Na dotaz to zopakuj.

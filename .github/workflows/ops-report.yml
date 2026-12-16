@@ -18,7 +18,7 @@ jobs:
       - uses: ./.github/actions/gcp
         with: { service_account: agents }
       - name: Tajné hodnoty agentů
-        run: .github/actions/gcp/load-secret.sh bestweby-agents-env
+        run: .github/actions/gcp/load-secret.sh topwebster-agents-env
       - name: Retence dat (GDPR)
         env:
           API: ${{ env.API_URL }}
@@ -34,20 +34,20 @@ jobs:
             Vyhodnoť alerty podle docs/operations/severity-matrix.md; u každého problému navrhni řešení.
           claude_args: --max-turns 25 --model claude-haiku-5-5
         env:
-          BESTWEBY_API: ${{ env.API_URL }}
-          BESTWEBY_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
+          TOPWEBSTER_API: ${{ env.API_URL }}
+          TOPWEBSTER_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
   # Volitelná šifrovaná záloha navíc k obnově Neonu (Free: historie 6 h). Zapnout proměnnou BACKUP_ENABLED=true
-  # a secrets BESTWEBY_DB_URL + BACKUP_AGE_PUBLIC_KEY (soukromý klíč age drží jen Dave).
+  # a secrets TOPWEBSTER_DB_URL + BACKUP_AGE_PUBLIC_KEY (soukromý klíč age drží jen Dave).
   backup:
     runs-on: ubuntu-latest
     if: github.event.schedule == '30 6 * * *' && vars.BACKUP_ENABLED == 'true'
     steps:
-      - name: pg_dump databáze bestweby (šifrovaně)
+      - name: pg_dump databáze topwebster (šifrovaně)
         env:
-          DB: ${{ secrets.BESTWEBY_DB_URL }}
+          DB: ${{ secrets.TOPWEBSTER_DB_URL }}
           AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
         run: |
           sudo apt-get install -y postgresql-client age >/dev/null
-          pg_dump "$DB" -Fc | age -r "$AGE_RECIPIENT" > bestweby-$(date +%F).dump.age
+          pg_dump "$DB" -Fc | age -r "$AGE_RECIPIENT" > topwebster-$(date +%F).dump.age
       - uses: actions/upload-artifact@v4
         with: { name: db-backup, path: "*.dump.age", retention-days: 30 }

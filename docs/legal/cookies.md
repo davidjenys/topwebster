@@ -1,6 +1,6 @@
 # Cookies
 
-Web BestWeby používá jen **nezbytné** technické úložiště, a proto nezobrazuje cookie lištu:
+Web TopWebster používá jen **nezbytné** technické úložiště, a proto nezobrazuje cookie lištu:
 
 | Název | Typ | Účel | Platnost |
 |---|---|---|---|

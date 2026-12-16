@@ -1,4 +1,4 @@
-// Kontrola právních dokumentů před spuštěním: nevyplněná místa [DOPLNIT …] = blokátor G2 pro web BestWeby.
+// Kontrola právních dokumentů před spuštěním: nevyplněná místa [DOPLNIT …] = blokátor G2 pro web TopWebster.
 // Použití: node scripts/legal-check.mjs [--strict]  (--strict = chyba, jinak jen upozornění)
 import { readdirSync, readFileSync } from 'node:fs';
 const dir = new URL('../../../docs/legal/', import.meta.url);

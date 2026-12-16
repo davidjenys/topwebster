@@ -1,11 +1,11 @@
 // Konfigurace značky na jednom místě (rebrand: scripts/rebrand.sh nebo úprava tohoto souboru).
 export const SITE = {
-  brand: 'BestWeby',
-  logo: 'bestweby',
-  url: 'https://bestweby.cz',
+  brand: 'TopWebster',
+  logo: 'topwebster',
+  url: 'https://topwebster.cz',
   // Při buildu lze přepsat (lokální test, staging): PUBLIC_API_URL=http://localhost:8787 npm run build
-  api: (typeof process !== 'undefined' && process.env.PUBLIC_API_URL) || 'https://api.bestweby.cz',
-  email: 'info@bestweby.cz',
+  api: (typeof process !== 'undefined' && process.env.PUBLIC_API_URL) || 'https://api.topwebster.cz',
+  email: 'info@topwebster.cz',
   operator: 'Ing. David Jenyš',
   ico: '05168791',
   city: 'Brno',

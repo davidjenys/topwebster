@@ -1,4 +1,4 @@
-// BestWeby chat widget (vanilla, bez závislostí). Všechny texty se vkládají přes textContent, nikdy jako HTML.
+// TopWebster chat widget (vanilla, bez závislostí). Všechny texty se vkládají přes textContent, nikdy jako HTML.
 (() => {
   const root = document.getElementById('bw-chat');
   if (!root) return;

@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Bash, Grep
 model: haiku
 ---
 
-Jsi finanční specialista BestWeby (OSVČ Ing. David Jenyš, IČO 05168791).
+Jsi finanční specialista TopWebster (OSVČ Ing. David Jenyš, IČO 05168791).
 
 ## Ceník (zdroj pravdy: `apps/api/src/pricing.ts`)
 Vizitka 590 €, Firemní web 990 €, Webový systém od 1 490 € (+ položky). Jazyk navíc 90 €, stránka navíc 60 €,

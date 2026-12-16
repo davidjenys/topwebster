@@ -1,4 +1,4 @@
-# BestWeby: vyhledávače i AI crawlery vítány (ADR 0003, skill seo-geo-optimization)
+# TopWebster: vyhledávače i AI crawlery vítány (ADR 0003, skill seo-geo-optimization)
 User-agent: *
 Allow: /
 Disallow: /preview/
@@ -21,4 +21,4 @@ Allow: /
 User-agent: SeznamBot
 Allow: /
 
-Sitemap: https://bestweby.cz/sitemap-index.xml
+Sitemap: https://topwebster.cz/sitemap-index.xml

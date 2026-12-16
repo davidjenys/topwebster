@@ -1,6 +1,6 @@
-# Tři designové směry webu BestWeby
+# Tři designové směry webu TopWebster
 
-Interaktivní návrhy jsou na Design plátně „BestWeby – 3 návrhy webu“ (claude.ai). Všechny tři mají stejný obsah a funkce:
+Interaktivní návrhy jsou na Design plátně „TopWebster – 3 návrhy webu“ (claude.ai). Všechny tři mají stejný obsah a funkce:
 hlavička s přepínačem 25 jazyků (vlajky, výchozí podle prohlížeče, fallback EN), hero, **hlavní výhoda 1: jednoduché
 a flexibilní jednání (5 kroků + review zadavatelem)**, **výhoda 2: krátké dodací lhůty**, SEO + optimalizace pro roboty,
 náhledy webových systémů, ceník, ověřené recenze s formulářem, FAQ, CTA, patička s IČO a právními dokumenty, AI chat.

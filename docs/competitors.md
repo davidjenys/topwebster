@@ -13,8 +13,8 @@ Rešerše 13. 12. 2026 (firmy.cz, Dribbble, Upwork, Contra, weby agentur). Ceny 
 - Levné marketplace nabídky (Upwork/Fiverr) pod 600 €, ale bez lokalizace, často bez zdrojového kódu a s neúplným SEO.
 - Trend 2026: „AI-ready“ weby (llms.txt, strukturovaná data, citovatelnost v AI vyhledávačích) a EU hosting/GDPR jako argument.
 
-## Kde je BestWeby
-| | Šablonové weby | CZ agentura na míru | EU studio | **BestWeby** |
+## Kde je TopWebster
+| | Šablonové weby | CZ agentura na míru | EU studio | **TopWebster** |
 |---|---|---|---|---|
 | Cena | 5–15 tis. Kč | 20–60 tis. Kč | 2 500 €+ | **590–1 490 €** (≈15–37 tis. Kč) |
 | Dodání | dny | 4–12 týdnů | 2–6 týdnů | **1–4 týdny** |

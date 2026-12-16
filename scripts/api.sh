@@ -5,8 +5,8 @@
 # (timeout, 5xx). Zápisové endpointy jsou idempotentní; u /admin/messages vždy posílej idemKey.
 set -euo pipefail
 METHOD="$1"; PATH_="$2"; BODY="${3:-}"
-API="${BESTWEBY_API:?BESTWEBY_API není nastaveno}"
-TOKEN="${BESTWEBY_ADMIN_TOKEN:?BESTWEBY_ADMIN_TOKEN není nastaveno}"
+API="${TOPWEBSTER_API:?TOPWEBSTER_API není nastaveno}"
+TOKEN="${TOPWEBSTER_ADMIN_TOKEN:?TOPWEBSTER_ADMIN_TOKEN není nastaveno}"
 RETRY=(--retry 3 --retry-delay 20 --max-time 90)
 [[ "$METHOD" == "GET" ]] && RETRY+=(--retry-all-errors)
 if [[ -n "$BODY" ]]; then

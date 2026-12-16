@@ -10,7 +10,7 @@ description: Návrh vizuálu webu klienta ve variantách, publikace náhledu k p
    `docs/design/directions.md`.
 3. Pro každou variantu: homepage desktop + mobil jako statické HTML (`design/variant-a/index.html`) se skutečnými texty.
    Tokeny `design/tokens.json`. Kontrast AA ověř skriptem `npm run design:contrast`.
-4. Nasaď na preview (`preview-<ID>.bestweby.cz`, noindex, basic auth) a vytvoř odkaz pro klienta.
+4. Nasaď na preview (`preview-<ID>.topwebster.cz`, noindex, basic auth) a vytvoř odkaz pro klienta.
 5. Připomínky: klient komentuje přímo na náhledu (komentářový widget) nebo e-mailem. Shrň je do `design/feedback-<kolo>.md`
    jako seznam změn a zapracuj. Kolo 3+ → brána G3.
 6. Schváleno → `design/APPROVED.md` (datum, kdo, kterou variantu) → přechod do BUILD.

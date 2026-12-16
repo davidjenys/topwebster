@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Jednorázové (a opakovatelné) nastavení Google Cloud pro BestWeby. Spouští Claude nebo Dave s gcloud přihlášeným jako vlastník.
+# Jednorázové (a opakovatelné) nastavení Google Cloud pro TopWebster. Spouští Claude nebo Dave s gcloud přihlášeným jako vlastník.
 #   scripts/bootstrap-gcp.sh <PROJECT_ID>
 # Vytvoří: API, Artifact Registry (s úklidem starých image), 3 servisní účty s minimálními právy, přihlášení GitHub Actions
-# bez klíčů (Workload Identity, jen repo davidjenys/bestweby a větev main), 3 secrets, Firebase Hosting, rozpočet s upozorněním.
+# bez klíčů (Workload Identity, jen repo davidjenys/topwebster a větev main), 3 secrets, Firebase Hosting, rozpočet s upozorněním.
 # Tajné hodnoty: DATABASE_URL a MIGRATE_DATABASE_URL se čtou z prostředí (nebo ze souboru $SECRETS_IN), nikdy se nevypisují.
 set -euo pipefail
 PROJECT="${1:?Použití: bootstrap-gcp.sh <PROJECT_ID>}"
 REGION="${GCP_REGION:-europe-west1}"
-REPO="${GITHUB_REPO:-davidjenys/bestweby}"
+REPO="${GITHUB_REPO:-davidjenys/topwebster}"
 BUDGET="${BUDGET_AMOUNT:-1}"
 [ -n "${SECRETS_IN:-}" ] && set -a && . "$SECRETS_IN" && set +a
 g() { gcloud --project "$PROJECT" --quiet "$@"; }
@@ -22,23 +22,23 @@ g services enable run.googleapis.com artifactregistry.googleapis.com secretmanag
   firebasehosting.googleapis.com billingbudgets.googleapis.com serviceusage.googleapis.com cloudbilling.googleapis.com
 
 say "Artifact Registry (drží jen 3 poslední image, vejde se do 0,5 GB zdarma)"
-g artifacts repositories describe bestweby --location "$REGION" >/dev/null 2>&1 || \
-  g artifacts repositories create bestweby --location "$REGION" --repository-format docker --description "BestWeby API"
+g artifacts repositories describe topwebster --location "$REGION" >/dev/null 2>&1 || \
+  g artifacts repositories create topwebster --location "$REGION" --repository-format docker --description "TopWebster API"
 cat > /tmp/ar-cleanup.json <<'JSON'
 [{"name":"keep-3","action":{"type":"Keep"},"mostRecentVersions":{"keepCount":3}},
  {"name":"delete-old","action":{"type":"Delete"},"condition":{"tagState":"any","olderThan":"86400s"}}]
 JSON
-g artifacts repositories set-cleanup-policies bestweby --location "$REGION" --policy /tmp/ar-cleanup.json --no-dry-run >/dev/null
+g artifacts repositories set-cleanup-policies topwebster --location "$REGION" --policy /tmp/ar-cleanup.json --no-dry-run >/dev/null
 
 say "servisní účty"
-for sa in bestweby-run:"BestWeby API (běh)" bestweby-deploy:"BestWeby nasazení z GitHubu" bestweby-agents:"BestWeby agenti v GitHub Actions"; do
+for sa in topwebster-run:"TopWebster API (běh)" topwebster-deploy:"TopWebster nasazení z GitHubu" topwebster-agents:"TopWebster agenti v GitHub Actions"; do
   id="${sa%%:*}"; name="${sa#*:}"
   g iam service-accounts describe "$id@$PROJECT.iam.gserviceaccount.com" >/dev/null 2>&1 || \
     g iam service-accounts create "$id" --display-name "$name"
 done
-RUN_SA="bestweby-run@$PROJECT.iam.gserviceaccount.com"
-DEPLOY_SA="bestweby-deploy@$PROJECT.iam.gserviceaccount.com"
-AGENTS_SA="bestweby-agents@$PROJECT.iam.gserviceaccount.com"
+RUN_SA="topwebster-run@$PROJECT.iam.gserviceaccount.com"
+DEPLOY_SA="topwebster-deploy@$PROJECT.iam.gserviceaccount.com"
+AGENTS_SA="topwebster-agents@$PROJECT.iam.gserviceaccount.com"
 
 say "secrets (vytvoří se jen chybějící, existující se nepřepisují)"
 rand() { openssl rand -hex 32; }
@@ -46,28 +46,28 @@ mk_secret() { # název, obsah ze stdin
   if g secrets describe "$1" >/dev/null 2>&1; then echo "  $1 existuje"; cat >/dev/null; else
     g secrets create "$1" --replication-policy automatic --data-file=- >/dev/null; echo "  $1 vytvořen"; fi
 }
-if ! g secrets describe bestweby-app-env >/dev/null 2>&1; then
+if ! g secrets describe topwebster-app-env >/dev/null 2>&1; then
   : "${DATABASE_URL:?DATABASE_URL chybí (role bestweby_app)}"
   ADMIN_TOKEN_NEW="$(rand)"
   printf 'DATABASE_URL=%s\nSIGNING_SECRET=%s\nADMIN_TOKEN=%s\nWEBHOOK_SECRET_FAKTUROID=%s\n' \
-    "$DATABASE_URL" "$(rand)" "$ADMIN_TOKEN_NEW" "$(rand)" | mk_secret bestweby-app-env
-  printf 'ADMIN_TOKEN=%s\n' "$ADMIN_TOKEN_NEW" | mk_secret bestweby-agents-env
+    "$DATABASE_URL" "$(rand)" "$ADMIN_TOKEN_NEW" "$(rand)" | mk_secret topwebster-app-env
+  printf 'ADMIN_TOKEN=%s\n' "$ADMIN_TOKEN_NEW" | mk_secret topwebster-agents-env
 else
-  echo "  bestweby-app-env existuje"
+  echo "  topwebster-app-env existuje"
 fi
-if ! g secrets describe bestweby-migrate-url >/dev/null 2>&1; then
+if ! g secrets describe topwebster-migrate-url >/dev/null 2>&1; then
   : "${MIGRATE_DATABASE_URL:?MIGRATE_DATABASE_URL chybí (role vlastníka)}"
-  printf '%s' "$MIGRATE_DATABASE_URL" | mk_secret bestweby-migrate-url
+  printf '%s' "$MIGRATE_DATABASE_URL" | mk_secret topwebster-migrate-url
 fi
 
 say "oprávnění (každý účet vidí jen svůj secret)"
-g secrets add-iam-policy-binding bestweby-app-env --member "serviceAccount:$RUN_SA" --role roles/secretmanager.secretAccessor >/dev/null
-g secrets add-iam-policy-binding bestweby-migrate-url --member "serviceAccount:$DEPLOY_SA" --role roles/secretmanager.secretAccessor >/dev/null
-g secrets add-iam-policy-binding bestweby-agents-env --member "serviceAccount:$AGENTS_SA" --role roles/secretmanager.secretAccessor >/dev/null
+g secrets add-iam-policy-binding topwebster-app-env --member "serviceAccount:$RUN_SA" --role roles/secretmanager.secretAccessor >/dev/null
+g secrets add-iam-policy-binding topwebster-migrate-url --member "serviceAccount:$DEPLOY_SA" --role roles/secretmanager.secretAccessor >/dev/null
+g secrets add-iam-policy-binding topwebster-agents-env --member "serviceAccount:$AGENTS_SA" --role roles/secretmanager.secretAccessor >/dev/null
 for role in roles/run.admin roles/firebasehosting.admin; do
   g projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$DEPLOY_SA" --role "$role" --condition=None >/dev/null
 done
-g artifacts repositories add-iam-policy-binding bestweby --location "$REGION" --member "serviceAccount:$DEPLOY_SA" --role roles/artifactregistry.writer >/dev/null
+g artifacts repositories add-iam-policy-binding topwebster --location "$REGION" --member "serviceAccount:$DEPLOY_SA" --role roles/artifactregistry.writer >/dev/null
 g iam service-accounts add-iam-policy-binding "$RUN_SA" --member "serviceAccount:$DEPLOY_SA" --role roles/iam.serviceAccountUser >/dev/null
 # Agenti (provozní report): jen čtení logů a stavu služeb.
 for role in roles/logging.viewer roles/run.viewer; do
@@ -104,9 +104,9 @@ api "https://firebasehosting.googleapis.com/v1beta1/projects/$PROJECT/sites/$PRO
 say "rozpočet s upozorněním e-mailem"
 BA="$(gcloud billing projects describe "$PROJECT" --format='value(billingAccountName)' | sed 's#billingAccounts/##')"
 if [ -n "$BA" ]; then
-  if ! gcloud billing budgets list --billing-account "$BA" --format='value(displayName)' 2>/dev/null | grep -qx "BestWeby"; then
+  if ! gcloud billing budgets list --billing-account "$BA" --format='value(displayName)' 2>/dev/null | grep -qx "TopWebster"; then
     CUR="$(gcloud billing accounts describe "$BA" --format='value(currencyCode)')"
-    gcloud billing budgets create --billing-account "$BA" --display-name "BestWeby" --budget-amount "${BUDGET}${CUR}" \
+    gcloud billing budgets create --billing-account "$BA" --display-name "TopWebster" --budget-amount "${BUDGET}${CUR}" \
       --filter-projects "projects/$PROJECT" --threshold-rule percent=0.01 --threshold-rule percent=0.5 --threshold-rule percent=1.0 >/dev/null
     echo "  rozpočet ${BUDGET} ${CUR}/měsíc, upozornění při první útratě, 50 % a 100 %"
   fi
@@ -114,7 +114,7 @@ else
   echo "  ! projekt nemá platební účet: Cloud Run ho vyžaduje (platí se jen nad bezplatný limit)"
 fi
 
-API_URL="https://bestweby-api-$PN.$REGION.run.app"
+API_URL="https://topwebster-api-$PN.$REGION.run.app"
 WEB_URL="https://$PROJECT.web.app"
 cat > deploy/gcp.env <<ENV
 # Nejsou tajné: jen identifikátory projektu. Vyplnil scripts/bootstrap-gcp.sh, tajné hodnoty jsou v Secret Manageru.

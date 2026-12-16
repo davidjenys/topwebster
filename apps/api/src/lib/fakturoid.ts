@@ -12,7 +12,7 @@ async function auth(): Promise<string> {
     headers: {
       Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`,
       'Content-Type': 'application/json',
-      'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'BestWeby API'
+      'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'TopWebster API'
     },
     body: JSON.stringify({ grant_type: 'client_credentials' }),
     signal: AbortSignal.timeout(15_000)
@@ -30,7 +30,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: {
       Authorization: `Bearer ${await auth()}`,
       'Content-Type': 'application/json',
-      'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'BestWeby API',
+      'User-Agent': process.env.FAKTUROID_USER_AGENT ?? 'TopWebster API',
       ...(init.headers ?? {})
     },
     signal: AbortSignal.timeout(15_000)

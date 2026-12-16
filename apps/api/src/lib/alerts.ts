@@ -36,7 +36,7 @@ export async function raise(a: Alert): Promise<void> {
   if (topic && process.env.NODE_ENV !== 'test') {
     jobs.push(fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
       method: 'POST',
-      headers: { Title: `BestWeby SEV${a.sev}`, Priority: a.sev === 1 ? 'urgent' : 'high', Tags: 'rotating_light' },
+      headers: { Title: `TopWebster SEV${a.sev}`, Priority: a.sev === 1 ? 'urgent' : 'high', Tags: 'rotating_light' },
       body: text,
       signal: AbortSignal.timeout(5000)
     }).catch(() => undefined));

@@ -260,7 +260,7 @@ admin.post('/invoices/:id/remind', async (c) => {
 /** Zpráva klientovi. API doplní adresu, podpis a označení AI; uloží kopii. idemKey brání dvojímu odeslání při opakování běhu. */
 admin.post('/messages', async (c) => {
   const b = z.object({
-    orderId: z.string().regex(/^BW-\d{4}-\d{4}$/),
+    orderId: z.string().regex(/^TW-\d{4}-\d{4}$/),
     kind: z.enum(['transactional', 'review_request']).default('transactional'),
     subject: z.string().min(3).max(150).refine((s) => !/[\r\n]/.test(s)),
     text: z.string().min(10).max(10_000),

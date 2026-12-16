@@ -12,13 +12,13 @@ a chce mít projekty na stejném místě, s nulovými náklady v této fázi a s
 |---|---|---|
 | Web | Firebase Hosting (stejný GCP projekt) | 10 GB úložiště |
 | API | Cloud Run, europe-west1, 0–1 instance, CPU jen během požadavku | 180 000 vCPU-s, 360 000 GiB-s, 2 mil. požadavků měsíčně (sdíleno přes platební účet) |
-| DB | Neon projekt `BestWeby` (Frankfurt, PG 16, max 0,25 CU) | 100 CU-h a 1 GB na projekt, uspání po 5 min |
+| DB | Neon projekt `TopWebster` (Frankfurt, PG 16, max 0,25 CU) | 100 CU-h a 1 GB na projekt, uspání po 5 min |
 | Tajné hodnoty | Secret Manager, 3 secrets (soubor KEY=VALUE) | 6 aktivních verzí |
 | CI/CD, agenti | GitHub Actions + Workload Identity Federation (bez klíčů) | 2 000 min/měsíc |
 
 ## Bezpečnost
-- Runtime API používá roli `bestweby_app` (čtení/zápis dat, bez DDL). Migrace dělá CI rolí vlastníka těsně před nasazením.
-- Každý servisní účet vidí jen svůj secret; GitHub Actions se přihlašují bez klíčů a jen z repa `davidjenys/bestweby`, větve `main`.
+- Runtime API používá roli `bestweby_app` (interní název z doby před přejmenováním; čtení/zápis dat, bez DDL). Migrace dělá CI rolí vlastníka těsně před nasazením.
+- Každý servisní účet vidí jen svůj secret; GitHub Actions se přihlašují bez klíčů a jen z repa `davidjenys/topwebster`, větve `main`.
 - `/health` nedotazuje DB (Neon by se neuspal); hloubková kontrola `/health/db`.
 - Max. 1 instance Cloud Run: strop nákladů i konzistentní rate limit v paměti. Rozpočet 1 € s upozorněním od prvního centu.
 

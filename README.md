@@ -1,10 +1,10 @@
-# BestWeby
+# TopWebster
 
 Výroba webů na míru pro střední Evropu a celou EU: prezentační weby a webové systémy
 s precizním SEO a optimalizací pro AI vyhledávače (GEO). Cena typicky kolem 1 000 €, dodání v řádu týdnů.
 
 Provozovatel: **Ing. David Jenyš**, OSVČ, IČO 05168791 (ověřit v ARES, viz `docs/OQ.md`).
-Doména: **bestweby.cz** (bestweby.com je obsazená, OQ-19). Hosting: Google Cloud Run + Firebase Hosting + Neon, 0 € (ADR 0012, `docs/deployment.md`).
+Doména: **topwebster.cz** (topwebster.com je obsazená, OQ-19). Hosting: Google Cloud Run + Firebase Hosting + Neon, 0 € (ADR 0012, `docs/deployment.md`).
 
 ## Cíl projektu
 
@@ -22,7 +22,7 @@ Poptávka (chat 25 jazyků) → brief → nabídka → [G1 schválení] → smlo
 
 | Cesta | Obsah |
 |---|---|
-| `apps/web` | Marketingový web BestWeby (Astro, statický, 25 jazyků, chat widget) |
+| `apps/web` | Marketingový web TopWebster (Astro, statický, 25 jazyků, chat widget) |
 | `apps/api` | API: chatbot (Claude), objednávky, smlouvy, recenze, webhooky, alerty |
 | `apps/api/db/migrations` | Datové schéma (Postgres 16), migrace spouští API při startu |
 | `apps/api/src/pricing.data.json` | Ceník: jediný zdroj pro API, chatbota i web |

@@ -7,7 +7,7 @@ Cena ~1 000 € a dodání v týdnech vyžadují rychlou výrobu, minimum provoz
 Rychlost a SEO jsou hlavní prodejní argumenty.
 
 ## Rozhodnutí
-- Web BestWeby i prezentační weby klientů stavíme v **Astro** (statický výstup, nulový JS kromě „ostrovů“).
+- Web TopWebster i prezentační weby klientů stavíme v **Astro** (statický výstup, nulový JS kromě „ostrovů“).
 - Obsah v Markdown/JSON v repu (Content Collections). Klienti, kteří chtějí upravovat texty sami,
   dostanou Git-based CMS (Decap/Keystatic) bez databáze.
 - Webové systémy (rezervace, portály, e-shop na míru): Astro frontend + API (Node/Hono) + Postgres; e-shopy se standardním
