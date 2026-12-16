@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test --import tsx test/*.test.ts"
+    "test": "node --test --import tsx test/*.test.ts",
+    "migrate": "node dist/migrate-cli.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

@@ -1,3 +1,5 @@
+> **Nahrazeno ADR 0012 (Google Cloud + Neon).**
+
 # ADR 0002: Hosting ve stávajícím Render workspace bez navýšení nákladů
 
 - **Stav:** přijato · **Datum:** 2026-12-13 · **Rozhodl:** Dave

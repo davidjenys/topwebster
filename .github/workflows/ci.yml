@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-        env: { TEST_DATABASE_URL: "postgres://postgres:postgres@localhost:5432/postgres" }
+        env: { TEST_DATABASE_URL: "postgres://postgres:postgres@localhost:5432/postgres", MIGRATE_ON_START: "true" }
       - run: npm audit --omit=dev --audit-level=high
   web:
     runs-on: ubuntu-latest
@@ -59,3 +59,67 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  # ---------- Nasazení (jen main, po zelených testech; bez uložených klíčů přes Workload Identity) ----------
+  deploy-api:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, id-token: write }
+    concurrency: { group: deploy-api, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/gcp
+        with: { service_account: deploy }
+      - name: Kontrola konfigurace
+        run: test -n "$GCP_PROJECT" || { echo "deploy/gcp.env není vyplněný (scripts/bootstrap-gcp.sh)"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/api/package-lock.json }
+      - name: Migrace databáze (role vlastníka jen v tomto kroku)
+        working-directory: apps/api
+        run: |
+          npm ci && npm run build
+          MIGRATE_DATABASE_URL="$(gcloud secrets versions access latest --secret=bestweby-migrate-url --project="$GCP_PROJECT")" npm run migrate
+      - name: Build a push image
+        run: |
+          IMAGE="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/bestweby/api:${GITHUB_SHA::12}"
+          gcloud auth configure-docker "$GCP_REGION-docker.pkg.dev" --quiet
+          docker build -f apps/api/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: Nasadit na Cloud Run
+        run: |
+          gcloud run deploy bestweby-api --project "$GCP_PROJECT" --region "$GCP_REGION" --image "$IMAGE" \
+            --service-account "$GCP_RUNTIME_SA" --allow-unauthenticated \
+            --min-instances 0 --max-instances 1 --concurrency 40 --cpu 1 --memory 512Mi --timeout 60 --cpu-boost \
+            --set-secrets "/secrets/app.env=bestweby-app-env:latest" \
+            --set-env-vars "^|^NODE_ENV=production|SECRETS_FILE=/secrets/app.env|CLIENT_IP_SOURCE=xff-right|PUBLIC_API_URL=$API_URL|PUBLIC_WEB_URL=$WEB_URL|ALLOWED_ORIGINS=$WEB_URL,https://bestweby.cz,https://www.bestweby.cz|BRAND_NAME=BestWeby|CHAT_MODEL=claude-haiku-5-5|CLAUDE_MONTHLY_BUDGET_EUR=20|MAIL_FROM=BestWeby <objednavky@bestweby.cz>|MAIL_REPLY_TO=info@bestweby.cz|GITHUB_REPO=${{ github.repository }}" \
+            --quiet
+      - name: Smoke test
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$API_URL/health" && curl -fsS --retry 3 --retry-delay 5 --retry-all-errors "$API_URL/health/db"
+
+  deploy-web:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [web, secrets, deploy-api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, id-token: write }
+    concurrency: { group: deploy-web, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/gcp
+        with: { service_account: deploy }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - name: Build webu s adresou API
+        working-directory: apps/web
+        run: |
+          npm ci
+          PUBLIC_API_URL="$API_URL" npm run build
+          API_ORIGIN="$(echo "$API_URL" | sed -E 's#^(https://[^/]+).*#\1#')"
+          sed -i "s#__API_ORIGIN__#$API_ORIGIN#" firebase.json
+          grep -q "__API_ORIGIN__" firebase.json && exit 1 || true
+      - name: Nasadit na Firebase Hosting
+        working-directory: apps/web
+        run: npx --yes firebase-tools@14 deploy --only hosting --project "$GCP_PROJECT" --non-interactive

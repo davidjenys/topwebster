@@ -8,9 +8,10 @@ description: Sestaví denní nebo týdenní provozní report pro majitele a vyho
 ## Data
 ```bash
 scripts/api.sh GET /admin/metrics?period=24h        # zakázky, brány, faktury, chyby, latence, Claude náklady
-scripts/render.sh logs bestweby-api --level error --since 24h
-scripts/render.sh metrics bestweby-api              # restarty, paměť
-scripts/uptime.sh status                            # dostupnost web/API
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="bestweby-api" AND severity>=ERROR' \
+  --project "$GCP_PROJECT" --freshness 1d --limit 50 --format 'value(timestamp,textPayload)'   # chyby API (jen čtení)
+curl -fsS "$BESTWEBY_API/health" && curl -fsS "$BESTWEBY_API/health/db"                     # dostupnost API a DB
+curl -fsSI "$WEB_URL/cs/" | head -1                                                            # dostupnost webu
 ```
 
 ## Formát (e-mail HTML + text, předmět „BestWeby · denní report · <datum> · <n> rozhodnutí“)
@@ -18,7 +19,7 @@ scripts/uptime.sh status                            # dostupnost web/API
 2. **Incidenty** (SEV, stav, navržené řešení)
 3. **Zakázky** (tabulka: ID, klient, stav, termín, riziko)
 4. **Peníze** (vyfakturováno, zaplaceno, po splatnosti)
-5. **Provoz** (uptime %, chyby API, p95 latence, Claude €/strop, volné instance hodiny)
+5. **Provoz** (dostupnost, chyby API, Claude €/strop, `missingIntegrations` z metrik; 1× týdně připomenout kontrolu spotřeby Neonu a Cloud Run)
 6. **Doporučení** (max. 3, každé s dopadem a náklady)
 
 Týdenní navíc: konverze, průměrná doba dodání, podíl auto-schválení, Lighthouse webů klientů, recenze, SEO/AI viditelnost.

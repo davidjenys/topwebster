@@ -19,8 +19,8 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 | OQ-14 | Kde budou hostované weby klientů? Na tvém Render účtu (bandwidth ze sdíleného limitu), nebo vždy na účtu klienta? | Statické weby klientů na **účtu klienta** (Render/Cloudflare free), my jen nasazujeme. Bez vazby nákladů na tebe | Náklady, odpovědnost | Dave |
 | OQ-15 | Rozsah jazyků: přepínač nabízí 24 úředních jazyků EU + ukrajinštinu. Ruční kontrola překladů rodilým mluvčím jen pro CS/SK/EN/DE/PL? | Ano, ostatní jazyky strojově (Claude) + označení „překlad pomocí AI“ | Kvalita, náklady | Dave |
 | OQ-17 | **Blokátor spuštění:** doplnit v `docs/legal` sídlo (ulice, PSČ), živnostenský úřad, DIČ, datum účinnosti VOP a ověřit DPA Anthropic a Resend (`npm run legal:check` → 10 míst). | Do doplnění API odmítá vystavit nabídku (`contract_has_placeholders`) | Smlouvy, GDPR, patička | Dave |
-| OQ-18 | GitHub repo `davidjenys/bestweby` (privátní) + nahrání kódu. Claude repo založit nemůže (token GitHub CLI v sezení je neplatný). | Kód je připravený v balíčku; po založení prázdného repa ho Claude nahraje | Nasazení | Dave |
-| OQ-19 | bestweby.com je obsazená (zaparkovaná). Mezinárodní doména: .eu, nebo jen .cz? | Jen bestweby.cz (+ www); README neuvádí .com | Značka | Dave |
+| OQ-18 | GitHub repo `davidjenys/bestweby` (privátní) + nahrání kódu. Claude repo založit nemůže. | Po založení prázdného repa ho Claude nahraje | Nasazení | Dave |
+| OQ-19 | bestweby.com obsazená; bestweby.cz volná (CZ.NIC, 15. 12. 2026). TopWebs zamítnuto (TOPWEBY s.r.o. Brno, stejný obor). .eu neověřeno. | Registrovat bestweby.cz | Značka | Dave |
 | OQ-16 | Garance a podpora po spuštění: kolik dní bezplatných oprav? Paušál správy? | 30 dní oprav zdarma; správa 29 €/měs. volitelně | VOP, smlouva | Dave |
 
 ## Rozhodnuto

@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { pool } from './db.js';
+import type pg from 'pg';
+import { pool as defaultPool } from './db.js';
 
 // Migrace z db/migrations/NNN_*.sql, každá právě jednou, v transakci, pod advisory lockem
-// (bezpečné i při souběžném startu dvou instancí). Spouští se při startu API (free plán nemá pre-deploy krok).
+// (bezpečné i při souběžném spuštění). V produkci je spouští CI před nasazením rolí vlastníka (src/migrate-cli.ts);
+// běžící API má jen roli bez práv měnit schéma. Lokálně a v testech: MIGRATE_ON_START=true.
 const DIR = new URL('../../db/migrations/', import.meta.url);
 const LOCK = 727_001;
 
-export async function migrate(log = console.log): Promise<string[]> {
+export async function migrate(log = console.log, pool: pg.Pool = defaultPool): Promise<string[]> {
   const files = readdirSync(DIR).filter((f) => /^\d{3}_.+\.sql$/.test(f)).sort();
   const c = await pool.connect();
   const applied: string[] = [];

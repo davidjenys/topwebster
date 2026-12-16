@@ -19,7 +19,7 @@ podpisy webhooků ověřovány (HMAC, časové okno 5 min, idempotence); admin e
 **AI:** obsah od klientů = nedůvěryhodná data; agenti nemají přístup k produkčním tajemstvím mimo potřebné; chatbot bez
 nástrojů se zápisem mimo `submit_brief`; žádné spouštění kódu z obsahu klienta.
 
-**Účty:** 2FA na Render, GitHub, Fakturoid, registrátoru, Cloudflare, e-mailu; tajemství jen v Render env / GitHub Secrets; rotace 1× ročně.
+**Účty:** 2FA na Google účtu, Neonu, GitHubu, Fakturoid, registrátoru, Cloudflare, e-mailu; tajemství jen v Google Secret Manageru, CI bez klíčů (Workload Identity); rotace 1× ročně.
 
 ## Důsledky
 Security agent kontroluje každý release (skill `security-hardening`) a měsíčně celý stack; nálezy = alerty dle matice závažnosti.

@@ -4,7 +4,7 @@ Výroba webů na míru pro střední Evropu a celou EU: prezentační weby a web
 s precizním SEO a optimalizací pro AI vyhledávače (GEO). Cena typicky kolem 1 000 €, dodání v řádu týdnů.
 
 Provozovatel: **Ing. David Jenyš**, OSVČ, IČO 05168791 (ověřit v ARES, viz `docs/OQ.md`).
-Doména: **bestweby.cz** (bestweby.com je obsazená, viz `docs/domain-and-brand.md` a OQ-19).
+Doména: **bestweby.cz** (bestweby.com je obsazená, OQ-19). Hosting: Google Cloud Run + Firebase Hosting + Neon, 0 € (ADR 0012, `docs/deployment.md`).
 
 ## Cíl projektu
 
@@ -33,11 +33,11 @@ Poptávka (chat 25 jazyků) → brief → nabídka → [G1 schválení] → smlo
 | `docs/adr` | Architektonická rozhodnutí (ADR) |
 | `docs/OQ.md` | Otevřené otázky k rozhodnutí majitelem |
 | `docs/pipeline.md` | Stavový automat zakázky, SLA, automatizace |
-| `docs/deployment.md` | Nasazení na Render za 0 $ navíc |
+| `docs/deployment.md` | Nasazení: Google Cloud Run + Firebase Hosting + Neon, 0 € |
 | `docs/operations` | Runbook, matice závažnosti, šablony reportů |
 | `docs/legal` | Šablony právních dokumentů (k revizi právníkem) |
 | `docs/design` | Tři designové směry, design tokeny |
-| `render.yaml` | Render Blueprint (statický web + free API služba) |
+| `deploy/gcp.env`, `scripts/bootstrap-gcp.sh` | Identifikátory GCP projektu a jeho opakovatelné nastavení |
 
 ## Rychlý start
 
@@ -58,12 +58,12 @@ Nasazení: `docs/deployment.md`.
 
 1. Každé netriviální rozhodnutí = ADR v `docs/adr` (šablona `0000-template.md`).
 2. Co neumíme rozhodnout = záznam v `docs/OQ.md` s doporučením a výchozí volbou.
-3. Žádné tajné údaje v repu. Klíče jen v Render env / GitHub Secrets.
+3. Žádné tajné údaje v repu. Klíče jen v Google Secret Manageru (GitHub Actions se přihlašují bez klíčů).
 4. Každá změna prochází CI: build, lint, Lighthouse (cíl 95+), kontrola odkazů, kontrola i18n klíčů.
 5. Agenti se nezastavují kvůli drobnostem: rozhodnou dle ADR, zapíší předpoklad a pokračují.
    Zastavují se jen na lidských branách G1–G5.
 
-## Náklady provozu (cíl: 0 $ navíc k současnému Render účtu)
+## Náklady provozu (cíl: 0 € v této fázi)
 
-Viz `docs/adr/0002-hosting-render-shared-workspace.md`. Jediný proměnlivý náklad je Claude API pro chatbota
+Viz `docs/adr/0012-hosting-google-cloud-neon.md`. Jediný proměnlivý náklad je Claude API pro chatbota
 (levný model, měsíční strop `CLAUDE_MONTHLY_BUDGET_EUR`).

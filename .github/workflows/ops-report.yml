@@ -8,32 +8,36 @@ on:
       kind: { description: "daily | weekly", default: daily }
 permissions:
   contents: read
+  id-token: write
 jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/gcp
+        with: { service_account: agents }
+      - name: Tajné hodnoty agentů
+        run: .github/actions/gcp/load-secret.sh bestweby-agents-env
       - name: Retence dat (GDPR)
         env:
-          API: https://api.bestweby.cz
-          TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+          API: ${{ env.API_URL }}
+          TOKEN: ${{ env.ADMIN_TOKEN }}
         run: |
           curl -fsS --retry 4 --retry-delay 15 --retry-all-errors -X POST -H "Authorization: Bearer $TOKEN" "$API/admin/retention" || true
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
           prompt: |
             Jsi agent `ops-monitor` (.claude/agents/ops-monitor.md). Sestav ${{ github.event.schedule == '30 6 * * 1' && 'týdenní' || inputs.kind == 'weekly' && 'týdenní' || 'denní' }} report
             podle skillu .claude/skills/ops-report/SKILL.md a odešli ho přes POST /admin/reports.
             Vyhodnoť alerty podle docs/operations/severity-matrix.md; u každého problému navrhni řešení.
           claude_args: --max-turns 25 --model claude-haiku-5-5
         env:
-          BESTWEBY_API: https://api.bestweby.cz
-          BESTWEBY_ADMIN_TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-  # Volitelná záloha navíc k PITR Renderu (placená instance Postgres má obnovu k bodu v čase).
-  # Běží jen když jsou nastavené secrets; DB musí povolovat externí připojení z GitHub Actions (ipAllowList).
+          BESTWEBY_API: ${{ env.API_URL }}
+          BESTWEBY_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
+  # Volitelná šifrovaná záloha navíc k obnově Neonu (Free: historie 6 h). Zapnout proměnnou BACKUP_ENABLED=true
+  # a secrets BESTWEBY_DB_URL + BACKUP_AGE_PUBLIC_KEY (soukromý klíč age drží jen Dave).
   backup:
     runs-on: ubuntu-latest
     if: github.event.schedule == '30 6 * * *' && vars.BACKUP_ENABLED == 'true'

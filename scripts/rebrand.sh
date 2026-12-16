@@ -12,4 +12,4 @@ for f in $FILES; do
     -e "s/BestWeby/${NAME}/g" \
     -e "s/bestweby/${LOWER}/g" "$f"
 done
-echo "Hotovo. Zkontroluj diff (git diff), hlavně e-mailové adresy, CSP v render.yaml a ALLOWED_ORIGINS."
+echo "Hotovo. Zkontroluj diff (git diff), hlavně e-mailové adresy, CSP v apps/web/firebase.json, ALLOWED_ORIGINS v .github/workflows/ci.yml a apps/web/src/site.mjs."

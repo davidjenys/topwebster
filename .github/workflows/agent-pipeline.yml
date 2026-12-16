@@ -14,34 +14,39 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  id-token: write   # přihlášení ke Google Cloud bez klíčů (načtení tajných hodnot agentů)
 jobs:
   orchestrate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/gcp
+        with: { service_account: agents }
+      - name: Tajné hodnoty agentů (ADMIN_TOKEN, ANTHROPIC_API_KEY)
+        run: .github/actions/gcp/load-secret.sh bestweby-agents-env
       - name: Má něco čekat na agenta?
         id: check
         env:
-          API: https://api.bestweby.cz
-          TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+          API: ${{ env.API_URL }}
+          TOKEN: ${{ env.ADMIN_TOKEN }}
         run: |
-          # Free API může spát: první volání ho probudí (až ~60 s).
+          # Cloud Run se po nečinnosti spouští 1–2 s; opakování kryje i krátký výpadek.
           n=$(curl -fsS --retry 4 --retry-delay 15 --retry-all-errors -H "Authorization: Bearer $TOKEN" "$API/admin/orders?needs_action=true" | jq 'length')
           echo "pending=$n" >> "$GITHUB_OUTPUT"
       - name: Spustit orchestrátora (Claude Code)
         if: steps.check.outputs.pending != '0'
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
           prompt: |
             Jsi agent `orchestrator` (viz .claude/agents/orchestrator.md a CLAUDE.md).
             Zpracuj zakázky čekající na akci podle docs/pipeline.md. Nezastavuj se kvůli drobnostem,
             na branách G1–G5 vytvoř bránu přes API a pokračuj. Na konci zapiš shrnutí do runs/.
           claude_args: --max-turns 60
         env:
-          BESTWEBY_API: https://api.bestweby.cz
-          BESTWEBY_ADMIN_TOKEN: ${{ secrets.API_ADMIN_TOKEN }}
+          BESTWEBY_API: ${{ env.API_URL }}
+          BESTWEBY_ADMIN_TOKEN: ${{ env.ADMIN_TOKEN }}
       - name: Uložit logy běhu
         if: always()
         run: |

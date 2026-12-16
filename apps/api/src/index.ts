@@ -1,3 +1,4 @@
+import './env.js';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { checkConfig, isProd, missingIntegrations } from './config.js';
@@ -12,7 +13,8 @@ if (problems.length) {
 const missing = missingIntegrations();
 if (missing.length) console.warn('[config] vypnuté integrace: ' + missing.join(', '));
 
-await migrate();
+// Produkce: migrace běží v CI před nasazením (role vlastníka). Lokálně a v testech volitelně při startu.
+if (process.env.MIGRATE_ON_START === 'true') await migrate();
 
 const port = Number(process.env.PORT ?? 8787);
 const server = serve({ fetch: createApp().fetch, port });

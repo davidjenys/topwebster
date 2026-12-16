@@ -51,14 +51,17 @@ export function verify<T = Record<string, unknown>>(typ: TokenType, token: strin
 export const otp = () => String(randomInt(0, 1_000_000)).padStart(6, '0');
 
 /**
- * IP klienta. Na Renderu (za Cloudflare) je spolehlivá hlavička CF-Connecting-IP, kterou klient nepřepíše.
- * X-Forwarded-For klient částečně ovládá, proto je jen záloha a slouží výhradně pro rate limit, nikdy pro autorizaci.
+ * IP klienta, jen pro rate limit a záznam o uzavření smlouvy, nikdy pro autorizaci.
+ * CLIENT_IP_SOURCE:
+ *  - "xff-right" (Cloud Run): Google Front End připojí skutečnou IP na konec X-Forwarded-For; začátek může podvrhnout klient.
+ *  - název hlavičky (výchozí cf-connecting-ip): hlavička nastavená důvěryhodnou proxy; záloha první položka XFF.
  */
 export function clientIp(c: Context): string {
-  const header = (process.env.CLIENT_IP_HEADER ?? 'cf-connecting-ip').toLowerCase();
-  const direct = c.req.header(header)?.trim();
-  if (direct && isIP(direct)) return direct;
+  const source = (process.env.CLIENT_IP_SOURCE ?? 'cf-connecting-ip').toLowerCase();
   const xff = (c.req.header('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter((s) => isIP(s));
+  if (source === 'xff-right') return xff.at(-1) ?? 'unknown';
+  const direct = c.req.header(source)?.trim();
+  if (direct && isIP(direct)) return direct;
   return xff[0] ?? 'unknown';
 }
 

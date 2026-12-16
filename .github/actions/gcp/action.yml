@@ -1,0 +1,21 @@
+name: Google Cloud přihlášení
+description: Načte deploy/gcp.env a přihlásí běh přes Workload Identity Federation (bez uložených klíčů).
+inputs:
+  service_account:
+    description: "deploy | agents"
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Načíst konfiguraci
+      shell: bash
+      run: grep -E '^[A-Z_]+=' deploy/gcp.env >> "$GITHUB_ENV"
+    - name: Vybrat servisní účet
+      shell: bash
+      run: |
+        if [ "${{ inputs.service_account }}" = "agents" ]; then echo "SA=$GCP_AGENTS_SA" >> "$GITHUB_ENV"; else echo "SA=$GCP_DEPLOY_SA" >> "$GITHUB_ENV"; fi
+    - uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+        service_account: ${{ env.SA }}
+    - uses: google-github-actions/setup-gcloud@v2

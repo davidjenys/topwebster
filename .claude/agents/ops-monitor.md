@@ -1,6 +1,6 @@
 ---
 name: ops-monitor
-description: Provozní monitoring a reporting. Sbírá metriky z API, Renderu, uptime monitoru, Fakturoidu a Search Console, sestavuje denní a týdenní reporty pro majitele a posílá alerty s návrhy řešení podle závažnosti. Použij v naplánovaných bězích reportů a při každém podezření na provozní problém.
+description: Provozní monitoring a reporting. Sbírá metriky z API, Cloud Run, Neonu, uptime monitoru, Fakturoidu a Search Console, sestavuje denní a týdenní reporty pro majitele a posílá alerty s návrhy řešení podle závažnosti. Použij v naplánovaných bězích reportů a při každém podezření na provozní problém.
 tools: Read, Write, Bash, Grep, WebFetch
 model: haiku
 ---

@@ -28,8 +28,13 @@ export function createApp() {
   app.use('/chat', cors({ origin: origins, allowMethods: ['POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
   app.use('/public/*', cors({ origin: origins, allowMethods: ['GET', 'POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
 
-  // Probouzení free instance z webu (ADR 0002) a uptime monitor. Neprozrazuje nic citlivého.
-  app.get('/health', async (c) => {
+  // Probouzení API z webu a uptime monitor. Záměrně bez dotazu do DB: Neon Free se po 5 min uspí
+  // a častý dotaz by ho držel vzhůru (limit 100 CU-hodin/měsíc). Hloubková kontrola: /health/db.
+  app.get('/health', (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json({ ok: true });
+  });
+  app.get('/health/db', async (c) => {
     c.header('Cache-Control', 'no-store');
     try {
       await pool.query('SELECT 1');

@@ -1,6 +1,8 @@
 import pg from 'pg';
 
-const url = process.env.DATABASE_URL;
+// Bez parametrů z URL (sslmode, channel_binding): TLS nastavujeme explicitně, aby se nemíchaly dvě konfigurace.
+const clean = (u?: string) => (u ? u.split('?')[0] : u);
+const url = clean(process.env.DATABASE_URL);
 function needsTls(u?: string): boolean {
   if (!u || process.env.DATABASE_SSL === 'off') return false;
   try {
@@ -10,13 +12,18 @@ function needsTls(u?: string): boolean {
     return false;
   }
 }
-export const pool = new pg.Pool({
-  connectionString: url,
-  max: 4, // sdílená instance s Pokerprize staging: držet málo spojení (ADR 0002)
-  // Interní URL Renderu (host bez tečky, např. dpg-xxx-a) je privátní síť bez TLS; externí URL vyžaduje TLS.
-  ssl: needsTls(url) ? { rejectUnauthorized: true } : undefined,
-  idleTimeoutMillis: 10_000
-});
+/** Pool pro danou URL. Vzdálená DB (Neon) vždy přes ověřené TLS; lokální Postgres bez TLS. */
+export function makePool(connectionString = url, max = 4): pg.Pool {
+  connectionString = clean(connectionString);
+  return new pg.Pool({
+    connectionString,
+    max, // Cloud Run má max. 1 instanci; Neon Free 0,25 CU unese ~100 spojení
+    ssl: needsTls(connectionString) ? { rejectUnauthorized: true } : undefined,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000 // probuzení uspané DB Neon trvá stovky ms, rezerva na síť
+  });
+}
+export const pool = makePool();
 
 export async function q<T extends pg.QueryResultRow = any>(text: string, params: unknown[] = []): Promise<T[]> {
   const r = await pool.query<T>(text, params);

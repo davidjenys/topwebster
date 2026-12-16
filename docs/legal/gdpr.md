@@ -13,7 +13,8 @@
 | Bezpečnost a ochrana proti zneužití | zkrácený otisk IP adresy, technické logy | oprávněný zájem (písm. f) | 30 dní |
 
 ## Zpracovatelé a příjemci
-- Render Services, Inc. (hosting, region EU Frankfurt)
+- Google Cloud EMEA Ltd. (hosting webu a API, region EU Belgie)
+- Neon, Inc. (databáze, region EU Frankfurt) [DOPLNIT ověřit DPA]
 - Anthropic (AI asistent pro zpracování poptávky; obsah chatu se nepoužívá k trénování modelů dle podmínek API) [DOPLNIT ověřit aktuální podmínky a DPA]
 - Fakturoid s.r.o. (fakturace)
 - Resend, Inc. (odesílání transakčních e-mailů) [DOPLNIT ověřit DPA a předání do USA]

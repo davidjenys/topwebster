@@ -1,39 +1,30 @@
-# Nasazení na Render: 0 $ navíc
+# Nasazení: Google Cloud + Neon, 0 € měsíčně (ADR 0012)
 
-Stávající Render workspace („My Workspace“) má placené služby a instanci Postgres `pokerprize-staging-db` (Basic 256 MB, Frankfurt).
-BestWeby se do něj vejde bez nových placených zdrojů (ADR 0002).
-
-| Zdroj | Typ na Renderu | Cena | Poznámka |
-|---|---|---|---|
-| `bestweby-web` | Static Site | 0 $ | Astro build, CDN, vlastní doména, TLS zdarma |
-| `bestweby-api` | Web Service **Free**, Frankfurt | 0 $ | volné instance-hodiny workspace; migrace DB při startu |
-| DB `bestweby` | databáze uvnitř `pokerprize-staging-db` | 0 $ | vlastní role a heslo, k datům Pokerprize nemá přístup (ověřeno testem) |
-
-## Kroky (jednorázově, cca 30 minut; Claude zvládne body 2, 3 a 6 sám, jakmile existuje repozitář)
-1. **GitHub:** prázdné privátní repo `davidjenys/bestweby` (bez README). Kód do něj nahraje Claude.
-2. **Databáze:** Render → `pokerprize-staging` → Shell → vlož obsah `scripts/bootstrap-db.sh` → zkopíruj vypsané `DATABASE_URL`.
-3. **Blueprint:** Render → New → Blueprint → repo `bestweby` (`render.yaml`). Vytvoří `bestweby-web` a `bestweby-api` (Free).
-4. **Env `bestweby-api`** (Render → Environment, nikdy do gitu): `DATABASE_URL` (z kroku 2), `OWNER_EMAIL`,
-   `MAIL_API_KEY` (Resend), `ANTHROPIC_API_KEY`, `NTFY_TOPIC`, `FAKTUROID_SLUG/CLIENT_ID/CLIENT_SECRET`, `GITHUB_DISPATCH_TOKEN`.
-   `SIGNING_SECRET`, `ADMIN_TOKEN`, `WEBHOOK_SECRET_FAKTUROID` vygeneruje Render. Chybějící integrace API nevypne, jen danou funkci
-   (chat → formulář, e-maily → log), a hlásí je v `/admin/metrics`.
-5. **Domény:** `bestweby.cz` + `www` → `bestweby-web`, `api.bestweby.cz` → `bestweby-api`. DNS: CNAME/ALIAS dle Renderu.
-   E-mail: Resend → ověřit doménu (SPF, DKIM, DMARC `p=quarantine`).
-6. **Fakturoid:** Nastavení → Webhooky → URL `https://api.bestweby.cz/webhooks/fakturoid`, autorizační hlavička
-   `Bearer <WEBHOOK_SECRET_FAKTUROID>`, události „faktura zaplacena“ a „proforma zaplacena“.
-7. **Probouzení:** web volá `GET /health` při načtení; externí uptime monitor (zdarma, interval 5 min) na `https://api.bestweby.cz/health`
-   drží API vzhůru kvůli webhookům a slouží pro alert SEV1. Spotřeba ~744 h z 750 volných hodin.
-8. **GitHub Secrets** pro agenty: `ANTHROPIC_API_KEY`, `API_ADMIN_TOKEN` (= `ADMIN_TOKEN` z Renderu), `RENDER_API_KEY` (jen čtení).
-9. **Před spuštěním webu (G2):** `npm run legal:check` v `apps/web` musí hlásit 0 míst `[DOPLNIT]` (sídlo, datum VOP, DPA).
-   Bez toho API odmítne vystavit nabídku (`contract_has_placeholders`), takže se nic nepodepíše s neúplnou smlouvou.
-
-## Rizika a kdy přejít na placené
-| Riziko | Dopad | Spouštěč přechodu |
+| Část | Kde | Stav |
 |---|---|---|
-| Free služba se uspí / restartuje | probuzení ~1 min, chat mezitím ukáže formulář | > 3 výpadky SEV2 za měsíc → Starter (7 $) |
-| DB sdílí výkon s Pokerprize staging | zpomalení při zátěži | p95 dotazu > 300 ms |
-| Zrušení `pokerprize-staging-db` | ztráta dat BestWeby | **před zrušením instance vždy export databáze `bestweby`** (runbook) |
-| Volné hodiny spotřebuje jiná free služba | API usne | alert z uptime monitoru |
+| Databáze | Neon projekt `BestWeby` (`withered-fog-99661528`), Frankfurt, PG 16, DB `bestweby` | **hotovo**: schéma nahrané, role `bestweby_app` (bez DDL) ověřena |
+| API | Cloud Run `bestweby-api`, europe-west1 | po spuštění bootstrapu a prvním pushi |
+| Web | Firebase Hosting `<projekt>.web.app` → později bestweby.cz | po prvním pushi |
+| Agenti, retence, reporty | GitHub Actions | po prvním pushi |
 
-Zálohy: placené instance Postgres mají na Renderu obnovu k bodu v čase (PITR; ověř v Dashboardu → databáze → Recovery). Volitelná šifrovaná záloha navíc: job `backup`
-v `ops-report.yml` (zapnout proměnnou `BACKUP_ENABLED=true`; vyžaduje externí přístup k DB z GitHub Actions).
+## Jednorázové kroky
+1. **Dave:** prázdné privátní repo `davidjenys/bestweby` (bez README).
+2. **Dave:** přihlášení gcloud (odkaz od Clauda → kód zpět do chatu).
+3. **Claude:** `SECRETS_IN=<soubor s DB URL> scripts/bootstrap-gcp.sh <PROJECT_ID>` → API, registry, servisní účty, Workload Identity,
+   secrets, Firebase Hosting, rozpočet; zapíše `deploy/gcp.env`.
+4. **Claude:** push do `main` → CI: testy → migrace → image → Cloud Run → Firebase Hosting → smoke test.
+5. **Doplnit integrace** (kdykoli, bez nového nasazení stačí nová revize): do secretu `bestweby-app-env` přidat
+   `ANTHROPIC_API_KEY`, `MAIL_API_KEY`, `OWNER_EMAIL`, `NTFY_TOPIC`, `FAKTUROID_*`, `GITHUB_DISPATCH_TOKEN`;
+   do `bestweby-agents-env` `ANTHROPIC_API_KEY`. Starou verzi secretu zničit (limit 6 aktivních verzí zdarma).
+6. **Doména bestweby.cz:** Firebase Hosting → Add custom domain (A/TXT záznamy u registrátora); `api.bestweby.cz` → Cloud Run
+   domain mapping (CNAME `ghs.googlehosted.com`). Pak v `deploy/gcp.env` přepnout `API_URL`/`WEB_URL` a pushnout.
+7. **Fakturoid webhook:** `<API_URL>/webhooks/fakturoid`, hlavička `Authorization: Bearer <WEBHOOK_SECRET_FAKTUROID>`.
+8. **Před spuštěním webu (G2):** `npm run legal:check` v `apps/web` = 0 nevyplněných míst.
+
+## Hlídání limitů
+| Limit | Kde vidět | Ochrana |
+|---|---|---|
+| Neon 100 CU-h/měsíc | `/admin/metrics`, Neon konzole | `/health` bez DB, max 0,25 CU, agenti každých 30 min |
+| Cloud Run free tier (sdílený s BatteryMatch na stejném platebním účtu) | Billing → Reports | max. 1 instance, rozpočet 1 € s e-mailem |
+| Secret Manager 6 verzí | Secret Manager | 3 secrets, staré verze ničit |
+| GitHub Actions 2 000 min | Settings → Billing | pipeline jen při události / 30 min |
