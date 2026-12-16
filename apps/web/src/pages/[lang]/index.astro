@@ -7,71 +7,148 @@ import Reviews from '../../components/Reviews.astro';
 import { LOCALES } from '../../i18n/locales.mjs';
 import { useT } from '../../i18n/t';
 import { SITE } from '../../site.mjs';
+import pricing from '../../../../api/src/pricing.data.json';
 
 export function getStaticPaths() {
   return LOCALES.map((l) => ({ params: { lang: l.code } }));
 }
 const { lang } = Astro.params as { lang: string };
 const t = useT(lang);
-const steps = [1, 2, 3, 4, 5].map((n) => t(`steps.${n}`));
+const steps = [1, 2, 3, 4, 5].map((n) => t(`steps.${n}`).split(' – '));
 const facts = t('hero.facts').split('|');
 const seoPoints = t('seo.points').split('|');
+const quality = t('quality.labels').split('|');
+const navItems = t('demo.site.nav').split('|');
+const gLinks = t('demo.google.links').split('|');
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({ '@type': 'Question', name: t(`faq.q${n}`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.a${n}`) } }))
 };
+const weeks = Object.entries(pricing.packages).map(([id, p]) => ({ name: t(`pricing.${id}.name`), a: p.weeks[0], b: p.weeks[1] }));
+const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], ['ai', t('hero.tab.ai')]];
 ---
 <Base lang={lang} jsonLd={[faqLd]}>
-  <section class="hero" id="top">
-    <p class="eyebrow">{t('hero.eyebrow')}</p>
-    <h1>{t('hero.title1')} <mark>{t('hero.title2')}</mark></h1>
-    <p class="lead">{t('hero.sub')}</p>
-    <p class="ctas"><a class="btn" href="#poptavka">{t('cta.quote')} →</a> <a class="btn ghost" href="#ukazky">{t('cta.work')}</a></p>
-    <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-copy">
+      <h1 id="hero-h">{t('hero.title')}</h1>
+      <p class="hero-sub">{t('hero.sub')}</p>
+      <p class="ctas">
+        <a class="btn" href="#poptavka">{t('cta.quote')}</a>
+        <a class="btn ghost" href="#cenik">{t('nav.pricing')}</a>
+      </p>
+      <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>
+    </div>
+
+    <figure class="demo" id="demo">
+      <figcaption class="demo-cap">{t('hero.demo.label')}</figcaption>
+      <div class="demo-tabs" role="tablist" aria-label={t('hero.demo.label')}>
+        {tabs.map(([id, label], i) => (
+          <button type="button" role="tab" id={`tab-${id}`} aria-controls={`pane-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>
+        ))}
+      </div>
+
+      <div class="demo-pane pane-human" role="tabpanel" id="pane-human" aria-labelledby="tab-human">
+        <div class="mini-site">
+          <div class="mini-nav"><strong>{t('demo.site.name')}</strong><span>{navItems.join('   ')}</span></div>
+          <div class="mini-body">
+            <div>
+              <p class="mini-h">{t('demo.site.h')}</p>
+              <p class="mini-p">{t('demo.site.p')}</p>
+              <span class="mini-btn">{t('demo.site.cta')}</span>
+            </div>
+            <div class="mini-grain" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-pane pane-google" role="tabpanel" id="pane-google" aria-labelledby="tab-google" hidden>
+        <p class="g-search"><span aria-hidden="true">⌕</span> {t('demo.google.q')}</p>
+        <div class="g-result">
+          <p class="g-crumb">{t('demo.google.crumb')}</p>
+          <p class="g-title">{t('demo.google.title')}</p>
+          <p class="g-desc">{t('demo.google.desc')}</p>
+          <p class="g-links">{gLinks.map((l) => <span>{l}</span>)}</p>
+        </div>
+      </div>
+
+      <div class="demo-pane pane-ai" role="tabpanel" id="pane-ai" aria-labelledby="tab-ai" hidden>
+        <p class="ai-q">{t('demo.ai.q')}</p>
+        <p class="ai-a">{t('demo.ai.a')}</p>
+      </div>
+    </figure>
   </section>
 
-  <section id="sluzby" aria-labelledby="sluzby-h">
-    <h2 id="sluzby-h" class="section-h">{t('services.title')}</h2>
+  <section id="sluzby" class="section" aria-labelledby="sluzby-h">
+    <h2 id="sluzby-h">{t('services.title')}</h2>
     <div class="bento">
-      {[1, 2, 3].map((n) => (
-        <article class={`tile t${n}`}>
-          <h3>{t(`services.${n}.title`)}</h3>
-          <p>{t(`services.${n}.text`)}</p>
-        </article>
-      ))}
+      <article class="tile t-main">
+        <h3>{t('services.1.title')}</h3>
+        <p>{t('services.1.text')}</p>
+      </article>
+      <article class="tile t-system">
+        <h3>{t('services.2.title')}</h3>
+        <p>{t('services.2.text')}</p>
+      </article>
+      <article class="tile t-lang">
+        <h3>{t('services.3.title')}</h3>
+        <p>{t('services.3.text')}</p>
+      </article>
+      <article class="tile t-quality">
+        <h3>{t('quality.title')}</h3>
+        <ul class="scores">
+          {quality.map((q) => <li><span class="score" aria-hidden="true">95+</span><span>{q}</span></li>)}
+        </ul>
+        <p>{t('quality.text')}</p>
+      </article>
+      <article class="tile t-seo">
+        <h3>{t('seo.title')}</h3>
+        <p>{t('seo.text')}</p>
+        <ul class="ticks">{seoPoints.map((p) => <li>{p}</li>)}</ul>
+        <pre class="code" aria-hidden="true"><code><span class="c-k"># llms.txt</span>
+<span class="c-q">&gt; {t('demo.site.name')}: {t('demo.site.h')}</span>
+- /kuchyne   /cenik   /kontakt</code></pre>
+      </article>
+      <article class="tile t-time">
+        <h3>{t('adv2.title')}</h3>
+        <p>{t('adv2.text')}</p>
+        <ul class="weeks">
+          {weeks.map((w) => (
+            <li>
+              <span>{w.name}</span>
+              <span class="bar" aria-hidden="true"><i class={`w${w.a}-${w.b}`}></i></span>
+              <span class="wk">{t('pricing.weeks', { a: w.a, b: w.b })}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
     </div>
   </section>
 
-  <section id="proces" class="card" aria-labelledby="proces-h">
+  <section id="proces" class="section" aria-labelledby="proces-h">
     <h2 id="proces-h">{t('adv1.title')}</h2>
-    <p>{t('adv1.text')}</p>
-    <ol class="steps">{steps.map((s, i) => <li class={i === 2 || i === 3 ? 'review' : ''}>{s}{(i === 2 || i === 3) && <span class="tag">↻ {t('steps.review')}</span>}</li>)}</ol>
+    <p class="section-lead">{t('adv1.text')}</p>
+    <ol class="thread">
+      {steps.map(([title, detail], i) => (
+        <li class={i === 2 || i === 3 ? 'yours' : ''}>
+          <span class="knot" aria-hidden="true"></span>
+          <h3>{title}</h3>
+          {detail && <p>{detail}</p>}
+          {(i === 2 || i === 3) && <p class="tag">{t('steps.review')}</p>}
+        </li>
+      ))}
+    </ol>
   </section>
 
-  <section class="card accent" aria-labelledby="adv2-h">
-    <h2 id="adv2-h">{t('adv2.title')}</h2>
-    <p>{t('adv2.text')}</p>
-  </section>
-
-  <section class="card dark" aria-labelledby="seo-h">
-    <h2 id="seo-h">{t('seo.title')}</h2>
-    <p>{t('seo.text')}</p>
-    <ul class="ticks two">{seoPoints.map((p) => <li>{p}</li>)}</ul>
-    <pre class="code" aria-hidden="true"><code># llms.txt
-&gt; {SITE.brand}: {t('hero.title1')} {t('hero.title2')}
-- sitemap.xml · schema.org · hreflang</code></pre>
-  </section>
-
-  <section id="ukazky" class="card" aria-labelledby="work-h">
+  <section id="ukazky" class="section" aria-labelledby="work-h">
     <h2 id="work-h">{t('work.title')}</h2>
-    <p>{t('work.text')}</p>
+    <p class="section-lead">{t('work.text')}</p>
     <ul class="work">
       {SITE.work.map((w) => (
         <li>
           <h3>{w.name}</h3>
           <p>{t(w.key)}</p>
-          <a href={w.url} rel="noopener">{t('work.visit')} ↗</a>
+          <a href={w.url} rel="noopener">{t('work.visit')}</a>
         </li>
       ))}
     </ul>
@@ -81,4 +158,5 @@ const faqLd = {
   <Reviews t={t} lang={lang} />
   <Faq t={t} />
   <LeadForm t={t} lang={lang} />
+  <script is:inline src="/hero.js" defer></script>
 </Base>

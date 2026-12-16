@@ -18,3 +18,14 @@ náhledy webových systémů, ceník, ověřené recenze s formulářem, FAQ, CT
 B je vhodný jako alternativa pro prémiovou landing page „Webové systémy“.
 
 Výkon: všechny tři jsou navržené bez obrázků v hero (LCP = text), jen s CSS tvary, takže Lighthouse 95+ je realistický.
+
+## Zvolený směr (17. 12. 2026): „Tkadlec“ – mix A + C, den/noc automaticky
+- **Pojem:** webster = tkadlec. Indigová (barvivo) a šafránová nit, která se vine celým webem (odrážky, proces, fokus).
+- **Barvy:** den #F5F6FA / #15133A / indigo #4A3AFF / nit #E9A100; noc #0F0E26 / #EEEDFF / #8F85FF / #FFC233. Přepíná `prefers-color-scheme`.
+- **Písmo:** Space Grotesk (nadpisy, z A) + Instrument Sans (text), self-hosted (CSP font-src 'self').
+- **Hero:** slib vlevo, důkaz vpravo: ilustrační web truhlárny ve třech pohledech (člověk / vyhledávač / AI asistent),
+  jednou automaticky projde, ovládání jako ARIA tabs, bez automatiky při reduced motion.
+- **Bento:** dlaždice různých velikostí, hluboká indigová dlaždice SEO s llms.txt (obsah z A), dlaždice „Kontrola před
+  zveřejněním“ (95+ hlídá CI, pravdivé tvrzení), dodací lhůty jako pruhy z ceníku.
+- **Proces:** nit s uzly 1–5, kroky se schválením klienta jsou plné uzly.
+- Ověřeno: Lighthouse mobil 99/100/96*/100 v obou režimech (*lokálně bez API), axe bez chyb ve světlém i tmavém.

@@ -47,7 +47,8 @@ const legal = [['obchodni-podminky', 'legal.terms'], ['ochrana-udaju', 'legal.pr
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={`${site}/${lang}/${path}`} />
-    <meta name="theme-color" content="#2F4BFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6FA" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F0E26" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="application/ld+json" set:html={JSON.stringify([org, ...jsonLd])} />
     <script is:inline src="/wake.js" defer></script>
