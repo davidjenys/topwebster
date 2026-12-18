@@ -9,7 +9,11 @@
 
 ## Jednorázové kroky
 1. **Dave:** prázdné privátní repo `davidjenys/topwebster` (bez README).
-2. **Dave:** přihlášení gcloud (odkaz od Clauda → kód zpět do chatu).
+2. **Dave:** přihlášení gcloud: Claude spustí `scripts/gcloud-login.sh link`, Dave otevře odkaz a pošle kód `4/…`,
+   Claude `scripts/gcloud-login.sh code <kód>`. Sezení musí mít povolenou doménu `googleapis.com`; nastavení sítě se
+   načítá při startu sezení, takže po jeho změně je potřeba nový chat.
+   **Hesla k Neonu** nejsou v repu: nové sezení si je vytvoří samo přes Neon konektor (reset hesel rolí `bestweby_app`
+   a `bestweby_owner` v projektu `withered-fog-99661528`) a předá je skriptu v souboru `SECRETS_IN` (mimo repo).
 3. **Claude:** `SECRETS_IN=<soubor s DB URL> scripts/bootstrap-gcp.sh <PROJECT_ID>` → API, registry, servisní účty, Workload Identity,
    secrets, Firebase Hosting, rozpočet; zapíše `deploy/gcp.env`.
 4. **Claude:** push do `main` → CI: testy → migrace → image → Cloud Run → Firebase Hosting → smoke test.
