@@ -16,7 +16,7 @@ jobs:
     outputs:
       ready: ${{ steps.c.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { sparse-checkout: deploy }
       - id: c
         run: |
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/gcp
         with: { service_account: agents }
       - name: Tajné hodnoty agentů
