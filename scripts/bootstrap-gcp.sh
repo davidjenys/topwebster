@@ -8,7 +8,7 @@ set -euo pipefail
 PROJECT="${1:?Použití: bootstrap-gcp.sh <PROJECT_ID>}"
 REGION="${GCP_REGION:-europe-west1}"
 REPO="${GITHUB_REPO:-davidjenys/topwebster}"
-BUDGET="${BUDGET_AMOUNT:-1}"
+BUDGET="${BUDGET_AMOUNT:-}"   # prázdné = 1 € v měně platebního účtu (CZK → 25)
 [ -n "${SECRETS_IN:-}" ] && set -a && . "$SECRETS_IN" && set +a
 g() { gcloud --project "$PROJECT" --quiet "$@"; }
 say() { echo "▸ $*"; }
@@ -106,6 +106,7 @@ BA="$(gcloud billing projects describe "$PROJECT" --format='value(billingAccount
 if [ -n "$BA" ]; then
   if ! gcloud billing budgets list --billing-account "$BA" --format='value(displayName)' 2>/dev/null | grep -qx "TopWebster"; then
     CUR="$(gcloud billing accounts describe "$BA" --format='value(currencyCode)')"
+    [ -z "$BUDGET" ] && { [ "$CUR" = CZK ] && BUDGET=25 || BUDGET=1; }
     gcloud billing budgets create --billing-account "$BA" --display-name "TopWebster" --budget-amount "${BUDGET}${CUR}" \
       --filter-projects "projects/$PROJECT" --threshold-rule percent=0.01 --threshold-rule percent=0.5 --threshold-rule percent=1.0 >/dev/null
     echo "  rozpočet ${BUDGET} ${CUR}/měsíc, upozornění při první útratě, 50 % a 100 %"
