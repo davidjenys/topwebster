@@ -10,7 +10,21 @@ permissions:
   contents: read
   id-token: write
 jobs:
+  # Dokud scripts/bootstrap-gcp.sh nevyplní deploy/gcp.env, nic se nepřihlašuje ani nenasazuje (žádné červené běhy).
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.c.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: deploy }
+      - id: c
+        run: |
+          if grep -qE '^GCP_PROJECT=.+' deploy/gcp.env; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::Google Cloud ještě není nastavený (deploy/gcp.env), krok přeskakuji."; fi
+
   report:
+    needs: config
+    if: needs.config.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
