@@ -10,6 +10,8 @@ for (const { code } of LOCALES) {
   if (!present.includes(code)) { console.warn(`[i18n] ${code}: soubor chybí → fallback en`); warnings++; continue; }
   const t = JSON.parse(readFileSync(`${dir}${code}.json`, 'utf8'));
   for (const k of Object.keys(src)) {
+    // Tvary podle čísla (.zero/.one/.two/.few/.many/.other) má každý jazyk jiné, jsou volitelné.
+    if (/\.(zero|one|two|few|many|other)$/.test(k)) continue;
     if (!(k in t)) { console.warn(`[i18n] ${code}: chybí klíč ${k}`); warnings++; }
     else if (/^(cta|nav|hero\.title)/.test(k) && t[k].length > src[k].length * 1.3 + 4) { console.warn(`[i18n] ${code}: ${k} je výrazně delší než zdroj`); warnings++; }
   }

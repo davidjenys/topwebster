@@ -10,8 +10,12 @@ export type T = (key: string, vars?: Record<string, string | number>) => string;
 export function useT(lang: string): T {
   const primary = dict[lang] ?? {};
   const fb = dict[FALLBACK];
+  const plural = new Intl.PluralRules(dict[lang] ? lang : FALLBACK);
   return (key, vars) => {
-    let s = primary[key] ?? fb[key] ?? key;
+    // Tvar podle čísla: klíč.one / .few / .many / .other (n, u rozsahu horní mez b), jinak základní klíč.
+    const count = vars?.n ?? vars?.b;
+    const pk = count === undefined ? undefined : `${key}.${plural.select(Number(count))}`;
+    let s = (pk && primary[pk]) ?? primary[key] ?? (pk && fb[pk]) ?? fb[key] ?? key;
     if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
     return s;
   };
