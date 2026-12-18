@@ -50,7 +50,7 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
 
       <div class="demo-pane pane-human" role="tabpanel" id="pane-human" aria-labelledby="tab-human">
         <div class="mini-site">
-          <div class="mini-nav"><strong>{t('demo.site.name')}</strong><span>{navItems.join('   ')}</span></div>
+          <div class="mini-nav"><strong>{t('demo.site.name')}</strong><ul>{navItems.map((n) => <li>{n}</li>)}</ul></div>
           <div class="mini-body">
             <div>
               <p class="mini-h">{t('demo.site.h')}</p>
