@@ -63,5 +63,5 @@ jobs:
         run: |
           sudo apt-get install -y postgresql-client age >/dev/null
           pg_dump "$DB" -Fc | age -r "$AGE_RECIPIENT" > topwebster-$(date +%F).dump.age
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: db-backup, path: "*.dump.age", retention-days: 30 }
