@@ -1,10 +1,76 @@
 {
   "_comment": "Jediný zdroj pravdy pro ceny (ADR 0004, OQ-05). Používá API (nabídky, chatbot) i web (ceník). Změna = G1 rozhodnutí majitele.",
   "packages": {
-    "vizitka": { "name": "Vizitka", "priceEur": 590, "weeks": [1, 2], "pages": 3, "langs": 1 },
-    "firemni": { "name": "Firemní web", "priceEur": 990, "weeks": [2, 3], "pages": 8, "langs": 2 },
-    "system": { "name": "Webový systém", "priceEur": 1490, "weeks": [3, 6], "pages": 10, "langs": 2 }
+    "vizitka": {
+      "name": "Vizitka",
+      "priceEur": 590,
+      "weeks": [
+        1,
+        2
+      ],
+      "pages": 3,
+      "langs": 1
+    },
+    "firemni": {
+      "name": "Firemní web",
+      "priceEur": 990,
+      "weeks": [
+        2,
+        3
+      ],
+      "pages": 8,
+      "langs": 2
+    },
+    "system": {
+      "name": "Webový systém",
+      "priceEur": 1490,
+      "weeks": [
+        3,
+        6
+      ],
+      "pages": 10,
+      "langs": 2
+    }
   },
-  "extras": { "extraLanguage": 90, "extraPage": 60, "maintenanceMonthly": 29, "rushSurchargePct": 20 },
-  "freeFixDays": 30
+  "extras": {
+    "extraLanguage": 90,
+    "extraPage": 60,
+    "maintenanceMonthly": 29,
+    "rushSurchargePct": 20
+  },
+  "freeFixDays": 30,
+  "features": {
+    "_comment": "Matice funkcí pro srovnávací tabulku na webu (pořadí = pořadí řádků). Odpovídá pravidlům volby balíčku v .claude/skills/brief-to-spec.",
+    "cms": {
+      "vizitka": false,
+      "firemni": true,
+      "system": true
+    },
+    "blog": {
+      "vizitka": false,
+      "firemni": true,
+      "system": true
+    },
+    "apps": {
+      "vizitka": false,
+      "firemni": false,
+      "system": true
+    },
+    "data": {
+      "vizitka": false,
+      "firemni": false,
+      "system": true
+    }
+  },
+  "included": [
+    "design",
+    "mobile",
+    "seo",
+    "speed",
+    "a11y",
+    "security",
+    "legal",
+    "code",
+    "fixes"
+  ]
 }

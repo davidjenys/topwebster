@@ -186,6 +186,40 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 .price p { color: var(--muted); }
 .price .ticks { grid-template-columns: 1fr; margin: 8px 0 20px; }
 .price .btn { margin-top: auto; }
+.price-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.price-head h2 { margin-bottom: 0; }
+.cur-pick { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; }
+.cur-pick select { width: auto; min-height: 44px; padding: 6px 36px 6px 14px; }
+.eur-ref { margin: -2px 0 4px; font-size: .9rem; }
+
+/* Srovnávací tabulka balíčků */
+.compare-h { margin: 56px 0 16px; font-size: 1.35rem; }
+.compare { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .97rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.compare col.c-feat { width: 40%; }
+.compare col.featured { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.compare thead th { position: sticky; top: var(--top-h, 68px); z-index: 2; background: var(--surface); padding: 18px 8px 14px; vertical-align: bottom; text-align: center; border-bottom: 1px solid var(--line); }
+.compare thead td { position: sticky; top: var(--top-h, 68px); z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); border-top-left-radius: var(--r-lg); }
+.compare thead th:last-child { border-top-right-radius: var(--r-lg); }
+.compare thead th.featured { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 3px 0 var(--accent); }
+.pkg-name { display: block; font: 600 1.02rem/1.2 var(--display); color: var(--ink); text-wrap: balance; }
+.pkg-price { display: block; margin-top: 4px; font-weight: 500; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.compare tbody th[scope="row"] { text-align: left; font-weight: 500; padding: 13px 12px 13px 20px; color: var(--ink); }
+.compare td { text-align: center; vertical-align: middle; padding: 13px 8px; color: var(--ink); }
+.compare tbody tr:not(.group) > * { border-top: 1px solid var(--line); }
+.compare tr.group th { text-align: left; padding: 26px 20px 8px; font: 600 .78rem/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.compare td.yes { color: var(--accent); }
+.compare td.no { color: var(--muted); opacity: .55; }
+.compare td svg { display: inline-block; vertical-align: middle; }
+@media (max-width: 640px) {
+  .compare { font-size: .88rem; }
+  .compare col.c-feat { width: 42%; }
+  .compare tbody th[scope="row"] { padding: 11px 8px 11px 12px; }
+  .compare td { padding: 11px 4px; }
+  .compare tr.group th { padding: 22px 12px 6px; }
+  .pkg-name { font-size: .9rem; }
+  .pkg-price { font-size: .78rem; white-space: normal; }
+  .compare thead th { padding: 14px 4px 10px; }
+}
 
 .reviews { list-style: none; padding: 0; display: grid; gap: 12px; }
 .review { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px 24px; }

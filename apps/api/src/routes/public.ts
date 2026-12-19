@@ -7,11 +7,21 @@ import { clientIp, esc, hashIp, otp, rateLimit, safeEqual, sha256, verify } from
 import { sendMail } from '../lib/mail.js';
 import { brand } from '../config.js';
 import { notifyPipeline } from '../lib/dispatch.js';
+import { getFx } from '../lib/fx.js';
 
 export const pub = new Hono();
 
 const Lang = z.string().regex(/^[a-z]{2}$/);
 type QuoteToken = { orderId: string; contractId: string };
+
+/** Kurzy ECB pro ceník v místní měně (veřejná data, sdílená mezipaměť). */
+pub.get('/fx', async (c) => {
+  if (!rateLimit(`fx:${hashIp(clientIp(c))}`, 120, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
+  const fx = await getFx();
+  if (!fx) return c.json({ error: 'unavailable' }, 503);
+  c.header('Cache-Control', 'public, max-age=3600');
+  return c.json(fx);
+});
 
 /** Formulářová poptávka (fallback bez AI). */
 pub.post('/leads', async (c) => {

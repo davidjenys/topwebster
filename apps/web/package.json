@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prebuild": "node scripts/copy-flags.mjs",
+    "prebuild": "node scripts/copy-flags.mjs && node scripts/fx-update.mjs",
     "predev": "node scripts/copy-flags.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "legal:check": "node scripts/legal-check.mjs"
+    "legal:check": "node scripts/legal-check.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

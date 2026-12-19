@@ -20,10 +20,13 @@ const seoPoints = t('seo.points').split('|');
 const quality = t('quality.labels').split('|');
 const navItems = t('demo.site.nav').split('|');
 const gLinks = t('demo.google.links').split('|');
+// Strukturovaná data FAQ: ceny v eurech (závazná měna ceníku).
+const eurFmt = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const faqPrices = Object.fromEntries(Object.entries(pricing.packages).map(([id, p]) => [id, eurFmt.format(p.priceEur)]));
 const faqLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({ '@type': 'Question', name: t(`faq.q${n}`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.a${n}`) } }))
+  mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({ '@type': 'Question', name: t(`faq.q${n}`), acceptedAnswer: { '@type': 'Answer', text: t(`faq.a${n}`, faqPrices) } }))
 };
 const weeks = Object.entries(pricing.packages).map(([id, p]) => ({ name: t(`pricing.${id}.name`), a: p.weeks[0], b: p.weeks[1] }));
 const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], ['ai', t('hero.tab.ai')]];
@@ -156,7 +159,7 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
 
   <Pricing t={t} lang={lang} />
   <Reviews t={t} lang={lang} />
-  <Faq t={t} />
+  <Faq t={t} lang={lang} />
   <LeadForm t={t} lang={lang} />
   <script is:inline src="/hero.js" defer></script>
 </Base>

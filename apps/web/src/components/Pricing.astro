@@ -1,29 +1,107 @@
 ---
 import pricing from '../../../api/src/pricing.data.json';
+import fx from '../data/fx.json';
+import { SITE } from '../site.mjs';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
-const fmt = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-const pkgs = Object.entries(pricing.packages) as [string, { priceEur: number; weeks: number[]; pages: number; langs: number }][];
+// Bez JavaScriptu se ukážou eura; public/fx.js je přepíše do místní měny (data-eur = částka v eurech).
+const eur = (v: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+type Pkg = { priceEur: number; weeks: number[]; pages: number; langs: number };
+const pkgs = Object.entries(pricing.packages) as [string, Pkg][];
+const ids = pkgs.map(([id]) => id);
 const x = pricing.extras;
+const features = Object.entries(pricing.features).filter(([k]) => !k.startsWith('_')) as [string, Record<string, boolean>][];
+const fxData = JSON.stringify({ date: fx.date, rates: fx.rates, api: SITE.api });
+const featured = 1;
 ---
 <section id="cenik" class="card" aria-labelledby="cenik-h">
-  <h2 id="cenik-h">{t('pricing.title')}</h2>
+  <div class="price-head">
+    <h2 id="cenik-h">{t('pricing.title')}</h2>
+    <div class="cur-pick" hidden>
+      <label for="fx-currency">{t('pricing.currency')}</label>
+      <select id="fx-currency"></select>
+    </div>
+  </div>
   <ul class="price-grid">
     {pkgs.map(([id, p], i) => (
-      <li class={i === 1 ? 'price featured' : 'price'}>
+      <li class={i === featured ? 'price featured' : 'price'}>
         <h3>{t(`pricing.${id}.name`)}</h3>
-        <p class="amount">{id === 'system' && <small>{t('pricing.from')} </small>}{fmt.format(p.priceEur)}</p>
+        <p class="amount">{id === 'system' && <small>{t('pricing.from')} </small>}<span data-eur={p.priceEur}>{eur(p.priceEur)}</span></p>
+        <p class="eur-ref" data-eur-ref hidden>{id === 'system' && `${t('pricing.from')} `}{eur(p.priceEur)}</p>
         <p>{t(`pricing.${id}.desc`)}</p>
         <ul class="ticks">
           <li>{t('pricing.weeks', { a: p.weeks[0], b: p.weeks[1] })}</li>
           <li>{t('pricing.pages', { n: p.pages })}</li>
           <li>{t('pricing.langs', { n: p.langs })}</li>
         </ul>
-        <a class={i === 1 ? 'btn' : 'btn ghost'} href="#poptavka">{t('cta.quote')}</a>
+        <a class={i === featured ? 'btn' : 'btn ghost'} href="#poptavka">{t('cta.quote')}</a>
       </li>
     ))}
   </ul>
-  <p class="muted">{t('pricing.extras', { page: x.extraPage, lang: x.extraLanguage, maint: x.maintenanceMonthly, days: pricing.freeFixDays })}</p>
+
+  <h3 class="compare-h" id="compare-h">{t('pricing.compare.title')}</h3>
+  <div class="compare-wrap">
+    <table class="compare" aria-labelledby="compare-h">
+      <colgroup><col class="c-feat" />{ids.map((_, i) => <col class={i === featured ? 'c-pkg featured' : 'c-pkg'} />)}</colgroup>
+      <thead>
+        <tr>
+          <td></td>
+          {pkgs.map(([id, p], i) => (
+            <th scope="col" class={i === featured ? 'featured' : undefined}>
+              <span class="pkg-name">{t(`pricing.${id}.name`)}</span>
+              <span class="pkg-price">{id === 'system' && `${t('pricing.from')} `}<span data-eur={p.priceEur}>{eur(p.priceEur)}</span></span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.scope')}</th></tr>
+        <tr><th scope="row">{t('pricing.r.pages')}</th>{pkgs.map(([, p]) => <td>{t('pricing.pages', { n: p.pages })}</td>)}</tr>
+        <tr><th scope="row">{t('pricing.r.langs')}</th>{pkgs.map(([, p]) => <td>{p.langs}</td>)}</tr>
+        <tr><th scope="row">{t('pricing.r.weeks')}</th>{pkgs.map(([, p]) => <td>{t('pricing.weeks', { a: p.weeks[0], b: p.weeks[1] })}</td>)}</tr>
+      </tbody>
+      <tbody>
+        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.features')}</th></tr>
+        {features.map(([f, has]) => (
+          <tr>
+            <th scope="row">{t(`pricing.f.${f}`)}</th>
+            {ids.map((id) => (
+              <td class={has[id] ? 'yes' : 'no'}>
+                {has[id]
+                  ? <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>}
+                <span class="sr-only">{t(has[id] ? 'pricing.yes' : 'pricing.no')}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tbody>
+        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.all')}</th></tr>
+        {pricing.included.map((f) => (
+          <tr>
+            <th scope="row">{t(`pricing.f.${f}`, { days: pricing.freeFixDays })}</th>
+            {ids.map(() => (
+              <td class="yes">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span class="sr-only">{t('pricing.yes')}</span>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tbody>
+        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.extra')}</th></tr>
+        <tr><th scope="row">{t('pricing.x.page')}</th>{ids.map(() => <td>+<span data-eur={x.extraPage}>{eur(x.extraPage)}</span></td>)}</tr>
+        <tr><th scope="row">{t('pricing.x.lang')}</th>{ids.map(() => <td>+<span data-eur={x.extraLanguage}>{eur(x.extraLanguage)}</span></td>)}</tr>
+        <tr><th scope="row">{t('pricing.x.maint')}</th>{ids.map(() => <td><span data-eur={x.maintenanceMonthly}>{eur(x.maintenanceMonthly)}</span> {t('pricing.perMonth')}</td>)}</tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted" id="fx-note" hidden>{t('pricing.fxNote').split('{date}').flatMap((s, i) => (i ? [<span id="fx-date">{fx.date}</span>, s] : [s]))}</p>
   <p class="muted">{t('pricing.note')}</p>
+  <script is:inline type="application/json" id="fx-data" set:html={fxData} />
+  <script is:inline src="/fx.js" defer></script>
 </section>
