@@ -72,5 +72,6 @@
     "legal",
     "code",
     "fixes"
-  ]
+  ],
+  "typicalEur": 1000
 }

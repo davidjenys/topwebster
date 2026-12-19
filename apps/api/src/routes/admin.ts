@@ -10,6 +10,7 @@ import { sendMail } from '../lib/mail.js';
 import { createInvoice, sendInvoiceEmail, upsertSubject } from '../lib/fakturoid.js';
 import { apiUrl, brand, missingIntegrations, webUrl } from '../config.js';
 import { renderContract } from '../lib/contract.js';
+import { LAUNCHED_STATES, PKG_ORDER, publishIfAllowed, withdrawReference } from '../services/references.js';
 
 export const admin = new Hono();
 
@@ -375,6 +376,8 @@ admin.post('/privacy', async (c) => {
     await t.query('DELETE FROM chat_sessions WHERE order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
     await t.query("UPDATE orders SET intake = jsonb_build_object('anonymized', true) WHERE client_id = $1", [cl.id]);
     await t.query('UPDATE reviews SET display_name = NULL WHERE order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
+    await t.query('UPDATE site_references SET withdrawn_at = now() WHERE withdrawn_at IS NULL AND order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
+    await t.query('UPDATE orders SET reference_consent_at = NULL WHERE client_id = $1', [cl.id]);
     if (legal.rows.length) return 'restricted_legal_retention';
     await t.query(
       `UPDATE clients SET email = 'anon-' || id || '@invalid', name = NULL, company = NULL, ico = NULL, dic = NULL,
@@ -454,3 +457,49 @@ admin.post('/reports', async (c) => {
   await sendMail({ to: process.env.OWNER_EMAIL, subject: b.subject, text: b.text, html: b.html });
   return c.json({ ok: true });
 });
+
+/**
+ * Reference dodaného webu (docs/pipeline.md, krok po LAUNCHED). Agent založí koncept s adresou a krátkým popisem
+ * v jazycích webu; zveřejní se sám, jakmile je souhlas klienta. Popis jen podle spec.md, nic nevymýšlet.
+ */
+const RefBody = z.object({
+  orderId: z.string().regex(/^TW-\d{4}-\d{4}$/),
+  url: z.url().max(300).refine((u) => u.startsWith('https://'), 'https_only'),
+  title: z.string().trim().min(2).max(80),
+  summary: z.record(z.string().regex(/^[a-z]{2}$/), z.string().trim().min(10).max(300)),
+  pkg: z.enum(PKG_ORDER).optional()
+});
+admin.post('/references', async (c) => {
+  const b = RefBody.safeParse(await c.req.json().catch(() => null));
+  if (!b.success) return c.json({ error: 'bad_request', fields: b.error.issues.map((i) => i.path.join('.')) }, 400);
+  const o = await q<{ status: string; pkg: string | null }>("SELECT status, package AS pkg FROM orders WHERE id = $1", [b.data.orderId]);
+  if (!o[0]) return c.json({ error: 'not_found' }, 404);
+  if (!LAUNCHED_STATES.includes(o[0].status)) return c.json({ error: 'not_launched' }, 409);
+  const pkg = b.data.pkg ?? o[0].pkg;
+  if (!pkg || !(PKG_ORDER as readonly string[]).includes(pkg)) return c.json({ error: 'pkg_required' }, 400);
+  await q(
+    `INSERT INTO site_references (order_id, url, title, summary, pkg) VALUES ($1,$2,$3,$4,$5)
+     ON CONFLICT (order_id) DO UPDATE SET url = EXCLUDED.url, title = EXCLUDED.title, summary = EXCLUDED.summary,
+       pkg = EXCLUDED.pkg, updated_at = now()`,
+    [b.data.orderId, b.data.url, b.data.title, JSON.stringify(b.data.summary), pkg]
+  );
+  return c.json({ ok: true, status: await publishIfAllowed(b.data.orderId) });
+});
+
+/** Souhlas klienta dodatečně (např. odpověď na předávací e-mail) nebo jeho odvolání. */
+admin.post('/references/:orderId/:action{consent|withdraw}', async (c) => {
+  const orderId = c.req.param('orderId');
+  if (!/^TW-\d{4}-\d{4}$/.test(orderId)) return c.json({ error: 'bad_request' }, 400);
+  if (c.req.param('action') === 'withdraw') return c.json({ ok: await withdrawReference(orderId) });
+  const r = await q('UPDATE orders SET reference_consent_at = now() WHERE id = $1 RETURNING id', [orderId]);
+  if (!r.length) return c.json({ error: 'not_found' }, 404);
+  await q('UPDATE site_references SET withdrawn_at = NULL, published_at = NULL WHERE order_id = $1 AND withdrawn_at IS NOT NULL', [orderId]);
+  return c.json({ ok: true, status: await publishIfAllowed(orderId) });
+});
+
+admin.get('/references', async (c) =>
+  c.json(await q(
+    `SELECT r.order_id, r.url, r.title, r.pkg, r.launched_at, r.published_at, r.withdrawn_at, o.reference_consent_at, o.status
+     FROM site_references r JOIN orders o ON o.id = r.order_id ORDER BY r.created_at DESC`
+  ))
+);

@@ -7,6 +7,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { solveForTest } from '../src/lib/pow.js';
+
 const base = process.env.TEST_DATABASE_URL;
 const skip = !base && 'TEST_DATABASE_URL není nastaveno';
 const dbName = `bw_test_${process.pid}`;
@@ -37,6 +39,7 @@ before(async () => {
     writeFileSync(join(legal, f), src.replace(/\[DOPLNIT[^\]]*\]/g, 'Testovací 1, 602 00 Brno').replace('Účinné od Testovací 1, 602 00 Brno', 'Účinné od 1. 1. 2027'));
   }
   Object.assign(process.env, {
+    POW_MIN_AGE_MS: '0',
     LEGAL_DIR: legal,
     NODE_ENV: 'test', DATABASE_URL: u.toString(), SIGNING_SECRET: 's'.repeat(40), ADMIN_TOKEN: ADMIN,
     WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://topwebster.cz',
@@ -85,7 +88,21 @@ const adm = (path: string, body?: unknown, method = body === undefined ? 'GET' :
 const lead = (over: Record<string, unknown> = {}) => ({
   kind: 'presentation', purpose: 'Web pro truhlářství', name: 'Jana Nováková', email: 'jana@example.com',
   country: 'CZ', consent: true, lang: 'cs', ...over
+
 });
+/** Vyřeší úlohu proof-of-work stejně jako prohlížeč (lib/pow.ts). */
+async function pow(scope: 'lead' | 'review' | 'chat') {
+  const ch = await (await app.request(`/public/challenge?scope=${scope}`)).json();
+  return { ...ch, number: solveForTest(ch) };
+}
+async function postLead(body: Record<string, unknown>) {
+  return app.request('/public/leads', json({ ...body, pow: await pow('lead') }));
+}
+/** Číslo poptávky API klientovi nevrací (jen v e-mailu), testy ho čtou z databáze. */
+async function leadId(email: string): Promise<string> {
+  const r = await pool.query('SELECT o.id FROM orders o JOIN clients c ON c.id = o.client_id WHERE lower(c.email) = lower($1) ORDER BY o.id DESC LIMIT 1', [email]);
+  return r.rows[0].id;
+}
 const BILLING = { billing: { street: 'Masarykova 1', city: 'Brno', zip: '60200' } };
 const lastMail = (to: string) => [...outbox].reverse().find((m) => m.to === to)!;
 const status = async (id: string) => (await (await adm(`/orders/${id}`)).json()).status as string;
@@ -111,12 +128,23 @@ test('migrace jsou idempotentní', { skip }, async () => {
 
 test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla při souběhu', { skip }, async () => {
   resetRateLimits();
-  assert.equal((await app.request('/public/leads', json({ ...lead(), email: 'není-email' }))).status, 400);
+  assert.equal((await postLead({ ...lead(), email: 'není-email' })).status, 400);
   const bot = await (await app.request('/public/leads', json({ ...lead(), website: 'spam' }))).json();
   assert.equal(bot.orderId, undefined);
-  const ids = await Promise.all(Array.from({ length: 4 }, (_, i) =>
-    app.request('/public/leads', json(lead({ email: `p${i}@example.com` })), ).then((r) => r.json()).then((j) => j.orderId)));
+  // Ochrana proti robotům: bez úlohy, s cizí úlohou a s použitou úlohou to neprojde.
+  assert.equal((await (await app.request('/public/leads', json(lead()))).json()).error, 'pow');
+  const solved = await pow('lead');
+  assert.equal((await (await app.request('/public/leads', json({ ...lead(), pow: { ...solved, number: solved.number + 1 } }))).json()).reason, 'invalid');
+  assert.equal((await (await app.request('/public/leads', json({ ...lead({ email: 'pow@example.com' }), pow: await pow('review') }))).json()).reason, 'invalid');
+  resetRateLimits(); // limit 5 poptávek/h z jedné IP
+  assert.equal((await app.request('/public/leads', json({ ...lead({ email: 'pow@example.com' }), pow: solved }))).status, 200);
+  assert.equal((await (await app.request('/public/leads', json({ ...lead({ email: 'pow2@example.com' }), pow: solved }))).json()).reason, 'replay');
+  resetRateLimits();
+  const res = await Promise.all(Array.from({ length: 4 }, (_, i) => postLead(lead({ email: `p${i}@example.com` })).then((r) => r.json())));
+  assert.ok(res.every((r) => r.ok && r.orderId === undefined), 'číslo poptávky jde jen do e-mailu');
+  const ids = await Promise.all(res.map((_, i) => leadId(`p${i}@example.com`)));
   assert.equal(new Set(ids).size, 4);
+  assert.match(lastMail('p0@example.com').subject, new RegExp(ids[0]));
   assert.match(ids[0], /^TW-\d{4}-\d{4}$/);
   assert.match(lastMail('p0@example.com').subject, /Děkujeme za poptávku/);
 });
@@ -130,7 +158,7 @@ test('admin vyžaduje token', { skip }, async () => {
 
 test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba → G2 → doplatek → recenze', { skip }, async () => {
   resetRateLimits();
-  const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'flow@example.com' })))).json();
+  await postLead(lead({ email: 'flow@example.com'  })); const id = await leadId('flow@example.com');
   const detail = await (await adm(`/orders/${id}`)).json();
   assert.equal(detail.email, 'f***@example.com', 'agent vidí jen maskovaný e-mail');
   await go(id, 'BRIEFING', 'QUOTE_DRAFT');
@@ -153,7 +181,7 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
   assert.match(view.contractMarkdown, /990 EUR/);
   assert.doesNotMatch(view.contractMarkdown, /\{\{|Sleva 10/);
   assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true }))).status, 400);
-  assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true, agreeContract: true }))).status, 200);
+  assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true, agreeContract: true, allowReference: true }))).status, 200);
   const code = lastMail('flow@example.com').text.match(/(\d{6})/)![1];
   const wrong = code === '000000' ? '111111' : '000000';
   assert.equal((await app.request('/public/quotes/confirm', json({ token, code: wrong }))).status, 400);
@@ -198,18 +226,36 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
   await app.request('/webhooks/fakturoid', { method: 'POST', headers: { authorization: `Bearer ${WH}` }, body: paid(fakturoidSeq) });
   assert.equal(await status(id), 'PAID');
 
-  assert.equal((await app.request('/public/reviews', json({ orderCode: id, email: 'jiny@example.com', rating: 5, body: 'Skvělá spolupráce, doporučuji.', lang: 'cs' }))).status, 403);
-  assert.equal((await app.request('/public/reviews', json({ orderCode: id, email: 'flow@example.com', rating: 2, body: 'Pomalejší komunikace, výsledek ok.', lang: 'cs' }))).status, 200);
+  assert.equal((await app.request('/public/reviews', json({ orderCode: id, email: 'jiny@example.com', rating: 5, body: 'Skvělá spolupráce, doporučuji.', lang: 'cs', pow: await pow('review') }))).status, 403);
+  assert.equal((await app.request('/public/reviews', json({ orderCode: id, email: 'flow@example.com', rating: 2, body: 'Pomalejší komunikace, výsledek ok.', lang: 'cs', pow: await pow('review') }))).status, 200);
   const pending = await (await adm('/reviews?status=pending')).json();
   assert.equal((await adm(`/reviews/${pending[0].id}`, { action: 'reject' })).status, 400, 'zamítnutí jen s důvodem');
   assert.equal((await adm(`/reviews/${pending[0].id}`, { action: 'publish' })).status, 200);
   const pubReviews = await (await app.request('/public/reviews')).json();
   assert.equal(pubReviews[0].rating, 2, 'negativní recenze se publikuje beze změny');
+
+  // Reference: souhlas z přijetí nabídky → po spuštění se zveřejní sama; pořadí systém → firemní → vizitka.
+  const refs = () => app.request('/public/references').then((r) => r.json());
+  assert.equal((await adm('/references', { orderId: id, url: 'http://nebezpecne.example', title: 'Truhlárna', summary: { cs: 'Web truhlárny s poptávkou.' } })).status, 400);
+  const ref = await (await adm('/references', { orderId: id, url: 'https://truhlarna.example', title: 'Truhlárna Dub', summary: { cs: 'Firemní web truhlárny s blogem.', en: 'Company website for a joinery.' } })).json();
+  assert.equal(ref.status, 'published', JSON.stringify(ref));
+  for (const [n, pkg, consent] of [[1, 'vizitka', true], [2, 'system', true], [3, 'system', false]] as const) {
+    const oid = `TW-2099-000${n}`;
+    await pool.query(`INSERT INTO orders (id, client_id, lang, intake, status, reference_consent_at)
+      SELECT $1, client_id, lang, intake, 'CLOSED', ${consent ? 'now()' : 'NULL'} FROM orders WHERE id = $2`, [oid, id]);
+    const r = await (await adm('/references', { orderId: oid, url: `https://web${n}.example`, title: `Web ${n}`, summary: { cs: 'Ukázkový web pro test.' }, pkg })).json();
+    assert.equal(r.status, consent ? 'published' : 'awaiting_consent');
+  }
+  assert.deepEqual((await refs()).map((r: { pkg: string }) => r.pkg), ['system', 'firemni', 'vizitka'], 'bez souhlasu se nezveřejní, pořadí od větších');
+  assert.equal((await (await adm('/references/TW-2099-0003/consent', {})).json()).status, 'published');
+  assert.equal((await refs()).length, 4);
+  await adm(`/references/${id}/withdraw`, {});
+  assert.ok(!(await refs()).some((r: { url: string }) => r.url === 'https://truhlarna.example'), 'odvolaný souhlas → reference zmizí');
 });
 
 test('bezpečnost odkazů a bran', { skip }, async () => {
   resetRateLimits();
-  const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'de@example.com', country: 'DE' })))).json();
+  await postLead(lead({ email: 'de@example.com', country: 'DE'  })); const id = await leadId('de@example.com');
   await go(id, 'BRIEFING', 'QUOTE_DRAFT');
   await adm(`/orders/${id}`, BILLING, 'PATCH');
   const qt = await (await adm(`/orders/${id}/quote`, { pkg: 'vizitka', pages: 3, langs: 1 })).json();
@@ -252,7 +298,7 @@ test('bezpečnost odkazů a bran', { skip }, async () => {
 
 test('GDPR: export ano, výmaz jen přes schválenou G5; zprávy jsou idempotentní', { skip }, async () => {
   resetRateLimits();
-  const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'gdpr@example.com' })))).json();
+  await postLead(lead({ email: 'gdpr@example.com'  })); const id = await leadId('gdpr@example.com');
   const exp = await (await adm('/privacy', { email: 'gdpr@example.com', action: 'export' })).json();
   assert.equal(exp.client.name, 'Jana Nováková');
   assert.equal((await adm('/privacy', { email: 'gdpr@example.com', action: 'delete' })).status, 409);
@@ -262,7 +308,7 @@ test('GDPR: export ano, výmaz jen přes schválenou G5; zprávy jsou idempotent
   assert.equal(del.result, 'anonymized');
   assert.equal((await (await adm('/privacy', { email: 'gdpr@example.com', action: 'export' })).json()).found, false);
 
-  const { orderId: id2 } = await (await app.request('/public/leads', json(lead({ email: 'msg@example.com' })))).json();
+  await postLead(lead({ email: 'msg@example.com'  })); const id2 = await leadId('msg@example.com');
   const before = outbox.length;
   const m = { orderId: id2, subject: 'Doplňující otázky', text: 'Dobrý den, máte logo ve vektoru?', idemKey: `${id2}-q1` };
   assert.equal((await adm('/messages', m)).status, 200);
@@ -286,8 +332,8 @@ test('API hlavičky a limity', { skip }, async () => {
 
 test('retence anonymizuje nečinné leady a cizí poptávka nepřepíše údaje klienta', { skip }, async () => {
   resetRateLimits();
-  const { orderId: id } = await (await app.request('/public/leads', json(lead({ email: 'old@example.com', name: 'Původní Jméno' })))).json();
-  await app.request('/public/leads', json(lead({ email: 'old@example.com', name: 'Útočník' })));
+  await postLead(lead({ email: 'old@example.com', name: 'Původní Jméno'  })); const id = await leadId('old@example.com');
+  await postLead(lead({ email: 'old@example.com', name: 'Útočník' }));
   assert.equal((await (await adm('/privacy', { email: 'old@example.com', action: 'export' })).json()).client.name, 'Původní Jméno');
   await pool.query("UPDATE orders SET updated_at = now() - interval '100 days' WHERE client_id = (SELECT id FROM clients WHERE email = 'old@example.com')");
   const r = await (await adm('/retention', {})).json();

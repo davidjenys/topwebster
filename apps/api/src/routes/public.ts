@@ -8,11 +8,28 @@ import { sendMail } from '../lib/mail.js';
 import { brand } from '../config.js';
 import { notifyPipeline } from '../lib/dispatch.js';
 import { getFx } from '../lib/fx.js';
+import { publicReferences } from '../services/references.js';
+import { createChallenge, verifySolution, POW_SCOPES, type PowScope } from '../lib/pow.js';
 
 export const pub = new Hono();
 
 const Lang = z.string().regex(/^[a-z]{2}$/);
 type QuoteToken = { orderId: string; contractId: string };
+
+/** Úloha proof-of-work pro formuláře (ochrana proti robotům, lib/pow.ts). */
+pub.get('/challenge', (c) => {
+  const scope = c.req.query('scope') as PowScope;
+  if (!POW_SCOPES.includes(scope)) return c.json({ error: 'bad_request' }, 400);
+  if (!rateLimit(`pow:${hashIp(clientIp(c))}`, 30, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
+  c.header('Cache-Control', 'no-store');
+  return c.json(createChallenge(scope));
+});
+
+/** Zveřejněné reference (web je stahuje při sestavení, viz apps/web/scripts/references-update.mjs). */
+pub.get('/references', async (c) => {
+  c.header('Cache-Control', 'public, max-age=300');
+  return c.json(await publicReferences());
+});
 
 /** Kurzy ECB pro ceník v místní měně (veřejná data, sdílená mezipaměť). */
 pub.get('/fx', async (c) => {
@@ -30,10 +47,13 @@ pub.post('/leads', async (c) => {
   const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== 'object') return c.json({ error: 'bad_request' }, 400);
   if (body.website) return c.json({ ok: true }); // honeypot: bot dostane „úspěch“, nic se neuloží
+  const pow = verifySolution(body.pow, 'lead');
+  if (pow !== 'ok') return c.json({ error: 'pow', reason: pow }, 400);
   const lang = Lang.safeParse(body.lang).success ? String(body.lang) : 'en';
   try {
-    const { orderId } = await createLead(body, lang, 'form');
-    return c.json({ ok: true, orderId });
+    // Číslo poptávky se vrací jen v potvrzovacím e-mailu: po sobě jdoucí čísla by prozradila počet poptávek.
+    await createLead(body, lang, 'form');
+    return c.json({ ok: true });
   } catch (e) {
     if (e instanceof z.ZodError) return c.json({ error: 'bad_request', fields: e.issues.map((i) => i.path.join('.')) }, 400);
     throw e;
@@ -80,7 +100,7 @@ pub.post('/quotes/view', async (c) => {
 pub.post('/quotes/accept', async (c) => {
   const ipH = hashIp(clientIp(c));
   if (!rateLimit(`otp-ip:${ipH}`, 10, 60 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
-  const body = z.object({ token: z.string().max(2048), agreeTerms: z.literal(true), agreeContract: z.literal(true) }).safeParse(await c.req.json().catch(() => null));
+  const body = z.object({ token: z.string().max(2048), agreeTerms: z.literal(true), agreeContract: z.literal(true), allowReference: z.boolean().optional() }).safeParse(await c.req.json().catch(() => null));
   if (!body.success) return c.json({ error: 'consent_required' }, 400);
   const ct = await contractFor(body.data.token);
   if (!ct) return c.json({ error: 'invalid_or_expired' }, 410);
@@ -89,9 +109,10 @@ pub.post('/quotes/accept', async (c) => {
   const code = otp();
   // Max. 5 kódů na smlouvu: brání zahlcení schránky klienta a hrubé síle přes opakované vydávání kódů.
   const rows = await q(
-    `UPDATE contracts SET otp_hash = $2, otp_expires = now() + interval '15 minutes', otp_attempts = 0, otp_sends = otp_sends + 1
+    `UPDATE contracts SET otp_hash = $2, otp_expires = now() + interval '15 minutes', otp_attempts = 0, otp_sends = otp_sends + 1,
+       reference_opt_in = $3
      WHERE id = $1 AND accepted_at IS NULL AND expires_at > now() AND otp_sends < 5 RETURNING id`,
-    [ct.id, sha256(code)]
+    [ct.id, sha256(code), body.data.allowReference === true]
   );
   if (!rows.length) return c.json({ error: 'too_many_codes' }, 429);
   const cs = ['cs', 'sk'].includes(ct.lang);
@@ -126,6 +147,8 @@ pub.post('/quotes/confirm', async (c) => {
       isIP(ipRaw) ? ipRaw : null,
       c.req.header('user-agent')?.slice(0, 300) ?? null
     ]);
+    // Dobrovolný souhlas s uvedením hotového webu v referencích (zaškrtnutý u přijetí nabídky).
+    await cl.query('UPDATE orders SET reference_consent_at = now() WHERE id = $1 AND (SELECT reference_opt_in FROM contracts WHERE id = $2)', [ct.order_id, ct.id]);
     await transition(ct.order_id, 'ACCEPTED', 'client', `smlouva přijata (OTP), sha256 ${ct.pdf_sha256.slice(0, 12)}…`, cl);
     return 'ok' as const;
   });
@@ -137,6 +160,9 @@ pub.post('/quotes/confirm', async (c) => {
 /** Recenze: jen s kódem zakázky ve stavu PAID+ (ADR 0007). */
 pub.post('/reviews', async (c) => {
   if (!rateLimit(`review:${hashIp(clientIp(c))}`, 5, 60 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
+  const raw = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+  const pow = verifySolution(raw?.pow, 'review');
+  if (pow !== 'ok') return c.json({ error: 'pow', reason: pow }, 400);
   const b = z.object({
     orderCode: z.string().regex(/^TW-\d{4}-\d{4}$/),
     email: z.email().max(254),
@@ -144,7 +170,7 @@ pub.post('/reviews', async (c) => {
     body: z.string().trim().min(10).max(2000),
     displayName: z.string().trim().max(80).optional(),
     lang: Lang
-  }).safeParse(await c.req.json().catch(() => null));
+  }).safeParse(raw);
   if (!b.success) return c.json({ error: 'bad_request' }, 400);
   const ok = await q(
     `SELECT 1 FROM orders o JOIN clients cl ON cl.id = o.client_id

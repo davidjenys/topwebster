@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import fx from '../../data/fx.json';
+import References from '../../components/References.astro';
 import Pricing from '../../components/Pricing.astro';
 import Faq from '../../components/Faq.astro';
 import LeadForm from '../../components/LeadForm.astro';
@@ -21,6 +23,8 @@ const quality = t('quality.labels').split('|');
 const navItems = t('demo.site.nav').split('|');
 const gLinks = t('demo.google.links').split('|');
 // Strukturovaná data FAQ: ceny v eurech (závazná měna ceníku).
+// Ceny v místní měně (public/fx.js): kurzy ECB z buildu, API pro čerstvé.
+const fxData = JSON.stringify({ date: fx.date, rates: fx.rates, api: SITE.api });
 const eurFmt = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const faqPrices = Object.fromEntries(Object.entries(pricing.packages).map(([id, p]) => [id, eurFmt.format(p.priceEur)]));
 const faqLd = {
@@ -35,7 +39,11 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
       <h1 id="hero-h">{t('hero.title')}</h1>
-      <p class="hero-sub">{t('hero.sub')}</p>
+      <p class="hero-sub">{t('hero.sub').split(/\{(from|typical)\}/).map((part, i) => (i % 2 === 0 ? part
+        : part === 'from' ? <span data-eur={pricing.packages.vizitka.priceEur}>{eurFmt.format(pricing.packages.vizitka.priceEur)}</span>
+        : <span data-eur={pricing.typicalEur} data-eur-approx>{eurFmt.format(pricing.typicalEur)}</span>))}</p>
+      <script is:inline type="application/json" id="fx-data" set:html={fxData} />
+      <script is:inline src="/fx.js"></script>
       <p class="ctas">
         <a class="btn" href="#poptavka">{t('cta.quote')}</a>
         <a class="btn ghost" href="#cenik">{t('nav.pricing')}</a>
@@ -143,19 +151,7 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
     </ol>
   </section>
 
-  <section id="ukazky" class="section" aria-labelledby="work-h">
-    <h2 id="work-h">{t('work.title')}</h2>
-    <p class="section-lead">{t('work.text')}</p>
-    <ul class="work">
-      {SITE.work.map((w) => (
-        <li>
-          <h3>{w.name}</h3>
-          <p>{t(w.key)}</p>
-          <a href={w.url} rel="noopener">{t('work.visit')}</a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <References t={t} lang={lang} />
 
   <Pricing t={t} lang={lang} />
   <Reviews t={t} lang={lang} />

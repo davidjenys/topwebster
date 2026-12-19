@@ -1,4 +1,5 @@
 ---
+import references from '../data/references.json';
 import { HUMAN_REVIEWED } from '../i18n/locales.mjs';
 import { useT, isTranslated, translatedLocales, contentLang } from '../i18n/t';
 import { SITE } from '../site.mjs';
@@ -29,7 +30,8 @@ const org = {
   availableLanguage: alternates.map((l) => l.code),
   priceRange: '€590–€1490+'
 };
-const nav = [['sluzby', 'nav.services'], ['proces', 'nav.process'], ['ukazky', 'nav.work'], ['cenik', 'nav.pricing'], ['recenze', 'nav.reviews'], ['faq', 'nav.faq']];
+// „Ukázky“ jen když jsou zveřejněné reference (components/References.astro).
+const nav = [['sluzby', 'nav.services'], ['proces', 'nav.process'], ...(references.length ? [['ukazky', 'nav.work']] : []), ['cenik', 'nav.pricing'], ['recenze', 'nav.reviews'], ['faq', 'nav.faq']];
 const legal = [['obchodni-podminky', 'legal.terms'], ['ochrana-udaju', 'legal.privacy'], ['cookies', 'legal.cookies'], ['zasady-recenzi', 'legal.reviews'], ['ai-asistent', 'legal.ai'], ['provozovatel', 'legal.operator']];
 ---
 <!doctype html>

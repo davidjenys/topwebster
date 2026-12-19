@@ -41,7 +41,7 @@ Vedlejší stavy: `ON_HOLD` (čeká na klienta > SLA), `CHANGE_REQUEST` (mimo ro
 | QA | qa + security-specialist | Lighthouse, axe, odkazy, formuláře, i18n, hlavičky, závislosti | 1 den | SEV2 při opakovaném failu |
 | CLIENT_REVIEW | sales-manager | Odkaz na preview, checklist k převzetí | klient 5 dní | ON_HOLD |
 | G2 | **Dave** | Shrnutí QA + rozdíl proti zadání; auto-schválení u balíčku Vizitka, pokud QA prošlo 100 % | 24 h | – |
-| LAUNCHED | developer + ops-monitor | DNS, TLS, Search Console/Seznam/Bing, monitoring uptime | 1 den | SEV2 |
+| LAUNCHED | developer + ops-monitor | DNS, TLS, Search Console/Seznam/Bing, monitoring uptime, koncept reference (`POST /admin/references`) | 1 den | SEV2 |
 | FINAL_INVOICED | financial-specialist | Doplatek 50 %, předávací protokol | 5 min | – |
 | REVIEW_REQUESTED | sales-manager | Žádost o recenzi s kódem zakázky (D+14 po spuštění) | – | – |
 
@@ -62,3 +62,13 @@ Vedlejší stavy: `ON_HOLD` (čeká na klienta > SLA), `CHANGE_REQUEST` (mimo ro
 | Faktury, upomínky, párování plateb | |
 | Design → vývoj → QA → preview | |
 | Reporty, alerty, návrhy řešení | |
+
+## Reference dodaných webů
+- Po spuštění (LAUNCHED) developer založí koncept reference: `POST /admin/references` s `orderId`, `url` (https), `title`
+  (název klienta nebo webu, max. 80 znaků) a `summary` – jedna věta v cs, sk a en, **jen podle spec.md** (co web umí), bez
+  hodnocení, čísel a výsledků, které neznáme. Balíček se vezme ze zakázky.
+- Zveřejní se sama, když klient souhlasil: zaškrtnutím při přijetí nabídky, nebo později – sales-manager se v předávacím
+  e-mailu zeptá a kladnou odpověď zapíše `POST /admin/references/<ID>/consent`. Bez souhlasu zůstane koncept.
+- Odvolání souhlasu (e-mail klienta) → `POST /admin/references/<ID>/withdraw`. GDPR výmaz klienta stáhne i jeho reference.
+- Zveřejnění i stažení spustí obnovu webu (`web-refresh.yml`); pojistka: web se obnovuje každý pracovní den.
+- Na webu se řadí: webové systémy → firemní weby → vizitky, uvnitř od nejnovějšího. Bez referencí se sekce nezobrazí.

@@ -16,3 +16,17 @@ export function notifyPipeline(orderId: string, state: string): void {
     signal: AbortSignal.timeout(5000)
   }).catch(() => undefined);
 }
+
+// Obnova webu TopWebster (web-refresh.yml) po zveřejnění nebo stažení reference. Bez omezení frekvence:
+// workflow má sdílenou frontu nasazení a reference se mění zřídka.
+export function notifyWebRefresh(reason: string): void {
+  const token = process.env.GITHUB_DISPATCH_TOKEN;
+  const repo = process.env.GITHUB_REPO;
+  if (!token || !repo || process.env.NODE_ENV === 'test') return;
+  fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'topwebster-api' },
+    body: JSON.stringify({ event_type: 'web-refresh', client_payload: { reason } }),
+    signal: AbortSignal.timeout(5000)
+  }).catch(() => undefined);
+}

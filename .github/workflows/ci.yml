@@ -123,16 +123,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/gcp
         with: { service_account: deploy }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
-      - name: Build webu s adresou API
-        working-directory: apps/web
-        run: |
-          npm ci
-          PUBLIC_API_URL="$API_URL" npm run build
-          API_ORIGIN="$(echo "$API_URL" | sed -E 's#^(https://[^/]+).*#\1#')"
-          sed -i "s#__API_ORIGIN__#$API_ORIGIN#" firebase.json
-          grep -q "__API_ORIGIN__" firebase.json && exit 1 || true
-      - name: Nasadit na Firebase Hosting
-        working-directory: apps/web
-        run: npx --yes firebase-tools@14 deploy --only hosting --project "$GCP_PROJECT" --non-interactive
+      - uses: ./.github/actions/deploy-web

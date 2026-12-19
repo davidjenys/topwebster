@@ -1,0 +1,27 @@
+# Obnova webu TopWebster bez změny kódu: po zveřejnění nebo stažení reference (repository_dispatch z API,
+# lib/dispatch.ts → notifyWebRefresh) a jednou denně kvůli kurzům ECB v ceníku. Nasazuje jen web.
+name: Obnova webu
+on:
+  repository_dispatch:
+    types: [web-refresh]
+  schedule:
+    - cron: '17 16 * * 1-5'   # po zveřejnění kurzů ECB (cca 16:00 SEČ), jen pracovní dny
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: { group: deploy-web, cancel-in-progress: false }
+jobs:
+  deploy-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Je Google Cloud nastavený?
+        id: c
+        run: grep -qE '^GCP_PROJECT=.+' deploy/gcp.env && echo "ready=true" >> "$GITHUB_OUTPUT" || echo "::notice::deploy/gcp.env není vyplněný, přeskakuji."
+      - if: steps.c.outputs.ready == 'true'
+        uses: ./.github/actions/gcp
+        with: { service_account: deploy }
+      - if: steps.c.outputs.ready == 'true'
+        uses: ./.github/actions/deploy-web

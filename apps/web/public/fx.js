@@ -16,6 +16,13 @@
   var LANG_COUNTRY = { cs: 'CZ', sk: 'SK', pl: 'PL', hu: 'HU', ro: 'RO', bg: 'BG', sv: 'SE', da: 'DK', nb: 'NO', nn: 'NO', no: 'NO', is: 'IS', ja: 'JP', tr: 'TR' };
   var COUNTRY_CUR = { CZ: 'CZK', PL: 'PLN', HU: 'HUF', RO: 'RON', SE: 'SEK', DK: 'DKK', NO: 'NOK', IS: 'ISK', CH: 'CHF', LI: 'CHF', GB: 'GBP', US: 'USD', CA: 'CAD', AU: 'AUD', NZ: 'NZD', JP: 'JPY', TR: 'TRY' };
 
+  /** Přibližná částka („kolem 1 000 €“): obyčejné zaokrouhlení na dvě platné číslice, 24 500 → 25 000. */
+  function approx(x) {
+    if (!(x > 0)) return 0;
+    var step = Math.pow(10, Math.max(0, Math.floor(Math.log10(x)) - 1));
+    return Math.round(x / step) * step;
+  }
+
   /** Měna podle prvního jazyka prohlížeče: region (en-GB → GBP), jinak výchozí země jazyka (cs → CZK), jinak EUR. */
   function detect(languages, rates) {
     var tag = String((languages && languages[0]) || '');
@@ -27,7 +34,7 @@
     return cur === 'EUR' || (rates && rates[cur]) ? cur : 'EUR';
   }
 
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { charm: charm, detect: detect }; return; }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { charm: charm, approx: approx, detect: detect }; return; }
 
   var doc = root.document;
   // Lepivé záhlaví srovnávací tabulky začíná pod lepivou hlavičkou webu (její výška se liší podle šířky).
@@ -47,9 +54,9 @@
   var stored = null;
   try { stored = root.localStorage.getItem(KEY); } catch (e) { /* úložiště nedostupné */ }
 
-  var select = doc.getElementById('fx-currency');
-  var note = doc.getElementById('fx-note');
-  var dateEl = doc.getElementById('fx-date');
+  var select = null;
+  var note = null;
+  var dateEl = null;
 
   function valid(c) { return c === 'EUR' || !!fx.rates[c]; }
   var current = stored && valid(stored) ? stored : detect(root.navigator.languages || [root.navigator.language], fx.rates);
@@ -63,7 +70,8 @@
     var els = doc.querySelectorAll('[data-eur]');
     for (var i = 0; i < els.length; i++) {
       var v = Number(els[i].getAttribute('data-eur'));
-      els[i].textContent = eur ? fmt(v, 'EUR') : fmt(charm(v * fx.rates[current]), current);
+      var round = els[i].hasAttribute('data-eur-approx') ? approx : charm;
+      els[i].textContent = eur ? fmt(v, 'EUR') : fmt(round(v * fx.rates[current]), current);
     }
     var refs = doc.querySelectorAll('[data-eur-ref]');
     for (var j = 0; j < refs.length; j++) refs[j].hidden = eur;
@@ -72,24 +80,34 @@
     if (select) select.value = current;
   }
 
-  if (select) {
-    var list = ['EUR', 'CZK', 'PLN', 'HUF', 'RON', 'SEK', 'DKK', 'NOK', 'CHF', 'GBP', 'USD'];
-    if (list.indexOf(current) < 0) list.push(current);
-    for (var k = 0; k < list.length; k++) {
-      if (!valid(list[k])) continue;
-      var o = doc.createElement('option');
-      o.value = list[k];
-      o.textContent = list[k];
-      select.appendChild(o);
+  function init() {
+    select = doc.getElementById('fx-currency');
+    note = doc.getElementById('fx-note');
+    dateEl = doc.getElementById('fx-date');
+    if (select) {
+      var list = ['EUR', 'CZK', 'PLN', 'HUF', 'RON', 'SEK', 'DKK', 'NOK', 'CHF', 'GBP', 'USD'];
+      if (list.indexOf(current) < 0) list.push(current);
+      for (var k = 0; k < list.length; k++) {
+        if (!valid(list[k])) continue;
+        var o = doc.createElement('option');
+        o.value = list[k];
+        o.textContent = list[k];
+        select.appendChild(o);
+      }
+      select.addEventListener('change', function () {
+        current = select.value;
+        try { root.localStorage.setItem(KEY, current); } catch (e) { /* bez uložení */ }
+        render();
+      });
+      var box = select.closest('[hidden]');
+      if (box) box.hidden = false;
     }
-    select.addEventListener('change', function () {
-      current = select.value;
-      try { root.localStorage.setItem(KEY, current); } catch (e) { /* bez uložení */ }
-      render();
-    });
-    select.closest('[hidden]') && (select.closest('[hidden]').hidden = false);
+    render();
   }
+
+  // Skript je vložený synchronně hned za úvodní větou s cenou: ta se přepíše dřív, než se poprvé vykreslí (bez poskočení).
   render();
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 
   // Čerstvé kurzy z API (ECB se aktualizuje jednou denně); při chybě zůstanou kurzy z buildu.
   if (cfg.api && root.fetch) {

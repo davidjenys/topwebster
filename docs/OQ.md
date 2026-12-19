@@ -11,7 +11,7 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 | OQ-06 | Které fakturační nástroje už používáš (Fakturoid / iDoklad / jiný)? Má tvůj tarif API? | Fakturoid API v3 | Automatická fakturace | Dave |
 | OQ-07 | Platby: jen bankovní převod (QR Platba), nebo i karta (Stripe, poplatek)? | Převod + QR Platba (0 Kč) | Cash-flow | Dave |
 | OQ-08 | Jaké zakázky smí agent **automaticky schválit** bez tebe (brána G1)? | Standardní balíček bez úprav, cena dle ceníku, termín ≥ 2 týdny, klient z CZ/SK | Míra automatizace | Dave |
-| OQ-09 | Portfolio: uvádět JeToRozbity.cz, sijueshop.com a Pokerprize.com? (Pokerprize = herní tematika, u některých klientů může působit nevhodně) | Uvádět JeToRozbity.cz a sijueshop.com, Pokerprize skrýt | Důvěryhodnost | Dave |
+| OQ-09 | Portfolio: uvádět vlastní projekty (JeToRozbity.cz, sijueshop.com)? | **Rozhodnuto 19. 12. 2026: ne.** Zobrazují se jen reference dodaných webů klientů se souhlasem (docs/pipeline.md), řazené od webových systémů k vizitkám | Web | Dave |
 | OQ-10 | Který ze 3 designů (A Noc / B Editorial / C Bento)? | C Bento pro širokou CZ veřejnost, prvky A pro sekci SEO | Vývoj webu | Dave |
 | OQ-11 | Měsíční strop na Claude API pro chatbota? | 20 € / měsíc, při 80 % alert SEV3 | Náklady | Dave |
 | OQ-12 | Kanál pro urgentní alerty (SEV1/SEV2)? | E-mail + push přes ntfy.sh (zdarma) do mobilu | Reakční doba | Dave |
@@ -28,3 +28,4 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 |---|---|---|---|
 | OQ-00 | Hosting: stávající Render workspace, bez navýšení nákladů | 2026-12-13 | 0002 |
 | OQ-03 | EU zakázky ano: Dave se registruje jako identifikovaná osoba; B2B služby do EU v režimu přenesení daňové povinnosti (DIČ klienta ověřené ve VIES), souhrnné hlášení měsíčně | 2026-12-13 | 0006 |
+| OQ-20 | Souhlas klienta s uvedením webu v referencích: stačí dobrovolné zaškrtávací pole při přijetí nabídky (+ dodatečně e-mailem)? Doplnit větu do zásad ochrany osobních údajů (zpracování na základě souhlasu, odvolání e-mailem) – zkontrolovat právníkem. | Ano, zaškrtávací pole je nezaškrtnuté, souhlas lze odvolat | Právní | Dave |

@@ -1,0 +1,29 @@
+---
+// Reference dodaných webů (jen se souhlasem klienta, z API při buildu). Pořadí: webové systémy → firemní weby → vizitky,
+// uvnitř skupiny od nejnovějšího. Bez referencí se sekce nevykreslí vůbec (ani položka v menu, viz Base.astro).
+import refs from '../data/references.json';
+import type { T } from '../i18n/t';
+interface Props { t: T; lang: string }
+const { t, lang } = Astro.props;
+type Ref = { url: string; title: string; summary: Record<string, string>; pkg: string; launchedAt: string };
+const ORDER = ['system', 'firemni', 'vizitka'];
+const items = [...(refs as Ref[])].sort((a, b) => ORDER.indexOf(a.pkg) - ORDER.indexOf(b.pkg) || b.launchedAt.localeCompare(a.launchedAt));
+const text = (r: Ref) => r.summary[lang] ?? r.summary.en ?? r.summary.cs ?? Object.values(r.summary)[0] ?? '';
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+{items.length > 0 && (
+  <section id="ukazky" class="section" aria-labelledby="work-h">
+    <h2 id="work-h">{t('work.title')}</h2>
+    <p class="section-lead">{t('work.text')}</p>
+    <ul class="work">
+      {items.map((r) => (
+        <li>
+          <p class="work-pkg">{t(`pricing.${r.pkg}.name`)}</p>
+          <h3>{r.title}</h3>
+          <p>{text(r)}</p>
+          <a href={r.url} rel="noopener">{host(r.url)}<span class="sr-only"> ({t('work.visit')})</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

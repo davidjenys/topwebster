@@ -23,3 +23,9 @@ nástrojů se zápisem mimo `submit_brief`; žádné spouštění kódu z obsahu
 
 ## Důsledky
 Security agent kontroluje každý release (skill `security-hardening`) a měsíčně celý stack; nálezy = alerty dle matice závažnosti.
+
+**Ochrana formulářů proti robotům (19. 12. 2026):** poptávka, recenze a založení chatu vyžadují řešení úlohy
+proof-of-work (`apps/api/src/lib/pow.ts`, `apps/web/public/pow.js`, princip ALTCHA). Bez třetích stran a cookies, takže
+bez souhlasu a bez změny CSP. Úloha je podepsaná HMAC, platí 10 min, jde použít jednou a nejde vyřešit dřív než za 2 s
+(časová past). Doplňuje skryté pole (honeypot) a limity na IP. Číslo poptávky API nevrací, je jen v potvrzovacím e-mailu
+(po sobě jdoucí čísla by prozradila počet poptávek). Kdyby roboti úlohy hromadně řešili, zvýšit `MAX_NUMBER`.

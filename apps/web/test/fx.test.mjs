@@ -7,7 +7,7 @@ import fx from '../src/data/fx.json' with { type: 'json' };
 // public/fx.js je klasický skript pro prohlížeč; v testu ho spustíme s objektem module.
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(readFileSync(new URL('../public/fx.js', import.meta.url), 'utf8'), sandbox);
-const { charm, detect } = sandbox.module.exports;
+const { charm, approx, detect } = sandbox.module.exports;
 
 test('ceny tvaru 29, 590, 990, 1 490 zaokrouhlení nezmění (eura se jinak nezaokrouhlují vůbec)', () => {
   for (const p of [29, 590, 990, 1490]) assert.equal(charm(p), p);
@@ -36,4 +36,11 @@ test('měna podle jazyka prohlížeče', () => {
   assert.equal(detect(['bg'], r), 'EUR');
   assert.equal(detect(['uk-UA'], r), 'EUR', 'měna bez kurzu ECB → EUR');
   assert.equal(detect([], r), 'EUR');
+});
+
+test('přibližné částky se zaokrouhlují obyčejně na dvě platné číslice', () => {
+  assert.equal(approx(1000 * 24.5), 25000);
+  assert.equal(approx(1000 * 4.4383), 4400);
+  assert.equal(approx(1000 * 0.83648), 840);
+  assert.equal(approx(1000 * 365.7), 370000);
 });

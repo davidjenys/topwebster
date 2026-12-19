@@ -9,9 +9,5 @@ export const SITE = {
   operator: 'Ing. David Jenyš',
   ico: '05168791',
   city: 'Brno',
-  // Portfolio (OQ-09): jen vlastní projekty, žádné vymyšlené reference.
-  work: [
-    { name: 'JeToRozbity.cz', url: 'https://jetorozbity.cz', key: 'work.jtr' },
-    { name: 'SIJUeshop.com', url: 'https://sijueshop.com', key: 'work.siju' }
-  ]
+  // Reference: jen dodané weby klientů se souhlasem, načítají se z API při buildu (src/data/references.json).
 };

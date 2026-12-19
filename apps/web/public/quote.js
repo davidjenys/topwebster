@@ -58,7 +58,7 @@
     e.preventDefault();
     const f = e.currentTarget;
     if (!f.reportValidity()) return;
-    const r = await post('/public/quotes/accept', { token, agreeTerms: true, agreeContract: true }).catch(() => ({ ok: false }));
+    const r = await post('/public/quotes/accept', { token, agreeTerms: true, agreeContract: true, allowReference: f.elements.allowReference?.checked === true }).catch(() => ({ ok: false }));
     if (!r.ok) return show(r.status === 410 ? m.invalid : m.error, 'err');
     show(m.codeSent, 'ok');
     $('q-confirm').hidden = false;

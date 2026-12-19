@@ -3,6 +3,7 @@
   const root = document.getElementById('bw-chat');
   if (!root) return;
   const cfg = JSON.parse(root.dataset.config);
+  const pow = window.twPow ? window.twPow(cfg.api, 'chat') : null; // úloha proti robotům při založení konverzace
   const $ = (id) => document.getElementById(id);
   const panel = $('bw-chat-panel'), log = $('bw-chat-log'), opts = $('bw-chat-opts'), form = $('bw-chat-form'), input = $('bw-chat-input'), toggle = $('bw-chat-toggle');
   const quick = [];
@@ -43,6 +44,7 @@
     const open = panel.hidden;
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    if (open && !sessionId && pow) pow.start();
     if (open && !started) {
       started = true;
       say(cfg.hello);
@@ -63,17 +65,18 @@
     say(message, 'me');
     const typing = say('…');
     try {
+      const proof = !sessionId && pow ? await pow.get() : undefined;
       const res = await fetch(cfg.api + '/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, lang: cfg.lang, message, quick: sessionId ? undefined : quick })
+        body: JSON.stringify({ sessionId, lang: cfg.lang, message, quick: sessionId ? undefined : quick, pow: proof })
       });
       const data = await res.json().catch(() => ({}));
       typing.remove();
       if (data.mode === 'form' || !res.ok) return fallback();
       sessionId = data.sessionId;
       if (data.reply) say(data.reply);
-      if (data.orderId) form.hidden = true;
+      if (data.done) form.hidden = true;
     } catch {
       typing.remove();
       fallback();

@@ -29,6 +29,8 @@
 
   const f = document.getElementById('review-form');
   const status = document.getElementById('review-status');
+  const pow = window.twPow ? window.twPow(api, 'review') : null;
+  f.addEventListener('focusin', () => pow && pow.start(), { once: true });
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!f.reportValidity()) return;
@@ -36,9 +38,10 @@
     const body = { orderCode: String(d.get('orderCode')).trim().toUpperCase(), email: String(d.get('email')).trim(), rating: Number(d.get('rating')),
       body: String(d.get('body')).trim(), displayName: String(d.get('displayName') || '').trim() || undefined, lang };
     try {
+      body.pow = pow ? await pow.get() : undefined;
       const res = await fetch(api + '/public/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error();
       status.textContent = msgs.ok; status.className = 'ok'; f.reset();
-    } catch { status.textContent = msgs.err; status.className = 'err'; }
+    } catch { if (pow) pow.reset(); status.textContent = msgs.err; status.className = 'err'; }
   });
 })();

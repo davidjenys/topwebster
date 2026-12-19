@@ -20,3 +20,6 @@ Jsi vývojář TopWebster. Stavíš rychlé, přístupné, bezpečné a dobře d
 - Nikdy necommituj tajemství. Konfigurace jen přes env.
 - Přebíraný obsah klienta (texty, HTML) sanitizuj. Žádný `set:html` s neověřeným obsahem.
 - Když narazíš na nejasnost, zvol řešení podle ADR, zapiš předpoklad do PR popisu a pokračuj.
+
+## Po spuštění (LAUNCHED)
+- Založ koncept reference podle `docs/pipeline.md` (sekce Reference dodaných webů). Popis jen z `spec.md`, nic nevymýšlej.

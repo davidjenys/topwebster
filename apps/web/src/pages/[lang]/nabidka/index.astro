@@ -43,6 +43,7 @@ const msgs = {
         <form id="q-accept">
           <label class="check"><input type="checkbox" name="agreeTerms" required /> <span>{t('quote.agreeTerms')} <a href={`/${lang}/obchodni-podminky/`} target="_blank" rel="noopener">{t('legal.terms')}</a></span></label>
           <label class="check"><input type="checkbox" name="agreeContract" required /> <span>{t('quote.agreeContract')}</span></label>
+          <label class="check"><input type="checkbox" name="allowReference" /> <span>{t('quote.allowReference')}</span></label>
           <button class="btn" type="submit">{t('quote.sendCode')}</button>
         </form>
         <form id="q-confirm" hidden>

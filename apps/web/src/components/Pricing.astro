@@ -1,7 +1,6 @@
 ---
 import pricing from '../../../api/src/pricing.data.json';
 import fx from '../data/fx.json';
-import { SITE } from '../site.mjs';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
@@ -12,7 +11,6 @@ const pkgs = Object.entries(pricing.packages) as [string, Pkg][];
 const ids = pkgs.map(([id]) => id);
 const x = pricing.extras;
 const features = Object.entries(pricing.features).filter(([k]) => !k.startsWith('_')) as [string, Record<string, boolean>][];
-const fxData = JSON.stringify({ date: fx.date, rates: fx.rates, api: SITE.api });
 const featured = 1;
 ---
 <section id="cenik" class="card" aria-labelledby="cenik-h">
@@ -102,6 +100,4 @@ const featured = 1;
 
   <p class="muted" id="fx-note" hidden>{t('pricing.fxNote').split('{date}').flatMap((s, i) => (i ? [<span id="fx-date">{fx.date}</span>, s] : [s]))}</p>
   <p class="muted">{t('pricing.note')}</p>
-  <script is:inline type="application/json" id="fx-data" set:html={fxData} />
-  <script is:inline src="/fx.js" defer></script>
 </section>
