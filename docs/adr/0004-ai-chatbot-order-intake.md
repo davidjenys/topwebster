@@ -18,3 +18,9 @@
 
 ## Alternativy
 Klasický formulář (spolehlivý, ale horší konverze a vícejazyčnost), SaaS chatbot (měsíční poplatek, data mimo EU).
+
+**Změna 21. 12. 2026:** chat je průvodce poptávkou se stromem otázek podle typu webu (public/chat.js), který funguje
+i bez AI. Na konci klient vidí shrnutí, každý řádek může upravit a jedním tlačítkem poptávku odešle (POST /public/leads,
+kanál „chat“); shrnutí mu přijde v potvrzovacím e-mailu. Claude se zapojí jen při upřesnění popisu (nejvýš 3 otázky,
+nástroj `finish`, POST /chat) a nedostává kontaktní údaje. Chat poptávku sám nezakládá. Zdůvodnění: klient nemá psát
+totéž dvakrát a bez API klíče nebo po vyčerpání rozpočtu nesmí chat ztratit smysl.

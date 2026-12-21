@@ -1,6 +1,6 @@
 # TopWebster
 
-> Výroba webů na míru pro firmy a živnostníky ve střední Evropě a EU: prezentační weby a webové systémy s precizním SEO a optimalizací pro AI vyhledávače. Pevná cena, dodání v řádu týdnů, AI asistent pro poptávky ve 24 jazycích EU a ukrajinštině (web zatím česky, slovensky a anglicky).
+> Výroba webů na míru pro firmy a živnostníky ve střední Evropě a EU: prezentační weby a webové systémy s precizním SEO a optimalizací pro AI vyhledávače. Pevná cena, dodání v řádu týdnů, průvodce poptávkou s upřesněním pomocí AI ve 24 jazycích EU a ukrajinštině (web zatím česky, slovensky a anglicky).
 
 Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. Kontakt: info@topwebster.cz
 
@@ -11,7 +11,7 @@ Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. 
 - Platba: 50 % záloha, 50 % po spuštění. Zdrojový kód patří klientovi.
 
 ## Jak spolupráce probíhá
-1. Poptávka přes AI asistenta nebo formulář, nabídka s pevnou cenou do 24 hodin
+1. Poptávka přes průvodce v chatu nebo formulář, nabídka s pevnou cenou do 24 hodin
 2. Smlouva online, potvrzená kódem z e-mailu, a záloha 50 %
 3. Návrh designu, který s klientem projdeme (2 kola připomínek v ceně)
 4. Vývoj, SEO, překlady a testy; klient vidí průběžný náhled

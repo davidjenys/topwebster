@@ -1,17 +1,26 @@
 ---
-// AI asistent (ADR 0004): první 3 kroky lokálně (bez čekání na probuzení API), pak Claude přes /chat.
+// Průvodce poptávkou (ADR 0004): strom otázek, shrnutí a odeslání v prohlížeči (public/chat.js), AI jen na upřesnění popisu.
 import { useT } from '../i18n/t';
 import { SITE } from '../site.mjs';
+import pricing from '../../../api/src/pricing.data.json';
+import dict from '../i18n/strings/en.json';
 interface Props { lang: string }
 const { lang } = Astro.props;
 const t = useT(lang);
+const EU = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'UA'];
+const names = new Intl.DisplayNames([lang], { type: 'region' });
+const countries = EU.map((c) => ({ c, n: names.of(c) ?? c })).sort((a, b) => a.n.localeCompare(b.n, lang));
+const keys = Object.keys(dict).filter((k) => k.startsWith('chat.') || ['lead.name', 'lead.email', 'lead.company', 'lead.country', 'lead.consent', 'lead.privacy', 'faq.a1', 'faq.a2', 'faq.a3', 'faq.a4'].includes(k));
 const cfg = {
   lang,
   api: SITE.api,
-  hello: t('chat.hello'),
-  next: t('chat.next'),
-  q: [t('chat.q1').split('|'), t('chat.q2').split('|'), t('chat.q3').split('|')],
-  fallback: t('chat.fallback')
+  email: SITE.email,
+  privacyUrl: `/${lang}/ochrana-udaju/`,
+  defaultCountry: ({ cs: 'CZ', sk: 'SK', de: 'DE', pl: 'PL', uk: 'UA', hu: 'HU', ro: 'RO' } as Record<string, string>)[lang] ?? 'CZ',
+  countries,
+  prices: Object.fromEntries(Object.entries(pricing.packages).map(([id, p]) => [id, p.priceEur])),
+  pkgNames: Object.fromEntries(Object.keys(pricing.packages).map((id) => [id, t(`pricing.${id}.name`)])),
+  t: Object.fromEntries(keys.map((k) => [k, t(k)]))
 };
 ---
 <div id="bw-chat" data-config={JSON.stringify(cfg)}>
@@ -22,11 +31,6 @@ const cfg = {
     </header>
     <ol id="bw-chat-log" aria-live="polite"></ol>
     <div id="bw-chat-opts"></div>
-    <form id="bw-chat-form" hidden>
-      <label class="sr-only" for="bw-chat-input">{t('chat.placeholder')}</label>
-      <input id="bw-chat-input" maxlength="2000" autocomplete="off" placeholder={t('chat.placeholder')} />
-      <button type="submit">{t('chat.send')}</button>
-    </form>
   </section>
   <button id="bw-chat-toggle" type="button" aria-expanded="false" aria-controls="bw-chat-panel" aria-label={t('chat.open')}>
     <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>

@@ -1,87 +1,364 @@
-// TopWebster chat widget (vanilla, bez závislostí). Všechny texty se vkládají přes textContent, nikdy jako HTML.
+// TopWebster: průvodce poptávkou v chatu (ADR 0004). Vanilla JS bez závislostí, texty jen přes textContent.
+// Strom otázek, shrnutí a odeslání běží v prohlížeči a fungují i bez AI. Když je AI k dispozici, doptá se
+// na popis webu (nejvýš 3 otázky, POST /chat). Poptávku odešle klient ze shrnutí přes POST /public/leads;
+// shrnutí mu přijde e-mailem, takže nic nepíše znovu.
 (() => {
   const root = document.getElementById('bw-chat');
   if (!root) return;
   const cfg = JSON.parse(root.dataset.config);
-  const pow = window.twPow ? window.twPow(cfg.api, 'chat') : null; // úloha proti robotům při založení konverzace
+  const T = cfg.t;
   const $ = (id) => document.getElementById(id);
-  const panel = $('bw-chat-panel'), log = $('bw-chat-log'), opts = $('bw-chat-opts'), form = $('bw-chat-form'), input = $('bw-chat-input'), toggle = $('bw-chat-toggle');
-  const quick = [];
-  let sessionId;
-  let started = false;
-  let busy = false;
+  const panel = $('bw-chat-panel'), log = $('bw-chat-log'), opts = $('bw-chat-opts'), toggle = $('bw-chat-toggle');
+  const powChat = window.twPow ? window.twPow(cfg.api, 'chat') : null;
+  const powLead = window.twPow ? window.twPow(cfg.api, 'lead') : null;
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+  const money = (eur) => (window.twMoney ? window.twMoney(eur) : new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(eur));
+  const split = (k) => T[k].split('|');
+
+  // Kroky průvodce v pořadí. ids = hodnoty voleb (popořadě k textům chat.o.*), when = kdy se krok ptá.
+  const BRANCH = ['pages', 'products', 'payments', 'booking', 'prepay', 'portal'];
+  const STEPS = [
+    { id: 'type', ids: ['presentation', 'company', 'eshop', 'booking', 'portal', 'other', 'ask'] },
+    { id: 'pages', ids: ['s', 'm', 'l', 'unknown'], when: (a) => a.type?.v === 'presentation' || a.type?.v === 'company' },
+    { id: 'products', ids: ['s', 'm', 'l', 'unknown'], when: (a) => a.type?.v === 'eshop' },
+    { id: 'payments', ids: ['card', 'transfer', 'cod', 'advise'], when: (a) => a.type?.v === 'eshop' },
+    { id: 'booking', text: true, when: (a) => a.type?.v === 'booking' },
+    { id: 'prepay', ids: ['yes', 'no', 'unknown'], when: (a) => a.type?.v === 'booking' },
+    { id: 'portal', text: true, when: (a) => a.type?.v === 'portal' },
+    { id: 'langs', ids: ['1', '2', '3'] },
+    { id: 'current', ids: ['yes', 'no'] },
+    { id: 'currentUrl', text: true, when: (a) => a.current?.v === 'yes' },
+    { id: 'assets', ids: ['both', 'domain', 'none'] },
+    { id: 'deadline', ids: ['asap', 'month', 'quarter', 'none'] },
+    { id: 'details', text: true, long: true },
+    { id: 'ai', ai: true },
+    { id: 'contact', contact: true }
+  ];
+  const answers = {}; // id → { v, label }
+  const order = []; // pořadí zodpovězených kroků (pro Zpět)
+  let contact = null;
+  let notes = '';
+  let chatSession = null;
+  let returnToSummary = false;
+  let aiStatus = null; // Promise<boolean>
+  let sent = false;
 
   const say = (text, who = 'bot') => {
     const li = document.createElement('li');
     li.className = who;
     li.textContent = text;
     log.appendChild(li);
-    log.scrollTop = log.scrollHeight;
+    li.scrollIntoView({ block: 'nearest' });
     return li;
   };
-
-  const fallback = () => {
-    say(cfg.fallback);
-    form.hidden = true;
-    const lead = document.getElementById('poptavka');
-    if (lead) lead.scrollIntoView({ behavior: 'smooth' });
+  const clear = () => opts.replaceChildren();
+  const button = (label, onClick, cls) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.addEventListener('click', onClick);
+    opts.appendChild(b);
+    return b;
   };
+  const focusFirst = () => { const el = opts.querySelector('input, textarea, button'); if (el) el.focus({ preventScroll: true }); };
+  const backButton = () => { if (order.length && !returnToSummary) button(T['chat.back'], back, 'ghost'); };
 
-  const showOptions = () => {
-    opts.replaceChildren();
-    const step = quick.length;
-    if (step >= cfg.q.length) { say(cfg.next); form.hidden = false; input.focus(); return; }
-    for (const label of cfg.q[step]) {
+  const active = () => STEPS.filter((s) => !s.when || s.when(answers));
+  const nextStep = () => active().find((s) => !(s.id in answers) && !(s.contact && contact));
+
+  function set(step, v, label) {
+    answers[step.id] = { v, label };
+    order.push(step.id);
+    say(label, 'me');
+    advance();
+  }
+
+  function back() {
+    const id = order.pop();
+    if (!id) return;
+    if (id === 'contact') contact = null;
+    delete answers[id];
+    if (id === 'details') { delete answers.ai; notes = ''; }
+    advance();
+  }
+
+  function advance() {
+    clear();
+    if (answers.type?.v === 'ask') return faq();
+    if (returnToSummary && !nextStep()) return summary();
+    const step = nextStep();
+    if (!step) return summary();
+    if (step.ai) return clarify(step);
+    if (step.contact) return contactForm();
+    say(T[`chat.q.${step.id}`]);
+    if (step.id === 'details') {
+      if (!aiStatus) aiStatus = fetch(cfg.api + '/chat/status', { credentials: 'omit' }).then((r) => r.json()).then((d) => d.ai === true).catch(() => false);
+      aiStatus.then((ai) => { if (ai && powChat) powChat.start(); });
+    }
+    if (step.text) return textInput(step);
+    split(`chat.o.${step.id}`).forEach((label, i) => button(label, () => set(step, step.ids[i], label)));
+    backButton();
+    focusFirst();
+  }
+
+  function textInput(step, onSubmit) {
+    const f = document.createElement('form');
+    f.className = 'chat-input';
+    const field = document.createElement(step.long ? 'textarea' : 'input');
+    field.maxLength = step.long ? 2000 : step.id === 'currentUrl' ? 200 : 300;
+    if (step.long) field.rows = 4;
+    field.placeholder = T[`chat.p.${step.id}`] || T['chat.placeholder'];
+    field.setAttribute('aria-label', field.placeholder);
+    field.required = true;
+    const send = document.createElement('button');
+    send.type = 'submit';
+    send.textContent = T['chat.send'];
+    f.append(field, send);
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = field.value.trim();
+      const min = step.id === 'details' ? 10 : 2;
+      if (v.length < min) { field.setCustomValidity(T['chat.tooShort']); field.reportValidity(); return; }
+      if (onSubmit) return onSubmit(v);
+      set(step, v, v);
+    });
+    field.addEventListener('input', () => field.setCustomValidity(''));
+    if (step.long) field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
+    opts.appendChild(f);
+    if (onSubmit && step.skip) button(T['chat.ai.skip'], step.skip, 'ghost');
+    backButton();
+    field.focus({ preventScroll: true });
+  }
+
+  // Volitelné upřesnění popisu modelem Claude. Bez AI (nebo při chybě) se tiše pokračuje.
+  async function clarify(step) {
+    const finish = (n) => { notes = (n || '').trim(); answers.ai = { v: 'done', label: '' }; advance(); };
+    const ai = await (aiStatus || Promise.resolve(false));
+    if (!ai) return finish('');
+    const wait = say(T['chat.ai.wait']);
+    const context = { answers: summaryRows(false).filter((r) => r.id !== 'details').map((r) => ({ q: r.q, a: r.a })), details: answers.details.v };
+    const call = async (body) => {
+      const r = await fetch(cfg.api + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ lang: cfg.lang, ...body }) });
+      return r.json().catch(() => ({}));
+    };
+    const handle = (d) => {
+      if (!d || d.mode === 'skip' || d.error) return finish('');
+      if (d.sessionId) chatSession = d.sessionId;
+      if (d.done) return finish(d.notes);
+      say(d.reply);
+      textInput({ id: 'ai', skip: () => finish(notes) }, async (msg) => {
+        say(msg, 'me');
+        clear();
+        const typing = say('…');
+        try { handle(await call({ sessionId: chatSession, message: msg })); } catch { finish(''); } finally { typing.remove(); }
+      });
+    };
+    try {
+      const proof = powChat ? await powChat.get() : undefined;
+      const d = await call({ context, pow: proof });
+      wait.remove();
+      handle(d);
+    } catch { wait.remove(); finish(''); }
+  }
+
+  function contactForm() {
+    say(T['chat.q.contact']);
+    if (powLead) powLead.start();
+    const f = document.createElement('form');
+    f.className = 'chat-contact';
+    const field = (name, label, type = 'text', required = true, value = '') => {
+      const l = document.createElement('label');
+      l.textContent = label;
+      const i = document.createElement('input');
+      i.name = name; i.type = type; i.required = required; i.value = value; i.maxLength = name === 'email' ? 254 : 160;
+      if (name === 'email') i.autocomplete = 'email';
+      if (name === 'name') i.autocomplete = 'name';
+      if (name === 'company') i.autocomplete = 'organization';
+      l.appendChild(i);
+      f.appendChild(l);
+      return i;
+    };
+    const c = contact || {};
+    field('name', T['lead.name'], 'text', true, c.name || '');
+    field('email', T['lead.email'], 'email', true, c.email || '');
+    field('company', T['lead.company'], 'text', false, c.company || '');
+    const cl = document.createElement('label');
+    cl.textContent = T['lead.country'];
+    const sel = document.createElement('select');
+    sel.name = 'country';
+    for (const { c: code, n } of cfg.countries) { const o = document.createElement('option'); o.value = code; o.textContent = n; sel.appendChild(o); }
+    // Země podle regionu jazyka prohlížeče (cs-CZ → CZ), jinak podle jazyka stránky.
+    const region = ((navigator.languages || [navigator.language])[0] || '').split('-')[1];
+    const guess = region && cfg.countries.some((x) => x.c === region.toUpperCase()) ? region.toUpperCase() : cfg.defaultCountry;
+    sel.value = c.country || guess;
+    cl.appendChild(sel);
+    f.appendChild(cl);
+    const consent = document.createElement('label');
+    consent.className = 'check';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.name = 'consent'; cb.required = true; cb.checked = Boolean(c.consent);
+    const span = document.createElement('span');
+    span.append(T['lead.consent'] + ' ');
+    const a = document.createElement('a');
+    a.href = cfg.privacyUrl; a.textContent = T['lead.privacy']; a.target = '_blank'; a.rel = 'noopener';
+    span.appendChild(a);
+    consent.append(cb, span);
+    f.appendChild(consent);
+    const go = document.createElement('button');
+    go.type = 'submit';
+    go.textContent = T['chat.toSummary'];
+    f.appendChild(go);
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      const fd = new FormData(f);
+      contact = { name: String(fd.get('name')).trim(), email: String(fd.get('email')).trim(), company: String(fd.get('company') || '').trim(), country: String(fd.get('country')), consent: true };
+      order.push('contact');
+      advance();
+    });
+    opts.appendChild(f);
+    backButton();
+    f.querySelector('input').focus({ preventScroll: true });
+  }
+
+  /** Orientační balíček podle odpovědí (z veřejného ceníku). */
+  function estimate() {
+    const t = answers.type?.v, p = answers.pages?.v;
+    const pkg = t === 'presentation' ? (p === 'm' || p === 'l' ? 'firemni' : 'vizitka') : t === 'company' ? 'firemni' : ['eshop', 'booking', 'portal'].includes(t) ? 'system' : null;
+    if (!pkg) return null;
+    return fill(T[pkg === 'system' ? 'chat.estimateFrom' : 'chat.estimate'], { pkg: cfg.pkgNames[pkg], price: money(cfg.prices[pkg]) });
+  }
+
+  function summaryRows(withContact = true) {
+    const rows = [];
+    for (const s of active()) {
+      if (s.ai || s.contact || !(s.id in answers)) continue;
+      const a = s.id === 'current' && answers.currentUrl ? null : answers[s.id].label;
+      if (s.id === 'currentUrl') rows.push({ id: 'current', q: T['chat.s.current'], a: answers.currentUrl.label });
+      else if (a) rows.push({ id: s.id, q: T[`chat.s.${s.id}`], a });
+    }
+    if (notes) rows.push({ id: 'details', q: T['chat.s.notes'], a: notes });
+    if (withContact && contact) rows.push({ id: 'contact', q: T['chat.s.contact'], a: [contact.name, contact.company, contact.email].filter(Boolean).join(', ') });
+    return rows;
+  }
+
+  function edit(id) {
+    if (sent) return;
+    returnToSummary = true;
+    const drop = (k) => { delete answers[k]; const i = order.indexOf(k); if (i >= 0) order.splice(i, 1); };
+    if (id === 'type') BRANCH.forEach(drop);
+    if (id === 'current') drop('currentUrl');
+    if (id === 'details') { drop('ai'); notes = ''; }
+    if (id === 'contact') { contact = null; drop('contact'); } else drop(id);
+    clear();
+    advance();
+  }
+
+  function summary() {
+    returnToSummary = true;
+    log.querySelectorAll('.summary .row').forEach((b) => { b.disabled = true; }); // starší shrnutí už nejde upravovat
+    say(T['chat.summary']);
+    const li = document.createElement('li');
+    li.className = 'summary';
+    const dl = document.createElement('dl');
+    const est = estimate();
+    for (const r of summaryRows()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = label;
-      b.addEventListener('click', () => { quick.push(label); say(label, 'me'); showOptions(); });
-      opts.appendChild(b);
+      b.className = 'row';
+      const dt = document.createElement('dt'); dt.textContent = r.q;
+      const dd = document.createElement('dd'); dd.textContent = r.a;
+      b.append(dt, dd);
+      b.addEventListener('click', () => edit(r.id));
+      dl.appendChild(b);
     }
-  };
+    if (est) {
+      const div = document.createElement('div');
+      div.className = 'row est';
+      const dt = document.createElement('dt'); dt.textContent = T['chat.s.estimate'];
+      const dd = document.createElement('dd'); dd.textContent = est;
+      div.append(dt, dd);
+      dl.appendChild(div);
+    }
+    li.appendChild(dl);
+    log.appendChild(li);
+    li.scrollIntoView({ block: 'start' });
+    clear();
+    button(T['chat.submit'], submit, 'primary');
+    button(T['chat.restart'], restart, 'ghost');
+  }
+
+  async function submit() {
+    clear();
+    const status = say(T['chat.sending']);
+    const rows = summaryRows(false);
+    const kind = { presentation: 'presentation', company: 'presentation', eshop: 'eshop', booking: 'system', portal: 'system' }[answers.type?.v] || 'other';
+    const pages = { s: 3, m: 8, l: 12 }[answers.pages?.v];
+    const body = {
+      channel: 'chat',
+      kind,
+      purpose: answers.details.v,
+      pages,
+      assets: answers.assets?.label,
+      deadline: answers.deadline?.label,
+      answers: rows.filter((r) => r.id !== 'details').map((r) => ({ q: r.q, a: r.a.slice(0, 300) })), // popis a upřesnění jdou zvlášť
+      notes: notes || undefined,
+      chatSession: chatSession || undefined,
+      name: contact.name,
+      email: contact.email,
+      company: contact.company || undefined,
+      country: contact.country,
+      consent: true
+    };
+    try {
+      body.pow = powLead ? await powLead.get() : undefined;
+      const res = await fetch(cfg.api + '/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', body: JSON.stringify(body) });
+      status.remove();
+      if (!res.ok) throw new Error('lead');
+      sent = true;
+      say(fill(T['chat.sent'], { email: contact.email }));
+      log.querySelectorAll('.summary .row').forEach((b) => { b.disabled = true; });
+    } catch {
+      status.remove();
+      if (powLead) powLead.reset();
+      say(fill(T['chat.err'], { email: cfg.email }));
+      button(T['chat.submit'], submit, 'primary');
+    }
+  }
+
+  function faq() {
+    say(T['chat.faq.q']);
+    const answersFaq = [
+      () => fill(T['faq.a1'], { vizitka: money(cfg.prices.vizitka), firemni: money(cfg.prices.firemni), system: money(cfg.prices.system) }),
+      () => T['faq.a2'], () => T['faq.a3'], () => T['faq.a4']
+    ];
+    split('chat.faq.o').forEach((label, i) => button(label, () => {
+      say(label, 'me');
+      clear();
+      if (i === answersFaq.length) { delete answers.type; order.splice(order.indexOf('type'), 1); return advance(); }
+      say(answersFaq[i]());
+      faq();
+    }));
+    focusFirst();
+  }
+
+  function restart() {
+    for (const k of Object.keys(answers)) delete answers[k];
+    order.length = 0; contact = null; notes = ''; chatSession = null; returnToSummary = false; sent = false;
+    log.replaceChildren();
+    say(T['chat.hello']);
+    advance();
+  }
 
   toggle.addEventListener('click', () => {
     const open = panel.hidden;
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    if (open && !sessionId && pow) pow.start();
-    if (open && !started) {
-      started = true;
-      say(cfg.hello);
-      showOptions();
-    }
+    if (open && !log.children.length) restart();
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const message = input.value.trim();
-    if (!message || busy) return;
-    busy = true;
-    input.value = '';
-    say(message, 'me');
-    const typing = say('…');
-    try {
-      const proof = !sessionId && pow ? await pow.get() : undefined;
-      const res = await fetch(cfg.api + '/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId, lang: cfg.lang, message, quick: sessionId ? undefined : quick, pow: proof })
-      });
-      const data = await res.json().catch(() => ({}));
-      typing.remove();
-      if (data.mode === 'form' || !res.ok) return fallback();
-      sessionId = data.sessionId;
-      if (data.reply) say(data.reply);
-      if (data.done) form.hidden = true;
-    } catch {
-      typing.remove();
-      fallback();
-    } finally {
-      busy = false;
-    }
   });
 })();

@@ -25,6 +25,7 @@ export function createApp() {
   app.use('/admin/*', bodyLimit({ maxSize: 512 * 1024, onError: tooLarge }));
   app.use('*', async (c, next) => (c.req.path.startsWith('/admin/') ? next() : bodyLimit({ maxSize: 32 * 1024, onError: tooLarge })(c, next)));
   app.use('/chat/*', cors({ origin: origins, allowMethods: ['POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
+  app.use('/chat/*', cors({ origin: origins, allowMethods: ['GET', 'POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
   app.use('/chat', cors({ origin: origins, allowMethods: ['POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
   app.use('/public/*', cors({ origin: origins, allowMethods: ['GET', 'POST'], allowHeaders: ['Content-Type'], maxAge: 600 }));
 

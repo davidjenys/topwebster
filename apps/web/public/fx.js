@@ -55,8 +55,6 @@
   try { stored = root.localStorage.getItem(KEY); } catch (e) { /* úložiště nedostupné */ }
 
   var select = null;
-  var note = null;
-  var dateEl = null;
 
   function valid(c) { return c === 'EUR' || !!fx.rates[c]; }
   var current = stored && valid(stored) ? stored : detect(root.navigator.languages || [root.navigator.language], fx.rates);
@@ -73,17 +71,11 @@
       var round = els[i].hasAttribute('data-eur-approx') ? approx : charm;
       els[i].textContent = eur ? fmt(v, 'EUR') : fmt(round(v * fx.rates[current]), current);
     }
-    var refs = doc.querySelectorAll('[data-eur-ref]');
-    for (var j = 0; j < refs.length; j++) refs[j].hidden = eur;
-    if (note) note.hidden = eur;
-    if (dateEl) dateEl.textContent = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' }).format(new Date(fx.date + 'T12:00:00Z'));
     if (select) select.value = current;
   }
 
   function init() {
     select = doc.getElementById('fx-currency');
-    note = doc.getElementById('fx-note');
-    dateEl = doc.getElementById('fx-date');
     if (select) {
       var list = ['EUR', 'CZK', 'PLN', 'HUF', 'RON', 'SEK', 'DKK', 'NOK', 'CHF', 'GBP', 'USD'];
       if (list.indexOf(current) < 0) list.push(current);
@@ -104,6 +96,9 @@
     }
     render();
   }
+
+  /** Pro chat a další skripty: částku v eurech vrátí v měně, kterou návštěvník vidí. */
+  root.twMoney = function (v, isApprox) { return current === 'EUR' ? fmt(v, 'EUR') : fmt((isApprox ? approx : charm)(v * fx.rates[current]), current); };
 
   // Skript je vložený synchronně hned za úvodní větou s cenou: ta se přepíše dřív, než se poprvé vykreslí (bez poskočení).
   render();

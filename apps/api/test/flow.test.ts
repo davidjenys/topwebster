@@ -145,6 +145,18 @@ test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla
   const ids = await Promise.all(res.map((_, i) => leadId(`p${i}@example.com`)));
   assert.equal(new Set(ids).size, 4);
   assert.match(lastMail('p0@example.com').subject, new RegExp(ids[0]));
+  resetRateLimits();
+  const guided = await postLead({ ...lead({ email: 'pruvodce@example.com' }), channel: 'chat', purpose: 'Rezervace masáží s platbou předem.',
+    answers: [{ q: 'Co potřebujete?', a: 'Rezervace nebo objednávky' }, { q: 'V kolika jazycích má web být?', a: 'Ve dvou' }], notes: '- 3 masérky, každá vlastní kalendář' });
+  assert.equal(guided.status, 200);
+  const mail = lastMail('pruvodce@example.com');
+  assert.match(mail.text, /Shrnutí vaší poptávky:\n- Co potřebujete\?: Rezervace nebo objednávky/);
+  assert.match(mail.text, /Popis:\nRezervace masáží s platbou předem\./);
+  assert.match(mail.text, /Upřesnění:\n- 3 masérky/);
+  assert.doesNotMatch(mail.text, /Dobrý den, /, 'oslovení bez jména v 1. pádě');
+  const intake = (await pool.query("SELECT o.intake FROM orders o JOIN clients c ON c.id = o.client_id WHERE c.email = 'pruvodce@example.com'")).rows[0].intake;
+  assert.equal(intake.source, 'chat');
+  assert.equal(intake.answers.length, 2);
   assert.match(ids[0], /^TW-\d{4}-\d{4}$/);
   assert.match(lastMail('p0@example.com').subject, /Děkujeme za poptávku/);
 });
@@ -327,7 +339,9 @@ test('API hlavičky a limity', { skip }, async () => {
   assert.equal(big.status, 413);
   const pre = await app.request('/chat', { method: 'OPTIONS', headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST' } });
   assert.notEqual(pre.headers.get('access-control-allow-origin'), 'https://evil.example');
-  assert.equal((await app.request('/chat', json({ lang: 'cs', message: 'ahoj' }))).status, 200, 'bez klíče chat vrací režim formuláře');
+  const noAi = await (await app.request('/chat', json({ lang: 'cs', message: 'ahoj' }))).json();
+  assert.equal(noAi.mode, 'skip', 'bez klíče průvodce pokračuje bez AI upřesnění');
+  assert.deepEqual(await (await app.request('/chat/status')).json(), { ai: false });
 });
 
 test('retence anonymizuje nečinné leady a cizí poptávka nepřepíše údaje klienta', { skip }, async () => {

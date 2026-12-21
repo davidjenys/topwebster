@@ -1,6 +1,5 @@
 ---
 import pricing from '../../../api/src/pricing.data.json';
-import fx from '../data/fx.json';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
@@ -26,7 +25,6 @@ const featured = 1;
       <li class={i === featured ? 'price featured' : 'price'}>
         <h3>{t(`pricing.${id}.name`)}</h3>
         <p class="amount">{id === 'system' && <small>{t('pricing.from')} </small>}<span data-eur={p.priceEur}>{eur(p.priceEur)}</span></p>
-        <p class="eur-ref" data-eur-ref hidden>{id === 'system' && `${t('pricing.from')} `}{eur(p.priceEur)}</p>
         <p>{t(`pricing.${id}.desc`)}</p>
         <ul class="ticks">
           <li>{t('pricing.weeks', { a: p.weeks[0], b: p.weeks[1] })}</li>
@@ -98,6 +96,5 @@ const featured = 1;
     </table>
   </div>
 
-  <p class="muted" id="fx-note" hidden>{t('pricing.fxNote').split('{date}').flatMap((s, i) => (i ? [<span id="fx-date">{fx.date}</span>, s] : [s]))}</p>
   <p class="muted">{t('pricing.note')}</p>
 </section>

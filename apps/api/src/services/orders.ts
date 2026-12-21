@@ -9,7 +9,7 @@ import { notifyPipeline } from '../lib/dispatch.js';
 
 export const Intake = z.object({
   kind: z.enum(['presentation', 'system', 'eshop', 'other']),
-  purpose: z.string().trim().min(1).max(500),
+  purpose: z.string().trim().min(1).max(2000),
   pages: z.number().int().min(1).max(100).optional(),
   languages: z.array(z.string().regex(/^[a-z]{2}$/)).max(25).optional(),
   assets: z.string().max(300).optional(),
@@ -19,22 +19,36 @@ export const Intake = z.object({
   company: z.string().max(160).optional(),
   ico: z.string().max(20).optional(),
   country: z.string().regex(/^[A-Z]{2}$/),
-  consent: z.literal(true)
+  consent: z.literal(true),
+  // Průvodce poptávkou v chatu: odpovědi tak, jak je klient viděl (otázka → odpověď), a upřesnění od AI.
+  answers: z.array(z.object({ q: z.string().trim().min(1).max(120), a: z.string().trim().min(1).max(300) })).max(16).optional(),
+  notes: z.string().trim().max(1500).optional()
 });
 export type IntakeData = z.infer<typeof Intake>;
 
-const CONFIRM: Record<MailLang, (id: string, name: string) => { subject: string; text: string }> = {
-  cs: (id) => ({
+/** Shrnutí poptávky do potvrzovacího e-mailu, ať klient nemusí nic psát znovu. Prostý text, délky omezuje Intake. */
+function recap(d: IntakeData, l: MailLang): string {
+  const L = {
+    cs: { head: 'Shrnutí vaší poptávky', desc: 'Popis', notes: 'Upřesnění', more: 'Chcete něco doplnit? Stačí odpovědět na tento e-mail.' },
+    sk: { head: 'Zhrnutie vášho dopytu', desc: 'Popis', notes: 'Upresnenie', more: 'Chcete niečo doplniť? Stačí odpovedať na tento e-mail.' },
+    en: { head: 'Summary of your enquiry', desc: 'Description', notes: 'Details', more: 'Want to add something? Just reply to this e-mail.' }
+  }[l];
+  const lines = (d.answers ?? []).map((x) => `- ${x.q}: ${x.a}`);
+  return [`${L.head}:`, ...lines, '', `${L.desc}:`, d.purpose, ...(d.notes ? ['', `${L.notes}:`, d.notes] : []), '', L.more].join('\n');
+}
+
+const CONFIRM: Record<MailLang, (id: string, d: IntakeData) => { subject: string; text: string }> = {
+  cs: (id, d) => ({
     subject: `[${id}] Děkujeme za poptávku`,
-    text: `${greeting('cs')}\n\npoptávku jsme přijali pod číslem ${id}. Nabídku s pevnou cenou vám pošleme do 24 hodin.\n\n${signature('cs', 'auto')}\n${replyTo()}`
+    text: `${greeting('cs')}\n\npoptávku jsme přijali pod číslem ${id}. Nabídku s pevnou cenou vám pošleme do 24 hodin.\n\n${recap(d, 'cs')}\n\n${signature('cs', 'auto')}\n${replyTo()}`
   }),
-  sk: (id) => ({
+  sk: (id, d) => ({
     subject: `[${id}] Ďakujeme za dopyt`,
-    text: `${greeting('sk')}\n\ndopyt sme prijali pod číslom ${id}. Ponuku s pevnou cenou vám pošleme do 24 hodín.\n\n${signature('sk', 'auto')}\n${replyTo()}`
+    text: `${greeting('sk')}\n\ndopyt sme prijali pod číslom ${id}. Ponuku s pevnou cenou vám pošleme do 24 hodín.\n\n${recap(d, 'sk')}\n\n${signature('sk', 'auto')}\n${replyTo()}`
   }),
-  en: (id, name) => ({
+  en: (id, d) => ({
     subject: `[${id}] Thank you for your enquiry`,
-    text: `${greeting('en', name)}\n\nwe have received your enquiry under reference ${id}. We will send you a fixed-price quote within 24 hours.\n\n${signature('en', 'auto')}\n${replyTo()}`
+    text: `${greeting('en', d.name)}\n\nwe have received your enquiry under reference ${id}. We will send you a fixed-price quote within 24 hours.\n\n${recap(d, 'en')}\n\n${signature('en', 'auto')}\n${replyTo()}`
   })
 };
 
@@ -54,7 +68,7 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
     await c.query("INSERT INTO order_events (order_id, to_state, actor, note) VALUES ($1,'NEW_LEAD','client',$2)", [id, `poptávka přes ${source}`]);
     return id;
   });
-  const m = CONFIRM[mailLang(lang)](orderId, data.name);
+  const m = CONFIRM[mailLang(lang)](orderId, data);
   await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
   notifyPipeline(orderId, 'NEW_LEAD');
   return { orderId };

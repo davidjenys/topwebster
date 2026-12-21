@@ -70,7 +70,7 @@ const legal = [['obchodni-podminky', 'legal.terms'], ['ochrana-udaju', 'legal.pr
       <slot />
     </main>
     <footer>
-      <p>{t('footer.operator')} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p>{t('footer.operator')}&nbsp;· <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
       <nav aria-label="Legal">
         {legal.map(([slug, key]) => <a href={`/${lang}/${slug}/`}>{t(key)}</a>)}
       </nav>

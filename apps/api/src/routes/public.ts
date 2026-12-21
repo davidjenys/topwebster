@@ -53,7 +53,11 @@ pub.post('/leads', async (c) => {
   const lang = Lang.safeParse(body.lang).success ? String(body.lang) : 'en';
   try {
     // Číslo poptávky se vrací jen v potvrzovacím e-mailu: po sobě jdoucí čísla by prozradila počet poptávek.
-    await createLead(body, lang, 'form');
+    const { orderId } = await createLead(body, lang, body.channel === 'chat' ? 'chat' : 'form');
+    // Upřesnění z chatu patří k zakázce (export a výmaz údajů, doba uchování podle zakázky).
+    if (typeof body.chatSession === 'string' && /^[0-9a-f-]{36}$/.test(body.chatSession)) {
+      await q('UPDATE chat_sessions SET order_id = $2 WHERE id = $1 AND order_id IS NULL', [body.chatSession, orderId]);
+    }
     return c.json({ ok: true });
   } catch (e) {
     if (e instanceof z.ZodError) return c.json({ error: 'bad_request', fields: e.issues.map((i) => i.path.join('.')) }, 400);
