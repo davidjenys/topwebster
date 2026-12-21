@@ -17,9 +17,9 @@
 3. **Claude:** `SECRETS_IN=<soubor s DB URL> scripts/bootstrap-gcp.sh <PROJECT_ID>` → API, registry, servisní účty, Workload Identity,
    secrets, Firebase Hosting, rozpočet; zapíše `deploy/gcp.env`.
 4. **Claude:** push do `main` → CI: testy → migrace → image → Cloud Run → Firebase Hosting → smoke test.
-5. **Doplnit integrace** (kdykoli, bez nového nasazení stačí nová revize): do secretu `topwebster-app-env` přidat
-   `ANTHROPIC_API_KEY`, `MAIL_API_KEY`, `OWNER_EMAIL`, `NTFY_TOPIC`, `FAKTUROID_*`, `GITHUB_DISPATCH_TOKEN`;
-   do `topwebster-agents-env` `ANTHROPIC_API_KEY`. Starou verzi secretu zničit (limit 6 aktivních verzí zdarma).
+5. **Doplnit integrace** (kdykoli, bez nového nasazení stačí nová revize): klíč Anthropic jako novou verzi secretu
+   `topwebster-anthropic-key` (jen hodnota `sk-ant-…`; používá ho API i agenti, API ho načte při dalším startu instance);
+   do secretu `topwebster-app-env` přidat `MAIL_API_KEY`, `OWNER_EMAIL`, `NTFY_TOPIC`, `FAKTUROID_*`, `GITHUB_DISPATCH_TOKEN`. Starou verzi secretu zničit (limit 6 aktivních verzí zdarma).
 6. **Doména topwebster.cz:** Firebase Hosting → Add custom domain (A/TXT záznamy u registrátora); `api.topwebster.cz` → Cloud Run
    domain mapping (CNAME `ghs.googlehosted.com`). Pak v `deploy/gcp.env` přepnout `API_URL`/`WEB_URL` a pushnout.
 7. **Fakturoid webhook:** `<API_URL>/webhooks/fakturoid`, hlavička `Authorization: Bearer <WEBHOOK_SECRET_FAKTUROID>`.

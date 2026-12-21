@@ -55,6 +55,9 @@ if ! g secrets describe topwebster-app-env >/dev/null 2>&1; then
 else
   echo "  topwebster-app-env existuje"
 fi
+# Klíč Anthropic zvlášť, ať ho majitel vloží jedním krokem (nová verze secretu). Do té doby zástupná hodnota:
+# API ani agenti ji za klíč nepovažují (chybí prefix sk-ant-) a průvodce v chatu běží bez AI.
+printf 'NOT_SET' | mk_secret topwebster-anthropic-key
 if ! g secrets describe topwebster-migrate-url >/dev/null 2>&1; then
   : "${MIGRATE_DATABASE_URL:?MIGRATE_DATABASE_URL chybí (role vlastníka)}"
   printf '%s' "$MIGRATE_DATABASE_URL" | mk_secret topwebster-migrate-url
@@ -64,6 +67,9 @@ say "oprávnění (každý účet vidí jen svůj secret)"
 g secrets add-iam-policy-binding topwebster-app-env --member "serviceAccount:$RUN_SA" --role roles/secretmanager.secretAccessor >/dev/null
 g secrets add-iam-policy-binding topwebster-migrate-url --member "serviceAccount:$DEPLOY_SA" --role roles/secretmanager.secretAccessor >/dev/null
 g secrets add-iam-policy-binding topwebster-agents-env --member "serviceAccount:$AGENTS_SA" --role roles/secretmanager.secretAccessor >/dev/null
+for sa in "$RUN_SA" "$AGENTS_SA"; do
+  g secrets add-iam-policy-binding topwebster-anthropic-key --member "serviceAccount:$sa" --role roles/secretmanager.secretAccessor >/dev/null
+done
 for role in roles/run.admin roles/firebasehosting.admin; do
   g projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$DEPLOY_SA" --role "$role" --condition=None >/dev/null
 done

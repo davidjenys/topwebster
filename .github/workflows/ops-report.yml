@@ -33,6 +33,10 @@ jobs:
         with: { service_account: agents }
       - name: Tajné hodnoty agentů
         run: .github/actions/gcp/load-secret.sh topwebster-agents-env
+      - name: Klíč Anthropic (secret topwebster-anthropic-key)
+        run: |
+          k="$(gcloud secrets versions access latest --secret=topwebster-anthropic-key --project="$GCP_PROJECT" 2>/dev/null || true)"
+          if [[ "$k" == sk-ant-* ]]; then echo "::add-mask::$k"; echo "ANTHROPIC_API_KEY=$k" >> "$GITHUB_ENV"; else echo "::notice::Klíč Anthropic zatím není v Secret Manageru (topwebster-anthropic-key)."; fi
       - name: Retence dat (GDPR)
         env:
           API: ${{ env.API_URL }}

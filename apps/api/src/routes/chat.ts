@@ -15,7 +15,8 @@ import { verifySolution } from '../lib/pow.js';
 export const chat = new Hono();
 const MAX_QUESTIONS = 3;
 
-const aiReady = async () => Boolean(process.env.ANTHROPIC_API_KEY) && (await budgetLeft()) > 0;
+// Klíč z Secret Manageru (topwebster-anthropic-key); zástupná hodnota NOT_SET znamená „AI vypnutá“.
+const aiReady = async () => /^sk-ant-/.test(process.env.ANTHROPIC_API_KEY ?? '') && (await budgetLeft()) > 0;
 
 /** Prohlížeč se zeptá předem, ať zbytečně neřeší úlohu proti robotům, když AI neběží. */
 chat.get('/status', async (c) => {
