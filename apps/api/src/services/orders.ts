@@ -52,6 +52,23 @@ const CONFIRM: Record<MailLang, (id: string, d: IntakeData) => { subject: string
   })
 };
 
+const KIND: Record<IntakeData['kind'], string> = { presentation: 'prezentační web', system: 'webový systém', eshop: 'e-shop', other: 'něco jiného' };
+
+/** Upozornění majiteli na novou poptávku. Odpověď na e-mail jde přímo zákazníkovi. Chyba odeslání poptávku nezruší. */
+async function notifyOwner(id: string, d: IntakeData, lang: string, source: 'chat' | 'form'): Promise<void> {
+  const to = process.env.OWNER_EMAIL;
+  if (!to) return;
+  const text = [
+    `Nová poptávka ${id} (${source === 'chat' ? 'chat' : 'formulář'})`, '',
+    `Jméno: ${d.name}`, `E-mail: ${d.email}`, ...(d.company ? [`Firma: ${d.company}`] : []), `Země: ${d.country}, jazyk: ${lang}`, `Typ: ${KIND[d.kind]}`,
+    ...(d.deadline ? [`Termín: ${d.deadline}`] : []), '',
+    recap(d, 'cs').split('\n').slice(0, -2).join('\n'), '',
+    'Zákazníkovi jsme slíbili nabídku do 24 hodin. Odpověď na tento e-mail jde přímo jemu.'
+  ].join('\n');
+  await sendMail({ to, subject: `[${id}] Nová poptávka: ${KIND[d.kind]}`, text, replyTo: d.email })
+    .catch((e) => console.warn('[mail] upozornění majiteli:', (e as Error).message));
+}
+
 export async function createLead(raw: unknown, lang: string, source: 'chat' | 'form') {
   const data = Intake.parse(raw);
   const orderId = await tx(async (c) => {
@@ -70,6 +87,7 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
   });
   const m = CONFIRM[mailLang(lang)](orderId, data);
   await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
+  await notifyOwner(orderId, data, lang, source);
   notifyPipeline(orderId, 'NEW_LEAD');
   return { orderId };
 }
