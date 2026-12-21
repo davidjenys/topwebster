@@ -3,7 +3,7 @@
 Účinné od [DOPLNIT datum]. Verze 1.0.
 
 ## 1. Úvodní ustanovení
-1.1 Tyto obchodní podmínky (dále „VOP“) upravují vztahy mezi zhotovitelem **Ing. David Jenyš**, IČO 05168791, se sídlem [DOPLNIT],
+1.1 Tyto obchodní podmínky (dále „VOP“) upravují vztahy mezi zhotovitelem **Ing. David Jenyš**, IČO 05168791, se sídlem Dědická 1014/21, Slatina, 627 00 Brno,
 zapsaným v živnostenském rejstříku (dále „zhotovitel“), a objednatelem při tvorbě webových stránek a webových systémů (dále „dílo“).
 1.2 Objednatelem může být podnikatel nebo spotřebitel. Ustanovení označená „B2C“ platí jen pro spotřebitele.
 1.3 Odchylná ujednání ve smlouvě o dílo mají přednost před VOP.

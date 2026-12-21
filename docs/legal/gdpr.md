@@ -1,6 +1,6 @@
 # Zásady ochrany osobních údajů
 
-**Správce:** Ing. David Jenyš, IČO 05168791, se sídlem [DOPLNIT], e-mail info@topwebster.com
+**Správce:** Ing. David Jenyš, IČO 05168791, se sídlem Dědická 1014/21, Slatina, 627 00 Brno, e-mail info@topwebster.com
 
 ## Jaké údaje zpracováváme a proč
 | Účel | Údaje | Právní základ | Doba uchování |
