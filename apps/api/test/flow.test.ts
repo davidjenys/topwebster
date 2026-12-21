@@ -153,6 +153,11 @@ test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla
   assert.match(mail.text, /Shrnutí vaší poptávky:\n- Co potřebujete\?: Rezervace nebo objednávky/);
   assert.match(mail.text, /Popis:\nRezervace masáží s platbou předem\./);
   assert.match(mail.text, /Upřesnění:\n- 3 masérky/);
+  // Majitel dostane upozornění na každou poptávku i s kontaktem na zákazníka.
+  const own = [...outbox].reverse().find((m) => m.to === 'owner@example.com' && m.subject.includes('Nová poptávka'))!;
+  assert.match(own.text, /E-mail: pruvodce@example\.com/);
+  assert.match(own.text, /Upřesnění:\n- 3 masérky/);
+  assert.doesNotMatch(own.text, /Stačí odpovědět na tento e-mail/);
   assert.doesNotMatch(mail.text, /Dobrý den, /, 'oslovení bez jména v 1. pádě');
   const intake = (await pool.query("SELECT o.intake FROM orders o JOIN clients c ON c.id = o.client_id WHERE c.email = 'pruvodce@example.com'")).rows[0].intake;
   assert.equal(intake.source, 'chat');
