@@ -105,7 +105,7 @@
   "chat.placeholder": "Napíšte správu…",
   "chat.send": "Odoslať",
   "chat.open": "Otvoriť AI asistenta",
-  "chat.fallback": "Asistent je teraz nedostupný. Vyplňte prosím dopytový formulár nižšie alebo napíšte na info@topwebster.cz.",
+  "chat.fallback": "Asistent je teraz nedostupný. Vyplňte prosím dopytový formulár nižšie alebo napíšte na info@topwebster.com.",
   "quote.title": "Ponuka a zmluva",
   "quote.loading": "Načítavam ponuku…",
   "quote.invalid": "Odkaz je neplatný alebo vypršal. Napíšte nám prosím na {email}, pošleme nový.",

@@ -5,4 +5,4 @@
   nebo obsahem, který nesouvisí se spoluprací. **Negativní hodnocení nemažeme ani neupravujeme.**
 - Ke každé recenzi zobrazujeme datum, typ zakázky a štítek „Ověřená zakázka“. Na recenzi můžeme veřejně odpovědět.
 - Za recenze neposkytujeme žádnou odměnu ani slevu.
-- Zobrazení jména nebo firmy je na volbě autora; souhlas lze kdykoli odvolat na info@topwebster.cz a recenzi odstraníme.
+- Zobrazení jména nebo firmy je na volbě autora; souhlas lze kdykoli odvolat na info@topwebster.com a recenzi odstraníme.

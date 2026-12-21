@@ -107,7 +107,7 @@ jobs:
             --service-account "$GCP_RUNTIME_SA" --allow-unauthenticated \
             --min-instances 0 --max-instances 1 --concurrency 40 --cpu 1 --memory 512Mi --timeout 60 --cpu-boost \
             --set-secrets "/secrets/app.env=topwebster-app-env:latest,ANTHROPIC_API_KEY=topwebster-anthropic-key:latest" \
-            --set-env-vars "^|^NODE_ENV=production|SECRETS_FILE=/secrets/app.env|CLIENT_IP_SOURCE=xff-right|PUBLIC_API_URL=$API_URL|PUBLIC_WEB_URL=$WEB_URL|ALLOWED_ORIGINS=$WEB_URL,https://topwebster.cz,https://www.topwebster.cz|BRAND_NAME=TopWebster|CHAT_MODEL=claude-haiku-5-5|CLAUDE_MONTHLY_BUDGET_EUR=20|MAIL_FROM=TopWebster <objednavky@topwebster.cz>|MAIL_REPLY_TO=info@topwebster.cz|GITHUB_REPO=${{ github.repository }}" \
+            --set-env-vars "^|^NODE_ENV=production|SECRETS_FILE=/secrets/app.env|CLIENT_IP_SOURCE=xff-right|PUBLIC_API_URL=$API_URL|PUBLIC_WEB_URL=$WEB_URL|ALLOWED_ORIGINS=$WEB_URL,https://www.topwebster.com,https://$GCP_PROJECT.web.app|BRAND_NAME=TopWebster|CHAT_MODEL=claude-haiku-5-5|CLAUDE_MONTHLY_BUDGET_EUR=20|MAIL_FROM=TopWebster <objednavky@mail.topwebster.com>|MAIL_REPLY_TO=info@topwebster.com|GITHUB_REPO=${{ github.repository }}" \
             --quiet
       - name: Smoke test
         run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "$API_URL/health" && curl -fsS --retry 3 --retry-delay 5 --retry-all-errors "$API_URL/health/db"

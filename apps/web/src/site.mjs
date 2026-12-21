@@ -2,10 +2,10 @@
 export const SITE = {
   brand: 'TopWebster',
   logo: 'topwebster',
-  url: 'https://topwebster.cz',
+  url: 'https://topwebster.com',
   // Při buildu lze přepsat (lokální test, staging): PUBLIC_API_URL=http://localhost:8787 npm run build
-  api: (typeof process !== 'undefined' && process.env.PUBLIC_API_URL) || 'https://api.topwebster.cz',
-  email: 'info@topwebster.cz',
+  api: (typeof process !== 'undefined' && process.env.PUBLIC_API_URL) || 'https://api.topwebster.com',
+  email: 'info@topwebster.com',
   operator: 'Ing. David Jenyš',
   ico: '05168791',
   city: 'Brno',

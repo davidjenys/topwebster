@@ -1,5 +1,8 @@
 # Doména, značka a e-mail
 
+> **Stav 21. 12. 2026:** hlavní doména je **topwebster.com** (Cloudflare Registrar, DNS only, Firebase Hosting). Rozbor níže je historický
+> (z doby, kdy .com vycházela jako obsazená). Schránky mají být v Seznam Email Profi, transakční e-maily přes Resend na `mail.topwebster.com`.
+
 ## Doporučení: **TopWebster**
 - **topwebster.cz** (primární pro CZ), **topwebster.com** (mezinárodní), volitelně **topwebster.eu** a **topwebster.sk**.
 - „Best“ zná a správně vysloví většina české veřejnosti i bez angličtiny, „weby“ je běžná česká množná forma.
@@ -38,15 +41,15 @@ V repozitáři se zatím používá pracovní název TopWebster. Přejmenování
 - **Příjem:** Cloudflare Email Routing (zdarma) → přeposílání `info@`, `objednavky@`, `faktury@`, `podpora@` do tvého Gmailu.
   DNS domény převést na Cloudflare (zdarma, registrátor zůstává).
 - **Odesílání z aplikace:** transakční e-maily přes poskytovatele s bezplatným tarifem (Resend / Brevo), doména ověřena SPF + DKIM.
-- **Odesílání z Gmailu jako info@topwebster.cz:** Gmail → „Odesílat poštu jako“ přes SMTP transakčního poskytovatele.
-- **DMARC:** `v=DMARC1; p=quarantine; rua=mailto:dmarc@topwebster.cz` (po 2 týdnech monitoringu `p=reject`).
+- **Odesílání z Gmailu jako info@topwebster.com:** Gmail → „Odesílat poštu jako“ přes SMTP transakčního poskytovatele.
+- **DMARC:** `v=DMARC1; p=quarantine; rua=mailto:dmarc@topwebster.com` (po 2 týdnech monitoringu `p=reject`).
 - Pokud budeš chtít plnohodnotné schránky: Google Workspace nebo Zoho Mail (placené). Viz OQ.
 
 ## Adresy
 | Adresa | Účel | Kdo zpracovává |
 |---|---|---|
-| info@topwebster.cz | veřejný kontakt | sales agent (třídění), Dave (kopie) |
-| objednavky@topwebster.cz | potvrzení nabídek, smluv | orchestrátor |
-| faktury@topwebster.cz | odchozí faktury, upomínky | financial agent |
-| podpora@topwebster.cz | podpora po spuštění | dev + QA agent |
-| security@topwebster.cz | hlášení zranitelností (security.txt) | security agent → SEV2 alert |
+| info@topwebster.com | veřejný kontakt | sales agent (třídění), Dave (kopie) |
+| objednavky@mail.topwebster.com | potvrzení nabídek, smluv | orchestrátor |
+| faktury@topwebster.com | odchozí faktury, upomínky | financial agent |
+| podpora@topwebster.com | podpora po spuštění | dev + QA agent |
+| security@topwebster.com | hlášení zranitelností (security.txt) | security agent → SEV2 alert |

@@ -20,12 +20,12 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 | OQ-15 | Rozsah jazyků: přepínač nabízí 24 úředních jazyků EU + ukrajinštinu. Ruční kontrola překladů rodilým mluvčím jen pro CS/SK/EN/DE/PL? | Ano, ostatní jazyky strojově (Claude) + označení „překlad pomocí AI“ | Kvalita, náklady | Dave |
 | OQ-17 | **Blokátor spuštění:** doplnit v `docs/legal` sídlo (ulice, PSČ), živnostenský úřad, DIČ, datum účinnosti VOP a ověřit DPA Anthropic a Resend (`npm run legal:check` → 10 míst). | Do doplnění API odmítá vystavit nabídku (`contract_has_placeholders`) | Smlouvy, GDPR, patička | Dave |
 | OQ-18 | GitHub repo `davidjenys/topwebster` (privátní) + nahrání kódu. Claude repo založit nemůže. | Po založení prázdného repa ho Claude nahraje | Nasazení | Dave |
-| OQ-19 | topwebster.com obsazená; topwebster.cz volná (CZ.NIC, 15. 12. 2026). TopWebs zamítnuto (TOPWEBY s.r.o. Brno, stejný obor). .eu neověřeno. | Registrovat topwebster.cz | Značka | Dave |
 | OQ-16 | Garance a podpora po spuštění: kolik dní bezplatných oprav? Paušál správy? | 30 dní oprav zdarma; správa 29 €/měs. volitelně | VOP, smlouva | Dave |
 
 ## Rozhodnuto
 | ID | Rozhodnutí | Datum | ADR |
 |---|---|---|---|
+| OQ-19 | Hlavní doména **topwebster.com** (registrována u Cloudflare). Schránky: Seznam Email Profi (doporučeno), transakční e-maily přes Resend na `mail.topwebster.com` | 2026-12-21 | – |
 | OQ-00 | Hosting: stávající Render workspace, bez navýšení nákladů | 2026-12-13 | 0002 |
 | OQ-03 | EU zakázky ano: Dave se registruje jako identifikovaná osoba; B2B služby do EU v režimu přenesení daňové povinnosti (DIČ klienta ověřené ve VIES), souhrnné hlášení měsíčně | 2026-12-13 | 0006 |
 | OQ-20 | Souhlas klienta s uvedením webu v referencích: stačí dobrovolné zaškrtávací pole při přijetí nabídky (+ dodatečně e-mailem)? Doplnit větu do zásad ochrany osobních údajů (zpracování na základě souhlasu, odvolání e-mailem) – zkontrolovat právníkem. | Ano, zaškrtávací pole je nezaškrtnuté, souhlas lze odvolat | Právní | Dave |

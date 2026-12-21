@@ -4,7 +4,7 @@ Výroba webů na míru pro střední Evropu a celou EU: prezentační weby a web
 s precizním SEO a optimalizací pro AI vyhledávače (GEO). Cena typicky kolem 1 000 €, dodání v řádu týdnů.
 
 Provozovatel: **Ing. David Jenyš**, OSVČ, IČO 05168791 (ověřit v ARES, viz `docs/OQ.md`).
-Doména: **topwebster.cz** (topwebster.com je obsazená, OQ-19). Hosting: Google Cloud Run + Firebase Hosting + Neon, 0 € (ADR 0012, `docs/deployment.md`).
+Doména: **topwebster.com** (Cloudflare, registrována 21. 12. 2026). Hosting: Google Cloud Run + Firebase Hosting + Neon, 0 € (ADR 0012, `docs/deployment.md`).
 
 ## Cíl projektu
 

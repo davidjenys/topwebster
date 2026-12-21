@@ -42,8 +42,8 @@ before(async () => {
     POW_MIN_AGE_MS: '0',
     LEGAL_DIR: legal,
     NODE_ENV: 'test', DATABASE_URL: u.toString(), SIGNING_SECRET: 's'.repeat(40), ADMIN_TOKEN: ADMIN,
-    WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://topwebster.cz',
-    FAKTUROID_SLUG: 'test', FAKTUROID_CLIENT_ID: 'id', FAKTUROID_CLIENT_SECRET: 'secret', PUBLIC_WEB_URL: 'https://topwebster.cz'
+    WEBHOOK_SECRET_FAKTUROID: WH, OWNER_EMAIL: 'owner@example.com', ALLOWED_ORIGINS: 'https://topwebster.com',
+    FAKTUROID_SLUG: 'test', FAKTUROID_CLIENT_ID: 'id', FAKTUROID_CLIENT_SECRET: 'secret', PUBLIC_WEB_URL: 'https://topwebster.com'
   });
   // Fakturoid API je v testech nahrazeno: vrací předvídatelné ID faktur.
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
