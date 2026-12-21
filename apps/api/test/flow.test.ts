@@ -236,8 +236,8 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
 
   // Reference: souhlas z přijetí nabídky → po spuštění se zveřejní sama; pořadí systém → firemní → vizitka.
   const refs = () => app.request('/public/references').then((r) => r.json());
-  assert.equal((await adm('/references', { orderId: id, url: 'http://nebezpecne.example', title: 'Truhlárna', summary: { cs: 'Web truhlárny s poptávkou.' } })).status, 400);
-  const ref = await (await adm('/references', { orderId: id, url: 'https://truhlarna.example', title: 'Truhlárna Dub', summary: { cs: 'Firemní web truhlárny s blogem.', en: 'Company website for a joinery.' } })).json();
+  assert.equal((await adm('/references', { orderId: id, url: 'http://nebezpecne.example', title: 'Truhlářství', summary: { cs: 'Web truhlářství s poptávkou.' } })).status, 400);
+  const ref = await (await adm('/references', { orderId: id, url: 'https://truhlarstvi.example', title: 'Truhlářství Dub', summary: { cs: 'Firemní web truhlářství s blogem.', en: 'Company website for a joinery.' } })).json();
   assert.equal(ref.status, 'published', JSON.stringify(ref));
   for (const [n, pkg, consent] of [[1, 'vizitka', true], [2, 'system', true], [3, 'system', false]] as const) {
     const oid = `TW-2099-000${n}`;
@@ -250,7 +250,7 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
   assert.equal((await (await adm('/references/TW-2099-0003/consent', {})).json()).status, 'published');
   assert.equal((await refs()).length, 4);
   await adm(`/references/${id}/withdraw`, {});
-  assert.ok(!(await refs()).some((r: { url: string }) => r.url === 'https://truhlarna.example'), 'odvolaný souhlas → reference zmizí');
+  assert.ok(!(await refs()).some((r: { url: string }) => r.url === 'https://truhlarstvi.example'), 'odvolaný souhlas → reference zmizí');
 });
 
 test('bezpečnost odkazů a bran', { skip }, async () => {

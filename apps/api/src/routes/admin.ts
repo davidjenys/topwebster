@@ -10,6 +10,7 @@ import { sendMail } from '../lib/mail.js';
 import { createInvoice, sendInvoiceEmail, upsertSubject } from '../lib/fakturoid.js';
 import { apiUrl, brand, missingIntegrations, webUrl } from '../config.js';
 import { renderContract } from '../lib/contract.js';
+import { date, eur, greeting, mailLang, signature, weeks } from '../lib/mailText.js';
 import { LAUNCHED_STATES, PKG_ORDER, publishIfAllowed, withdrawReference } from '../services/references.js';
 
 export const admin = new Hono();
@@ -175,11 +176,17 @@ admin.post('/orders/:id/quote/send', async (c) => {
     return c.json({ error: String((e as Error).message) }, 409);
   }
   const url = `${webUrl()}/${ct.lang}/nabidka/#${token}`;
-  const cs = ['cs', 'sk'].includes(ct.lang);
-  const text = cs
-    ? `Dobrý den, ${ct.name},\n\n${b.intro ? b.intro + '\n\n' : ''}posíláme nabídku k zakázce ${id}: ${ct.quote.totalEur} € (konečná cena), dodání ${ct.quote.weeks[0]}–${ct.quote.weeks[1]} týdny.\n\nNabídku, smlouvu a obchodní podmínky si prohlédnete a potvrdíte zde (platí 14 dní):\n${url}\n\nTým ${brand()}\n(Zprávu připravil AI asistent, kontroluje ji člověk.)`
-    : `Hello ${ct.name},\n\n${b.intro ? b.intro + '\n\n' : ''}here is our quote for order ${id}: €${ct.quote.totalEur} (final price), delivery in ${ct.quote.weeks[0]}–${ct.quote.weeks[1]} weeks.\n\nYou can review and accept the quote, contract and terms here (valid for 14 days):\n${url}\n\nThe ${brand()} team\n(Prepared by an AI assistant and reviewed by a person.)`;
-  const subject = cs ? `[${id}] Nabídka a smlouva k potvrzení` : `[${id}] Your quote and contract`;
+  const l = mailLang(ct.lang);
+  const intro = b.intro ? b.intro + '\n\n' : '';
+  const price = eur(Number(ct.quote.totalEur), l);
+  const term = weeks(ct.quote.weeks[0], ct.quote.weeks[1], l);
+  const body = {
+    cs: `posíláme nabídku k zakázce ${id}: ${price} (konečná cena), dodání za ${term}.\n\nNabídku, smlouvu a obchodní podmínky si prohlédnete a potvrdíte zde (odkaz platí 14 dní):\n${url}`,
+    sk: `posielame ponuku k zákazke ${id}: ${price} (konečná cena), dodanie za ${term}.\n\nPonuku, zmluvu a obchodné podmienky si pozriete a potvrdíte tu (odkaz platí 14 dní):\n${url}`,
+    en: `here is our quote for order ${id}: ${price} (final price), delivery in ${term}.\n\nYou can review and accept the quote, contract and terms here (the link is valid for 14 days):\n${url}`
+  }[l];
+  const text = `${greeting(l, ct.name)}\n\n${intro}${body}\n\n${signature(l, 'ai')}`;
+  const subject = { cs: `[${id}] Nabídka a smlouva k potvrzení`, sk: `[${id}] Ponuka a zmluva na potvrdenie`, en: `[${id}] Your quote and contract` }[l];
   await sendMail({ to: ct.email, subject, text });
   await q("INSERT INTO messages (order_id, kind, subject, body) VALUES ($1,'transactional',$2,$3)", [id, subject, text.replace(url, '[odkaz k přijetí]')]);
   return c.json({ ok: true });
@@ -245,11 +252,16 @@ admin.post('/invoices/:id/remind', async (c) => {
   if (i.overdue < 1) return c.json({ error: 'not_overdue' }, 409);
   if (i.reminders_sent >= 3) return c.json({ error: 'max_reminders', recommend: 'G4' }, 409);
   if (i.last_reminder_at && Date.now() - new Date(i.last_reminder_at).getTime() < 6 * 86_400_000) return c.json({ error: 'too_soon' }, 409);
-  const cs = ['cs', 'sk'].includes(i.lang);
-  const subject = cs ? `[${i.order_id}] Připomínka platby faktury ${i.number}` : `[${i.order_id}] Payment reminder for invoice ${i.number}`;
-  const text = cs
-    ? `Dobrý den, ${i.name},\n\nzdvořile připomínáme fakturu ${i.number} na ${Number(i.amount)} € se splatností ${String(i.due_date).slice(0, 10)}. Pokud jste již zaplatili, děkujeme a zprávu prosím ignorujte.\n\nTým ${brand()}`
-    : `Hello ${i.name},\n\nthis is a friendly reminder of invoice ${i.number} for €${Number(i.amount)}, due on ${String(i.due_date).slice(0, 10)}. If you have already paid, thank you and please ignore this message.\n\nThe ${brand()} team`;
+  const l = mailLang(i.lang);
+  const amount = eur(Number(i.amount), l);
+  const due = date(i.due_date, l);
+  const subject = { cs: `[${i.order_id}] Připomínka platby faktury ${i.number}`, sk: `[${i.order_id}] Pripomienka platby faktúry ${i.number}`, en: `[${i.order_id}] Payment reminder for invoice ${i.number}` }[l];
+  const body = {
+    cs: `dovolujeme si připomenout fakturu ${i.number} na ${amount} se splatností ${due}. Pokud jste ji už zaplatili, děkujeme a tuto zprávu prosím ignorujte.`,
+    sk: `dovoľujeme si pripomenúť faktúru ${i.number} na ${amount} so splatnosťou ${due}. Ak ste ju už zaplatili, ďakujeme a túto správu prosím ignorujte.`,
+    en: `this is a friendly reminder of invoice ${i.number} for ${amount}, due on ${due}. If you have already paid, thank you and please ignore this message.`
+  }[l];
+  const text = `${greeting(l, i.name)}\n\n${body}\n\n${signature(l)}`;
   await sendMail({ to: i.email, subject, text });
   await q('UPDATE invoices SET reminders_sent = reminders_sent + 1, last_reminder_at = now() WHERE id = $1', [c.req.param('id')]);
   await q("INSERT INTO messages (order_id, kind, subject, body) VALUES ($1,'reminder',$2,$3)", [i.order_id, subject, text]);
@@ -271,8 +283,7 @@ admin.post('/messages', async (c) => {
     'SELECT cl.email, o.lang, cl.anonymized_at FROM orders o JOIN clients cl ON cl.id = o.client_id WHERE o.id = $1', [b.orderId]
   );
   if (!o || o.anonymized_at) return c.json({ error: 'not_found' }, 404);
-  const cs = ['cs', 'sk'].includes(o.lang);
-  const footer = cs ? `\n\nTým ${brand()}\n(Zprávu připravil AI asistent, kontroluje ji člověk.)` : `\n\nThe ${brand()} team\n(Prepared by an AI assistant and reviewed by a person.)`;
+  const footer = `\n\n${signature(mailLang(o.lang), 'ai')}`;
   const subject = `[${b.orderId}] ${b.subject}`;
   const ins = await q<{ id: string }>(
     'INSERT INTO messages (order_id, kind, subject, body, idem_key) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (idem_key) DO NOTHING RETURNING id',

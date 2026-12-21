@@ -5,17 +5,17 @@
 Provozovatel: Ing. David Jenyš, OSVČ, IČO 05168791, Brno, Česká republika. Kontakt: info@topwebster.cz
 
 ## Služby a ceny (EUR)
-- Vizitka: 590 €, 1–3 stránky, hotovo za 1–2 týdny
+- Vizitka: 590 €, až 3 stránky, hotovo za 1–2 týdny
 - Firemní web: 990 €, až 8 stránek + blog, 2 jazyky, hotovo za 2–3 týdny
 - Webový systém (rezervace, e-shop, klientský portál): od 1 490 €, 3–6 týdnů
 - Platba: 50 % záloha, 50 % po spuštění. Zdrojový kód patří klientovi.
 
 ## Jak spolupráce probíhá
 1. Poptávka přes AI asistenta nebo formulář, nabídka s pevnou cenou do 24 hodin
-2. Smlouva online, záloha
-3. Návrh designu a review s klientem (2 kola připomínek v ceně)
-4. Vývoj, SEO, překlady, testy a průběžný náhled
-5. Spuštění, předání přístupů, další spolupráce dle domluvy
+2. Smlouva online, potvrzená kódem z e-mailu, a záloha 50 %
+3. Návrh designu, který s klientem projdeme (2 kola připomínek v ceně)
+4. Vývoj, SEO, překlady a testy; klient vidí průběžný náhled
+5. Spuštění webu a předání všech přístupů; další práce podle domluvy
 
 ## Odkazy
 - [Čeština](https://topwebster.cz/cs/)

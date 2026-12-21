@@ -8,6 +8,7 @@ import { sendMail } from '../lib/mail.js';
 import { brand } from '../config.js';
 import { notifyPipeline } from '../lib/dispatch.js';
 import { getFx } from '../lib/fx.js';
+import { mailLang, signature } from '../lib/mailText.js';
 import { publicReferences } from '../services/references.js';
 import { createChallenge, verifySolution, POW_SCOPES, type PowScope } from '../lib/pow.js';
 
@@ -115,13 +116,15 @@ pub.post('/quotes/accept', async (c) => {
     [ct.id, sha256(code), body.data.allowReference === true]
   );
   if (!rows.length) return c.json({ error: 'too_many_codes' }, 429);
-  const cs = ['cs', 'sk'].includes(ct.lang);
+  const l = mailLang(ct.lang);
   await sendMail({
     to: ct.email,
-    subject: cs ? `[${ct.order_id}] Potvrzovací kód ke smlouvě` : `[${ct.order_id}] Your contract confirmation code`,
-    text: cs
-      ? `Váš kód pro potvrzení smlouvy: ${code}\nPlatí 15 minut. Pokud jste o něj nežádali, e-mail ignorujte.\n\nTým ${brand()}`
-      : `Your code to confirm the contract: ${code}\nValid for 15 minutes. If you did not request it, please ignore this e-mail.\n\nThe ${brand()} team`
+    subject: { cs: `[${ct.order_id}] Potvrzovací kód ke smlouvě`, sk: `[${ct.order_id}] Potvrdzovací kód k zmluve`, en: `[${ct.order_id}] Your contract confirmation code` }[l],
+    text: {
+      cs: `Váš kód pro potvrzení smlouvy: ${code}\nPlatí 15 minut. Pokud jste o něj nežádali, tento e-mail ignorujte.`,
+      sk: `Váš kód na potvrdenie zmluvy: ${code}\nPlatí 15 minút. Ak ste oň nežiadali, tento e-mail ignorujte.`,
+      en: `Your code to confirm the contract: ${code}\nValid for 15 minutes. If you did not request it, please ignore this e-mail.`
+    }[l] + `\n\n${signature(l)}`
   });
   return c.json({ ok: true });
 });

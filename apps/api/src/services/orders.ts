@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type pg from 'pg';
 import { tx, nextOrderId } from '../lib/db.js';
 import { canTransition, GATED, AGENT_STATES, type State } from '../pipeline.js';
+import { greeting, mailLang, signature, type MailLang } from '../lib/mailText.js';
 import { sendMail } from '../lib/mail.js';
 import { brand, replyTo } from '../config.js';
 import { notifyPipeline } from '../lib/dispatch.js';
@@ -22,18 +23,18 @@ export const Intake = z.object({
 });
 export type IntakeData = z.infer<typeof Intake>;
 
-const CONFIRM: Record<string, (id: string, name: string) => { subject: string; text: string }> = {
-  cs: (id, name) => ({
+const CONFIRM: Record<MailLang, (id: string, name: string) => { subject: string; text: string }> = {
+  cs: (id) => ({
     subject: `[${id}] Děkujeme za poptávku`,
-    text: `Dobrý den, ${name},\n\npoptávku jsme přijali pod číslem ${id}. Nabídku s pevnou cenou pošleme do 24 hodin.\n\nTým ${brand()} · ${replyTo()}\n(Zprávu připravil automat, poptávku kontroluje člověk.)`
+    text: `${greeting('cs')}\n\npoptávku jsme přijali pod číslem ${id}. Nabídku s pevnou cenou vám pošleme do 24 hodin.\n\n${signature('cs', 'auto')}\n${replyTo()}`
   }),
-  sk: (id, name) => ({
+  sk: (id) => ({
     subject: `[${id}] Ďakujeme za dopyt`,
-    text: `Dobrý deň, ${name},\n\ndopyt sme prijali pod číslom ${id}. Ponuku s pevnou cenou pošleme do 24 hodín.\n\nTím ${brand()} · ${replyTo()}\n(Správu pripravil automat, dopyt kontroluje človek.)`
+    text: `${greeting('sk')}\n\ndopyt sme prijali pod číslom ${id}. Ponuku s pevnou cenou vám pošleme do 24 hodín.\n\n${signature('sk', 'auto')}\n${replyTo()}`
   }),
   en: (id, name) => ({
     subject: `[${id}] Thank you for your enquiry`,
-    text: `Hello ${name},\n\nwe have received your enquiry under number ${id}. We will send you a fixed-price quote within 24 hours.\n\nThe ${brand()} team · ${replyTo()}\n(This message was sent automatically; every enquiry is reviewed by a person.)`
+    text: `${greeting('en', name)}\n\nwe have received your enquiry under reference ${id}. We will send you a fixed-price quote within 24 hours.\n\n${signature('en', 'auto')}\n${replyTo()}`
   })
 };
 
@@ -53,7 +54,7 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
     await c.query("INSERT INTO order_events (order_id, to_state, actor, note) VALUES ($1,'NEW_LEAD','client',$2)", [id, `poptávka přes ${source}`]);
     return id;
   });
-  const m = (CONFIRM[lang] ?? CONFIRM.en)(orderId, data.name);
+  const m = CONFIRM[mailLang(lang)](orderId, data.name);
   await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
   notifyPipeline(orderId, 'NEW_LEAD');
   return { orderId };

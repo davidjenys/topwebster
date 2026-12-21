@@ -7,6 +7,11 @@ description: Psaní e-mailů a zpráv klientům v jejich jazyce podle šablon To
 
 Struktura každé zprávy:
 1. Oslovení a jedna věta kontextu („K vaší poptávce firemního webu…“)
+   - Česky a slovensky jen „Dobrý den,“ / „Dobrý deň,“ bez jména. Nikdy jméno v 1. pádě („Dobrý den, Jan Novák,“ je chyba).
+     Oslovení s 5. pádem („Dobrý den, pane Nováku,“) jen tehdy, když klient sám tak podepisuje nebo oslovuje a pohlaví i tvar jsou jisté.
+   - Anglicky „Hello {jméno},“ je v pořádku.
+   - Čísla a data v jazyce klienta: „1 490 €“, „31. 12. 2026“, „3–6 týdnů“ (správný tvar podle čísla).
+   - Žádné doslovné překlady a anglicismy („review s vámi“, „dle domluvy“); text si po sobě přečti jako rodilý mluvčí.
 2. Co se stalo / co posíláme (max. 3 odrážky)
 3. **Jeden další krok** s termínem a odkazem
 4. Podpis „Tým TopWebster · info@topwebster.cz“ + AI patička (CLAUDE.md)
