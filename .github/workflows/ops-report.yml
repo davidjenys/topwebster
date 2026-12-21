@@ -43,7 +43,8 @@ jobs:
           TOKEN: ${{ env.ADMIN_TOKEN }}
         run: |
           curl -fsS --retry 4 --retry-delay 15 --retry-all-errors -X POST -H "Authorization: Bearer $TOKEN" "$API/admin/retention" || true
-      - uses: anthropics/claude-code-action@v1
+      - if: env.ANTHROPIC_API_KEY != ''
+        uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
           prompt: |

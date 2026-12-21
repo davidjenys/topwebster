@@ -53,7 +53,7 @@ jobs:
           n=$(curl -fsS --retry 4 --retry-delay 15 --retry-all-errors -H "Authorization: Bearer $TOKEN" "$API/admin/orders?needs_action=true" | jq 'length')
           echo "pending=$n" >> "$GITHUB_OUTPUT"
       - name: Spustit orchestrátora (Claude Code)
-        if: steps.check.outputs.pending != '0'
+        if: steps.check.outputs.pending != '0' && env.ANTHROPIC_API_KEY != ''
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
