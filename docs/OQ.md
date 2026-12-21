@@ -5,7 +5,6 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 | ID | Otázka | Výchozí volba (platí do rozhodnutí) | Dopad | Vlastník |
 |---|---|---|---|---|
 | OQ-01 | Je IČO **05168791** opravdu tvoje (David Jenyš)? Jaké je přesné sídlo dle ARES a máš titul Ing. zapsaný v RŽP? | Používáme IČO 05168791, sídlo `[DOPLNIT]` | Patička webu, smlouvy, faktury (§ 435 OZ) | Dave |
-| OQ-02 | Jsi plátce DPH? | Neplátce: ceny jsou konečné, na fakturách „Nejsem plátce DPH“ | Ceník, faktury, EU klienti | Dave + finance agent |
 | OQ-04 | Značka a doména: **TopWebs (topwebs.cz + topwebs.eu)**, nebo **TopWebster (topwebster.cz + topwebster.eu)**? Obě .cz pravděpodobně volné, .com u obou obsazené, .eu neověřeno (viz docs/domain-and-brand.md). | Pracovní název TopWebster; po rozhodnutí spustit scripts/rebrand.sh | Značka, e-mail, všechny texty | Dave |
 | OQ-05 | Ceny balíčků: Vizitka 590 €, Firemní web 990 €, Webový systém od 1 490 €. Platí? Ceny v CZK pro CZ klienty? | Ano. CZ klienti vidí i CZK (kurz ČNB, zaokrouhleno na 100 Kč) | Web, nabídky | Dave |
 | OQ-06 | Které fakturační nástroje už používáš (Fakturoid / iDoklad / jiný)? Má tvůj tarif API? | Fakturoid API v3 | Automatická fakturace | Dave |
@@ -25,6 +24,7 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 ## Rozhodnuto
 | ID | Rozhodnutí | Datum | ADR |
 |---|---|---|---|
+| OQ-02 | Dave není plátce DPH, je identifikovaná osoba k dani. Ceny jsou konečné; EU B2B reverse charge. DIČ jen na fakturách do EU, ne na webu | 2026-12-21 | 0006 |
 | OQ-19 | Hlavní doména **topwebster.com** (registrována u Cloudflare). Schránky: Seznam Email Profi (doporučeno), transakční e-maily přes Resend na `mail.topwebster.com` | 2026-12-21 | – |
 | OQ-00 | Hosting: stávající Render workspace, bez navýšení nákladů | 2026-12-13 | 0002 |
 | OQ-03 | EU zakázky ano: Dave se registruje jako identifikovaná osoba; B2B služby do EU v režimu přenesení daňové povinnosti (DIČ klienta ověřené ve VIES), souhrnné hlášení měsíčně | 2026-12-13 | 0006 |

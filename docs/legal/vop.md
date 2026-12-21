@@ -16,7 +16,7 @@ a potvrdí jej jednorázovým kódem zaslaným na jeho e-mail. Zhotovitel uchov�
 2.4 Při komunikaci a příjmu poptávky zhotovitel využívá AI asistenta. Obsah nabídky vždy schvaluje zhotovitel.
 
 ## 3. Cena a platební podmínky
-3.1 Cena je pevná dle nabídky. [Zhotovitel není plátcem DPH.] / [Ceny jsou uvedeny bez DPH.]
+3.1 Cena je pevná dle nabídky. Zhotovitel není plátcem DPH, je identifikovanou osobou k dani.
 3.2 Pokud není dohodnuto jinak: 50 % ceny jako záloha splatná do 14 dnů od uzavření smlouvy, 50 % po předání díla.
 3.3 Práce na díle začínají po připsání zálohy. Termín dodání běží od připsání zálohy a dodání podkladů objednatelem.
 3.4 Vícepráce mimo rozsah nabídky se provádějí jen na základě písemného (i e-mailového) odsouhlasení ceny a termínu.
