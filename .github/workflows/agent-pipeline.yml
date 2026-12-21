@@ -68,7 +68,7 @@ jobs:
       - name: Uložit logy běhu
         if: always()
         run: |
-          git config user.name "topwebster-bot"; git config user.email "bot@topwebster.cz"
+          git config user.name "topwebster-bot"; git config user.email "bot@topwebster.com"
           # Do gitu jen záznamy bez osobních údajů (CLAUDE.md). Kontaktní údaje zůstávají v API.
           git add runs orders 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "agent run $(date -u +%FT%TZ)" && git push)

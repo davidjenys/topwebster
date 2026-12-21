@@ -10,6 +10,6 @@
 - Ceny uvádí asistent jen z veřejného ceníku. Pokud by uvedl něco jiného, platí ceník a písemná nabídka.
 - Přepis chatu uchováváme 90 dní, pokud nevznikne zakázka, pak po dobu zakázky (viz Zásady ochrany osobních údajů).
 - Do chatu prosím nepište hesla, čísla platebních karet ani citlivé osobní údaje.
-- Chcete jednat jen s člověkem? Napište na info@topwebster.cz.
+- Chcete jednat jen s člověkem? Napište na info@topwebster.com.
 
 Tento dokument plní informační povinnost podle čl. 50 nařízení (EU) 2024/1689 (AI Act).

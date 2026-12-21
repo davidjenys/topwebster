@@ -1,6 +1,6 @@
 # API pro agenty a web
 
-Základ: `https://api.topwebster.cz`. Admin endpointy vyžadují `Authorization: Bearer $TOPWEBSTER_ADMIN_TOKEN` (klient `scripts/api.sh`).
+Základ: `https://api.topwebster.com`. Admin endpointy vyžadují `Authorization: Bearer $TOPWEBSTER_ADMIN_TOKEN` (klient `scripts/api.sh`).
 Chyby: `400 bad_request` (s `fields`), `401`, `404`, `409` (stav/brána: `invalid_transition A→B`, `gate_required G2`, `wrong_state …`), `422` (chybí data), `429`.
 
 ## Veřejné (web)

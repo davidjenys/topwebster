@@ -50,7 +50,7 @@ Pokud objednatel do 10 dní nesdělí vady bránící užívání, má se za to,
 8.3 Vzorový formulář pro odstoupení je přílohou VOP.
 
 ## 9. Ochrana osobních údajů
-Řídí se Zásadami ochrany osobních údajů na https://topwebster.cz/cs/ochrana-udaju/.
+Řídí se Zásadami ochrany osobních údajů na https://topwebster.com/cs/ochrana-udaju/.
 
 ## 10. Závěrečná ustanovení
 10.1 Vztahy se řídí právem České republiky. Spotřebiteli tím nejsou odňata práva dle práva státu jeho bydliště.
@@ -62,7 +62,7 @@ inspekci jako subjekt mimosoudního řešení spotřebitelských sporů (adr.coi
 ## Příloha: Formulář pro odstoupení od smlouvy (B2C)
 (vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy; vzor dle nařízení vlády č. 363/2013 Sb.)
 
-- Adresát: Ing. David Jenyš, IČO 05168791, e-mail info@topwebster.cz
+- Adresát: Ing. David Jenyš, IČO 05168791, e-mail info@topwebster.com
 - Oznamuji, že tímto odstupuji od smlouvy o dílo (tvorba webových stránek), číslo zakázky: …
 - Datum uzavření smlouvy: …
 - Jméno a příjmení spotřebitele: …

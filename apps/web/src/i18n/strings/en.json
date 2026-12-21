@@ -105,7 +105,7 @@
   "chat.placeholder": "Type a message…",
   "chat.send": "Send",
   "chat.open": "Open AI assistant",
-  "chat.fallback": "The assistant is unavailable right now. Please use the enquiry form below or write to info@topwebster.cz.",
+  "chat.fallback": "The assistant is unavailable right now. Please use the enquiry form below or write to info@topwebster.com.",
   "quote.title": "Quote and contract",
   "quote.loading": "Loading the quote…",
   "quote.invalid": "This link is invalid or has expired. Please write to {email} and we will send a new one.",

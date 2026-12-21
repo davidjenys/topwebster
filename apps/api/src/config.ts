@@ -26,7 +26,7 @@ export function missingIntegrations(): string[] {
   return Object.entries(groups).filter(([, keys]) => keys.some((k) => !process.env[k])).map(([n]) => n);
 }
 
-export const webUrl = () => (process.env.PUBLIC_WEB_URL ?? 'https://topwebster.cz').replace(/\/$/, '');
-export const apiUrl = () => (process.env.PUBLIC_API_URL ?? 'https://api.topwebster.cz').replace(/\/$/, '');
+export const webUrl = () => (process.env.PUBLIC_WEB_URL ?? 'https://topwebster.com').replace(/\/$/, '');
+export const apiUrl = () => (process.env.PUBLIC_API_URL ?? 'https://api.topwebster.com').replace(/\/$/, '');
 export const brand = () => process.env.BRAND_NAME ?? 'TopWebster';
-export const replyTo = () => process.env.MAIL_REPLY_TO ?? 'info@topwebster.cz';
+export const replyTo = () => process.env.MAIL_REPLY_TO ?? 'info@topwebster.com';

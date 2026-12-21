@@ -21,4 +21,4 @@ Allow: /
 User-agent: SeznamBot
 Allow: /
 
-Sitemap: https://topwebster.cz/sitemap-index.xml
+Sitemap: https://topwebster.com/sitemap-index.xml
