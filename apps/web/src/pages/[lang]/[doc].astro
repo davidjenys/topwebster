@@ -17,7 +17,17 @@ const d = DOCS[doc as keyof typeof DOCS];
 const md = Object.entries(sources).find(([path]) => path.endsWith(`/${d.file}`))![1];
 // Zdroj je náš repozitář (důvěryhodný), přesto HTML v Markdownu zakazujeme; nevyplněná místa jsou vidět.
 const html = (marked.parse(md.replace(/</g, '&lt;'), { async: false }) as string)
-  .replace(/\[DOPLNIT[^\]]*\]/g, (m) => `<mark class="todo">${m}</mark>`);
+  .replace(/\[DOPLNIT[^\]]*\]/g, (m) => `<mark class="todo">${m}</mark>`)
+  // Tabulky: každá buňka dostane popisek sloupce, aby se na mobilu dala zobrazit pod sebou (CSS .legal td::before).
+  .replace(/<table>([\s\S]*?)<\/table>/g, (_, inner: string) => {
+    const heads = [...(inner.match(/<thead>[\s\S]*?<\/thead>/)?.[0] ?? '').matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)]
+      .map((m) => m[1].replace(/<[^>]+>/g, '').replace(/"/g, '&quot;').trim());
+    const body = inner.replace(/<tbody>([\s\S]*?)<\/tbody>/, (__, rows: string) => '<tbody>' + rows.replace(/<tr>([\s\S]*?)<\/tr>/g, (___, cells: string) => {
+      let i = 0;
+      return '<tr>' + cells.replace(/<td(\s[^>]*)?>/g, (m0, attrs = '') => `<td${attrs} data-label="${heads[i++] ?? ''}">`) + '</tr>';
+    }) + '</tbody>');
+    return `<div class="table-wrap"><table>${body}</table></div>`;
+  });
 ---
 <Base lang={lang} path={`${doc}/`} title={t(d.key)}>
   <article class="card legal" lang="cs">

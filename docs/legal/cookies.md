@@ -4,6 +4,7 @@ Web TopWebster používá jen **nezbytné** technické úložiště, a proto nez
 
 | Název | Typ | Účel | Platnost |
 |---|---|---|---|
-| `lang` | cookie + localStorage | zapamatování zvoleného jazyka | 1 rok |
+| `lang` | cookie a localStorage | zapamatování zvoleného jazyka | cookie 1 rok, localStorage do smazání v prohlížeči |
+| `bw-quote` | sessionStorage | po obnovení stránky s nabídkou zůstane nabídka otevřená | do zavření okna prohlížeče |
 
-Návštěvnost měříme bez cookies a bez osobních údajů (agregovaně). Pokud v budoucnu přidáme jiné cookies, vyžádáme si předem souhlas.
+Návštěvnost neměříme a nepoužíváme reklamní ani analytické nástroje. Pokud je v budoucnu přidáme, vyžádáme si předem Váš souhlas.

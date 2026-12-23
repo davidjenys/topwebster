@@ -284,6 +284,16 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .legal { max-width: 880px; }
 .legal table { border-collapse: collapse; width: 100%; }
 .legal th, .legal td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
+.legal th { white-space: nowrap; }
+.legal td { overflow-wrap: anywhere; vertical-align: top; }
+/* Na mobilu se řádky tabulek skládají pod sebe: každý řádek je karta, u hodnot je název sloupce (data-label). */
+@media (max-width: 700px) {
+  .legal table, .legal tbody, .legal tr, .legal td { display: block; width: 100%; }
+  .legal thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .legal tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .legal td { border: 0; padding: 4px 0; }
+  .legal td::before { content: attr(data-label); display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
+}
 mark.todo { background: color-mix(in srgb, var(--err) 18%, transparent); color: var(--err); border-radius: 4px; padding: 0 4px; }
 code { overflow-wrap: anywhere; }
 
