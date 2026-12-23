@@ -23,7 +23,7 @@ const clean = (s: string) => s.replace(/[{}\r]/g, '').replace(/\n+/g, ' ').trim(
 
 export function renderContract(d: ContractData): string {
   const tpl = read('smlouva-o-dilo.md');
-  const termsVersion = read('vop.md').match(/Účinné od ([^.\n]+)/)?.[1]?.trim() ?? '[DOPLNIT datum VOP]';
+  const termsVersion = read('vop.md').match(/Účinné od (\d{1,2}\.\s?\d{1,2}\.\s?\d{4})/)?.[1]?.trim() ?? '[DOPLNIT datum VOP]';
   const b = d.client.billing ?? {};
   const address = [b.street, [b.zip, b.city].filter(Boolean).join(' '), d.client.country].filter((x): x is string => Boolean(x)).map(clean).join(', ');
   const fmtDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('cs-CZ', { timeZone: 'UTC' });

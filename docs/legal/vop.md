@@ -1,6 +1,6 @@
 # Všeobecné obchodní podmínky TopWebster
 
-Účinné od [DOPLNIT datum]. Verze 1.0.
+Účinné od 23. 12. 2026. Verze 1.0.
 
 ## 1. Úvodní ustanovení
 1.1 Tyto obchodní podmínky (dále „VOP“) upravují vztahy mezi zhotovitelem **Ing. David Jenyš**, IČO 05168791, se sídlem Dědická 1014/21, Slatina, 627 00 Brno,

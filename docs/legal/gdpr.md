@@ -14,11 +14,12 @@
 
 ## Zpracovatelé a příjemci
 - Google Cloud EMEA Ltd. (hosting webu a API, region EU Belgie)
-- Neon, Inc. (databáze, region EU Frankfurt) [DOPLNIT ověřit DPA]
-- Anthropic (AI asistent pro zpracování poptávky; obsah chatu se nepoužívá k trénování modelů dle podmínek API) [DOPLNIT ověřit aktuální podmínky a DPA]
+- Neon (databáze, region EU Frankfurt); smlouva o zpracování (DPA) je součástí podmínek služby
+- Anthropic, PBC (AI asistent pro upřesnění poptávky; podle obchodních podmínek API se obsah nepoužívá k trénování modelů; DPA se standardními smluvními doložkami je součástí obchodních podmínek)
 - Fakturoid s.r.o. (fakturace)
-- Resend, Inc. (odesílání transakčních e-mailů) [DOPLNIT ověřit DPA a předání do USA]
-- Cloudflare, Inc. (DNS a přeposílání e-mailů)
+- Plus Five Five, Inc. (Resend; odesílání automatických e-mailů; DPA se standardními smluvními doložkami je součástí podmínek služby)
+- Cloudflare, Inc. (DNS domény)
+- Seznam.cz, a.s. (e-mailová schránka info@topwebster.com)
 - GitHub, Inc. (správa zdrojového kódu a automatizace; osobní údaje klientů se v repozitáři neukládají)
 
 U zpracovatelů mimo EU je přenos zajištěn standardními smluvními doložkami nebo rámcem EU–US Data Privacy Framework.

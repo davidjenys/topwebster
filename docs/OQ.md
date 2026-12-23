@@ -17,13 +17,13 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 | OQ-13 | Pracovní smlouva u zaměstnavatele: nebrání vedlejší činnosti OSVČ (konkurenční doložka, souhlas)? | Předpoklad: nebrání | Právní riziko | Dave |
 | OQ-14 | Kde budou hostované weby klientů? Na tvém Render účtu (bandwidth ze sdíleného limitu), nebo vždy na účtu klienta? | Statické weby klientů na **účtu klienta** (Render/Cloudflare free), my jen nasazujeme. Bez vazby nákladů na tebe | Náklady, odpovědnost | Dave |
 | OQ-15 | Rozsah jazyků: přepínač nabízí 24 úředních jazyků EU + ukrajinštinu. Ruční kontrola překladů rodilým mluvčím jen pro CS/SK/EN/DE/PL? | Ano, ostatní jazyky strojově (Claude) + označení „překlad pomocí AI“ | Kvalita, náklady | Dave |
-| OQ-17 | **Blokátor spuštění:** doplnit v `docs/legal` sídlo (ulice, PSČ), živnostenský úřad, DIČ, datum účinnosti VOP a ověřit DPA Anthropic a Resend (`npm run legal:check` → 10 míst). | Do doplnění API odmítá vystavit nabídku (`contract_has_placeholders`) | Smlouvy, GDPR, patička | Dave |
 | OQ-18 | GitHub repo `davidjenys/topwebster` (privátní) + nahrání kódu. Claude repo založit nemůže. | Po založení prázdného repa ho Claude nahraje | Nasazení | Dave |
 | OQ-16 | Garance a podpora po spuštění: kolik dní bezplatných oprav? Paušál správy? | 30 dní oprav zdarma; správa 29 €/měs. volitelně | VOP, smlouva | Dave |
 
 ## Rozhodnuto
 | ID | Rozhodnutí | Datum | ADR |
 |---|---|---|---|
+| OQ-17 | Právní dokumenty doplněny: datum účinnosti VOP 23. 12. 2026, ověřené DPA (Neon, Anthropic, Resend jsou součástí jejich podmínek se standardními smluvními doložkami), doplněn Seznam.cz jako poskytovatel schránky. Doporučeno nechat VOP a smlouvu zkontrolovat advokátem | 2026-12-23 | – |
 | OQ-02 | Dave není plátce DPH, je identifikovaná osoba k dani. Ceny jsou konečné; EU B2B reverse charge. DIČ jen na fakturách do EU, ne na webu | 2026-12-21 | 0006 |
 | OQ-19 | Hlavní doména **topwebster.com** (registrována u Cloudflare). Schránky: Seznam Email Profi (doporučeno), transakční e-maily přes Resend na `mail.topwebster.com` | 2026-12-21 | – |
 | OQ-00 | Hosting: stávající Render workspace, bez navýšení nákladů | 2026-12-13 | 0002 |

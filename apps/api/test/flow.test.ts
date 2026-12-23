@@ -196,6 +196,7 @@ test('celý tok: poptávka → nabídka → smlouva OTP → záloha → platba �
   assert.match(view.contractMarkdown, new RegExp(`Smlouva o dílo č\\. ${id}`));
   assert.match(view.contractMarkdown, /Masarykova 1, 60200 Brno, CZ/);
   assert.match(view.contractMarkdown, /990 EUR/);
+  assert.match(view.contractMarkdown, /ve znění ze dne \d{1,2}\. \d{1,2}\. \d{4} \(příloha 3\)/, "celé datum VOP, ne jen den");
   assert.doesNotMatch(view.contractMarkdown, /\{\{|Sleva 10/);
   assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true }))).status, 400);
   assert.equal((await app.request('/public/quotes/accept', json({ token, agreeTerms: true, agreeContract: true, allowReference: true }))).status, 200);
