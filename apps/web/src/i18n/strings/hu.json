@@ -105,6 +105,7 @@
   "chat.placeholder": "Írjon üzenetet…",
   "chat.send": "Küldés",
   "chat.open": "MI-asszisztens megnyitása",
+  "chat.close": "Bezárás",
   "chat.fallback": "Az asszisztens most nem érhető el. Kérjük, használja a lenti ajánlatkérő űrlapot, vagy írjon az info@topwebster.com címre.",
   "quote.title": "Ajánlat és szerződés",
   "quote.loading": "Az ajánlat betöltése…",

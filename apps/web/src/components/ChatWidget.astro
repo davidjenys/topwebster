@@ -28,6 +28,9 @@ const cfg = {
     <header>
       <strong>{t('chat.title')}</strong>
       <small>{t('chat.disclosure')} <a href={`/${lang}/ai-asistent/`}>{t('legal.ai')}</a></small>
+      <button id="bw-chat-close" type="button" aria-label={t('chat.close')}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
     </header>
     <ol id="bw-chat-log" aria-live="polite"></ol>
     <div id="bw-chat-opts"></div>

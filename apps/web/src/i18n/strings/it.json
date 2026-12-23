@@ -105,6 +105,7 @@
   "chat.placeholder": "Scrivi un messaggio…",
   "chat.send": "Invia",
   "chat.open": "Apri l'assistente AI",
+  "chat.close": "Chiudi",
   "chat.fallback": "L'assistente non è disponibile al momento. Usa il modulo di richiesta qui sotto o scrivi a info@topwebster.com.",
   "quote.title": "Preventivo e contratto",
   "quote.loading": "Caricamento del preventivo…",

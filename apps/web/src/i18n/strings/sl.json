@@ -105,6 +105,7 @@
   "chat.placeholder": "Napišite sporočilo…",
   "chat.send": "Pošlji",
   "chat.open": "Odpri asistenta UI",
+  "chat.close": "Zapri",
   "chat.fallback": "Asistent trenutno ni na voljo. Uporabite obrazec za povpraševanje spodaj ali pišite na info@topwebster.com.",
   "quote.title": "Ponudba in pogodba",
   "quote.loading": "Nalagamo ponudbo…",

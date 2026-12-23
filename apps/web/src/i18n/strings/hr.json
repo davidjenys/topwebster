@@ -105,6 +105,7 @@
   "chat.placeholder": "Napišite poruku…",
   "chat.send": "Pošalji",
   "chat.open": "Otvori AI asistenta",
+  "chat.close": "Zatvori",
   "chat.fallback": "Asistent trenutačno nije dostupan. Upotrijebite obrazac za upit u nastavku ili pišite na info@topwebster.com.",
   "quote.title": "Ponuda i ugovor",
   "quote.loading": "Učitavamo ponudu…",

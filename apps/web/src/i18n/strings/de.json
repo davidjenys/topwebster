@@ -105,6 +105,7 @@
   "chat.placeholder": "Nachricht schreiben…",
   "chat.send": "Senden",
   "chat.open": "KI-Assistenten öffnen",
+  "chat.close": "Schließen",
   "chat.fallback": "Der Assistent ist gerade nicht verfügbar. Bitte nutzen Sie das Anfrageformular unten oder schreiben Sie an info@topwebster.com.",
   "quote.title": "Angebot und Vertrag",
   "quote.loading": "Angebot wird geladen…",

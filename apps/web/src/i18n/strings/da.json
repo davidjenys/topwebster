@@ -105,6 +105,7 @@
   "chat.placeholder": "Skriv en besked…",
   "chat.send": "Send",
   "chat.open": "Åbn AI-assistenten",
+  "chat.close": "Luk",
   "chat.fallback": "Assistenten er ikke tilgængelig lige nu. Brug forespørgselsformularen nedenfor, eller skriv til info@topwebster.com.",
   "quote.title": "Tilbud og kontrakt",
   "quote.loading": "Indlæser tilbuddet…",

@@ -232,11 +232,14 @@
     a.href = cfg.privacyUrl; a.textContent = T['lead.privacy']; a.target = '_blank'; a.rel = 'noopener';
     span.appendChild(a);
     consent.append(cb, span);
-    f.appendChild(consent);
     const go = document.createElement('button');
     go.type = 'submit';
     go.textContent = T['chat.toSummary'];
-    f.appendChild(go);
+    // Souhlas a tlačítko drží spodní lišta, aby byly vidět i při otevřené klávesnici na mobilu.
+    const foot = document.createElement('div');
+    foot.className = 'chat-foot';
+    foot.append(consent, go);
+    f.appendChild(foot);
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!f.reportValidity()) return;
@@ -379,14 +382,18 @@
     advance();
   }
 
-  toggle.addEventListener('click', () => {
-    const open = panel.hidden;
+  // Na mobilu je panel přes celou obrazovku a stránka pod ním se nesmí posouvat (třída na <html>, viz CSS).
+  const show = (open) => {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('chat-open', open);
     if (open && !log.children.length) restart();
-  });
+    if (open) pin();
+  };
+  toggle.addEventListener('click', () => show(panel.hidden));
+  $('bw-chat-close').addEventListener('click', () => { show(false); toggle.focus(); });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+    if (e.key === 'Escape' && !panel.hidden) { show(false); toggle.focus(); }
   });
 })();

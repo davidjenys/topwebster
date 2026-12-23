@@ -29,5 +29,9 @@ export async function sendMail(m: { to: string; subject: string; text: string; h
     }),
     signal: AbortSignal.timeout(10_000)
   });
-  if (!res.ok) throw new Error(`mail ${res.status}`);
+  if (!res.ok) {
+    // Důvod odmítnutí od poskytovatele (bez tajných hodnot), ať je v logu jasné, co opravit.
+    const why = await res.text().then((t) => t.replace(/re_[A-Za-z0-9_]+/g, 're_***').slice(0, 200)).catch(() => '');
+    throw new Error(`mail ${res.status} ${why}`.trim());
+  }
 }

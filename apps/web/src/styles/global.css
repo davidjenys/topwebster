@@ -301,7 +301,19 @@ footer nav a { display: inline-block; padding: 10px 0; color: var(--muted); }
 #bw-chat-toggle { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: var(--shadow); }
 #bw-chat-panel { width: 390px; max-width: calc(100vw - 32px); max-height: min(680px, calc(100dvh - 110px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
 #bw-chat-panel[hidden] { display: none; }
-#bw-chat-panel header { background: var(--deep); color: var(--deep-ink); padding: 14px 16px; display: grid; gap: 2px; flex: none; }
+#bw-chat-panel header { background: var(--deep); color: var(--deep-ink); padding: 14px 8px 14px 16px; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 2px; flex: none; }
+#bw-chat-panel header > :not(button) { grid-column: 1; }
+#bw-chat-close { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--deep-ink); cursor: pointer; }
+#bw-chat-close:hover, #bw-chat-close:focus-visible { background: rgba(255, 255, 255, .12); }
+#bw-chat-log, #bw-chat-opts { overscroll-behavior: contain; }
+.chat-foot { position: sticky; bottom: -16px; display: grid; gap: 10px; margin: 0 -16px -16px; padding: 10px 16px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+@media (max-width: 600px) {
+  #bw-chat { right: 12px; bottom: 12px; }
+  #bw-chat-panel:not([hidden]) { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; z-index: 60; }
+  #bw-chat:has(#bw-chat-panel:not([hidden])) #bw-chat-toggle { display: none; }
+  #bw-chat-opts { max-height: 72%; }
+  html.chat-open, html.chat-open body { overflow: hidden; }
+}
 #bw-chat-panel header a { color: var(--deep-ink); }
 #bw-chat-log { position: relative; list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-height: 120px; overflow: auto; }
 #bw-chat-log li { max-width: 85%; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }

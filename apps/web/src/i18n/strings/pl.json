@@ -105,6 +105,7 @@
   "chat.placeholder": "Napisz wiadomość…",
   "chat.send": "Wyślij",
   "chat.open": "Otwórz asystenta AI",
+  "chat.close": "Zamknij",
   "chat.fallback": "Asystent jest teraz niedostępny. Skorzystaj z formularza poniżej lub napisz na info@topwebster.com.",
   "quote.title": "Oferta i umowa",
   "quote.loading": "Wczytuję ofertę…",

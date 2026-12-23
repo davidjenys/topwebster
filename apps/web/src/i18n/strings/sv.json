@@ -105,6 +105,7 @@
   "chat.placeholder": "Skriv ett meddelande…",
   "chat.send": "Skicka",
   "chat.open": "Öppna AI-assistenten",
+  "chat.close": "Stäng",
   "chat.fallback": "Assistenten är inte tillgänglig just nu. Använd förfrågningsformuläret nedan eller skriv till info@topwebster.com.",
   "quote.title": "Offert och avtal",
   "quote.loading": "Laddar offerten…",

@@ -105,6 +105,7 @@
   "chat.placeholder": "Escreva uma mensagem…",
   "chat.send": "Enviar",
   "chat.open": "Abrir o assistente de IA",
+  "chat.close": "Fechar",
   "chat.fallback": "O assistente não está disponível neste momento. Use o formulário de pedido abaixo ou escreva para info@topwebster.com.",
   "quote.title": "Orçamento e contrato",
   "quote.loading": "A carregar o orçamento…",
