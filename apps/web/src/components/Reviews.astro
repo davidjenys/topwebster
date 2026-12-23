@@ -20,7 +20,18 @@ const msgs = { ok: t('reviews.form.ok'), err: t('reviews.form.err'), verified: t
       </div>
       <fieldset class="stars">
         <legend>{t('reviews.form.rating')}</legend>
-        {[5, 4, 3, 2, 1].map((n) => <label><input type="radio" name="rating" value={n} required checked={n === 5} /> {'★'.repeat(n)}<span class="sr-only"> {n}/5</span></label>)}
+        {/* Hvězdičky: radia v pořadí 5→1 a row-reverse, takže vybraná hvězda vyplní i všechny vlevo (CSS ~). */}
+        <div class="star-pick">
+          {[5, 4, 3, 2, 1].map((n) => (
+            <Fragment>
+              <input type="radio" id={`rating-${n}`} name="rating" value={n} required />
+              <label for={`rating-${n}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.75 6.35.92-4.6 4.48 1.09 6.32L12 17.29l-5.68 2.98 1.09-6.32-4.6-4.48 6.35-.92z" /></svg>
+                <span class="sr-only">{n}/5</span>
+              </label>
+            </Fragment>
+          ))}
+        </div>
       </fieldset>
       <label>{t('reviews.form.body')}<textarea name="body" required minlength="10" maxlength="2000" rows="4"></textarea></label>
       <label>{t('reviews.form.name')}<input name="displayName" maxlength="80" /></label>

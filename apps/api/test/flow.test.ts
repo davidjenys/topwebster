@@ -150,7 +150,7 @@ test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla
     answers: [{ q: 'Co potřebujete?', a: 'Rezervace nebo objednávky' }, { q: 'V kolika jazycích má web být?', a: 'Ve dvou' }], notes: '- 3 masérky, každá vlastní kalendář' });
   assert.equal(guided.status, 200);
   const mail = lastMail('pruvodce@example.com');
-  assert.match(mail.text, /Shrnutí vaší poptávky:\n- Co potřebujete\?: Rezervace nebo objednávky/);
+  assert.match(mail.text, /Shrnutí Vaší poptávky:\n- Co potřebujete\?: Rezervace nebo objednávky/);
   assert.match(mail.text, /Popis:\nRezervace masáží s platbou předem\./);
   assert.match(mail.text, /Upřesnění:\n- 3 masérky/);
   // Majitel dostane upozornění na každou poptávku i s kontaktem na zákazníka.

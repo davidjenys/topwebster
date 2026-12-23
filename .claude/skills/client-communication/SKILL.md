@@ -6,7 +6,8 @@ description: Psaní e-mailů a zpráv klientům v jejich jazyce podle šablon To
 # Komunikace s klientem
 
 Struktura každé zprávy:
-1. Oslovení a jedna věta kontextu („K vaší poptávce firemního webu…“)
+1. Česky oslovujeme vykáním s velkým písmenem (Vy, Vás, Vám, Váš, Vaše…), na webu i v e-mailech.
+1. Oslovení a jedna věta kontextu („K Vaší poptávce firemního webu…“)
    - Česky a slovensky jen „Dobrý den,“ / „Dobrý deň,“ bez jména. Nikdy jméno v 1. pádě („Dobrý den, Jan Novák,“ je chyba).
      Oslovení s 5. pádem („Dobrý den, pane Nováku,“) jen tehdy, když klient sám tak podepisuje nebo oslovuje a pohlaví i tvar jsou jisté.
    - Anglicky „Hello {jméno},“ je v pořádku.

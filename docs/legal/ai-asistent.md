@@ -1,10 +1,10 @@
 # Jak funguje náš AI asistent
 
-- V chatu na webu s vámi komunikuje **umělá inteligence** (jazykový model Claude od společnosti Anthropic). Vždy je tak označena.
-- Chat vás provede poptávkou pomocí předem připravených otázek; tato část umělou inteligenci nepoužívá. AI (model Claude)
-  vám může položit nejvýše tři doplňující otázky k popisu webu. Dostane jen vaše odpovědi a popis, **jméno, e-mail ani
+- V chatu na webu s Vámi komunikuje **umělá inteligence** (jazykový model Claude od společnosti Anthropic). Vždy je tak označena.
+- Chat Vás provede poptávkou pomocí předem připravených otázek; tato část umělou inteligenci nepoužívá. AI (model Claude)
+  Vám může položit nejvýše tři doplňující otázky k popisu webu. Dostane jen Vaše odpovědi a popis, **jméno, e-mail ani
   další kontaktní údaje jí nepředáváme**. Na konci vidíte shrnutí, můžete ho upravit a teprve pak poptávku odešlete;
-  shrnutí vám přijde e-mailem.
+  shrnutí Vám přijde e-mailem.
 - Asistent pomáhá sepsat zadání webu a odpovídá na obecné dotazy. **Nabídku, cenu a smlouvu vždy schvaluje člověk**
   (Ing. David Jenyš), v případě standardních balíčků podle předem schválených pravidel ceníku.
 - Ceny uvádí asistent jen z veřejného ceníku. Pokud by uvedl něco jiného, platí ceník a písemná nabídka.

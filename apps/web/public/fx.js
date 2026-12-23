@@ -44,6 +44,24 @@
     setTop();
     root.addEventListener('resize', setTop, { passive: true });
   }
+  // Přilepené záhlaví srovnávací tabulky: dokud je přilepené, nemá zaoblené rohy (jinak by v rozích prosvítal text pod ním).
+  // Skript běží hned za úvodem, kdy tabulka ještě není v DOM – nastavíme to až po načtení stránky.
+  var setupStuck = function () {
+  var cmp = doc.querySelector('.compare');
+  if (cmp && top) {
+    var queued = false;
+    var check = function () {
+      queued = false;
+      var r = cmp.getBoundingClientRect();
+      cmp.classList.toggle('stuck', r.top < top.offsetHeight && r.bottom > top.offsetHeight + 80);
+    };
+    var onScroll = function () { if (!queued) { queued = true; root.requestAnimationFrame(check); } };
+    root.addEventListener('scroll', onScroll, { passive: true });
+    root.addEventListener('resize', onScroll, { passive: true });
+    check();
+  }
+  };
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', setupStuck); else setupStuck();
   var dataEl = doc.getElementById('fx-data');
   if (!dataEl) return;
   var cfg;

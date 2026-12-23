@@ -166,7 +166,9 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 .thread .tag { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--thread) 26%, var(--surface)); }
 @media (max-width: 860px) {
   .thread { grid-template-columns: 1fr; gap: 26px; }
-  .thread::before { left: 13px; right: auto; top: 12px; bottom: 12px; width: 2px; height: auto; }
+  /* Na mobilu kreslí čáru každý krok směrem k dalšímu, takže končí přesně u posledního uzlu. */
+  .thread::before { content: none; }
+  .thread li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: -26px; width: 2px; background: var(--thread); }
   .thread li { padding: 0 0 0 48px; }
 }
 
@@ -197,6 +199,8 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 .compare thead th { position: sticky; top: var(--top-h, 68px); z-index: 2; background: var(--surface); padding: 18px 8px 14px; vertical-align: bottom; text-align: center; border-bottom: 1px solid var(--line); }
 .compare thead td { position: sticky; top: var(--top-h, 68px); z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); border-top-left-radius: var(--r-lg); }
 .compare thead th:last-child { border-top-right-radius: var(--r-lg); }
+/* Když je záhlaví přilepené pod hlavičkou webu, zaoblené rohy by nechaly prosvítat text pod nimi (třída .stuck z public/fx.js). */
+.compare.stuck thead td, .compare.stuck thead th:last-child { border-radius: 0; }
 .compare thead th.featured { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); box-shadow: inset 0 3px 0 var(--accent); }
 .pkg-name { display: block; font: 600 1.02rem/1.2 var(--display); color: var(--ink); text-wrap: balance; }
 .pkg-price { display: block; margin-top: 4px; font-weight: 500; font-size: .88rem; color: var(--muted); white-space: nowrap; }
@@ -345,3 +349,13 @@ footer nav a { display: inline-block; padding: 10px 0; color: var(--muted); }
 .summary .est { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 0 0 10px 10px; cursor: default; }
 #bw-chat-log { overflow-x: hidden; }
 #bw-chat-log li, .me-edit { box-sizing: border-box; min-width: 0; word-break: break-word; }
+/* Hodnocení hvězdičkami: prázdné obrysy, klepnutí vyplní vybranou hvězdu i všechny vlevo. */
+.star-pick { position: relative; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.star-pick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.star-pick label { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; }
+.star-pick svg { width: 32px; height: 32px; fill: transparent; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; transition: fill .12s ease, stroke .12s ease; }
+.star-pick input:checked ~ label svg { fill: var(--thread); stroke: var(--thread); }
+.star-pick:hover input:checked ~ label svg { fill: transparent; stroke: var(--muted); }
+.star-pick:hover label:hover svg, .star-pick:hover label:hover ~ label svg { fill: var(--thread); stroke: var(--thread); }
+.star-pick input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .star-pick svg { transition: none; } }
