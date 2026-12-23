@@ -355,7 +355,10 @@ footer nav a { display: inline-block; padding: 10px 0; color: var(--muted); }
 .star-pick label { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; }
 .star-pick svg { width: 32px; height: 32px; fill: transparent; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; transition: fill .12s ease, stroke .12s ease; }
 .star-pick input:checked ~ label svg { fill: var(--thread); stroke: var(--thread); }
-.star-pick:hover input:checked ~ label svg { fill: transparent; stroke: var(--muted); }
-.star-pick:hover label:hover svg, .star-pick:hover label:hover ~ label svg { fill: var(--thread); stroke: var(--thread); }
+/* Náhled při najetí jen pro myš: na dotykových displejích „visí“ hover po klepnutí a přebil by vybranou hvězdu. */
+@media (hover: hover) and (pointer: fine) {
+  .star-pick:hover input:checked ~ label svg { fill: transparent; stroke: var(--muted); }
+  .star-pick:hover label:hover svg, .star-pick:hover label:hover ~ label svg { fill: var(--thread); stroke: var(--thread); }
+}
 .star-pick input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .star-pick svg { transition: none; } }
