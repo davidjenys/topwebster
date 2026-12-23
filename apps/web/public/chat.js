@@ -383,12 +383,35 @@
     advance();
   }
 
+  // Klávesnice na iPhonu nezmenší stránku, jen viditelnou část (visualViewport). Panel se proto drží přesně jí.
+  const vv = window.visualViewport;
+  const small = window.matchMedia('(max-width: 600px)');
+  const fit = () => {
+    const on = !!vv && !panel.hidden && small.matches && vv.scale <= 1.01; // při přiblížení prsty panel neměníme
+    panel.style.height = on ? `${vv.height}px` : '';
+    panel.style.top = on ? `${vv.offsetTop}px` : '';
+    panel.style.bottom = on ? 'auto' : '';
+    // Klávesnice je otevřená, když z okna zbývá výrazně méně, než je jeho výška.
+    panel.classList.toggle('kb', on && vv.height < innerHeight * 0.8);
+    if (!on) return;
+    pin();
+    const field = document.activeElement;
+    if (opts.contains(field) && field.matches('input, textarea, select')) {
+      const f = field.getBoundingClientRect(); const o = opts.getBoundingClientRect();
+      if (f.bottom > o.bottom - 8) opts.scrollTop += f.bottom - o.bottom + 8;
+      else if (f.top < o.top + 28) opts.scrollTop -= o.top + 28 - f.top; // i s popiskem nad polem
+    }
+  };
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  small.addEventListener('change', fit);
+
   // Na mobilu je panel přes celou obrazovku a stránka pod ním se nesmí posouvat (třída na <html>, viz CSS).
   const show = (open) => {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('chat-open', open);
     if (open && !log.children.length) restart();
+    fit();
     if (open) pin();
   };
   toggle.addEventListener('click', () => show(panel.hidden));

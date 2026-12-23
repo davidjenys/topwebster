@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "i18n:check": "node scripts/i18n-check.mjs",
     "legal:check": "node scripts/legal-check.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -21,6 +22,7 @@
     "marked": "^18.4.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "flag-icons": "^7.2.3"
   },
   "overrides": {
