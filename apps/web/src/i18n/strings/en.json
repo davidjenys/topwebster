@@ -239,6 +239,7 @@
   "chat.submit": "Send enquiry",
   "chat.restart": "Start again",
   "chat.back": "Back",
+  "chat.change": "Change",
   "chat.continue": "Continue",
   "chat.sending": "Sending…",
   "chat.sent": "Done, we have your enquiry. We have e-mailed the summary to {email}. You will get a fixed-price quote within 24 hours.",

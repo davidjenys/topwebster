@@ -239,6 +239,7 @@
   "chat.submit": "Envoyer la demande",
   "chat.restart": "Recommencer",
   "chat.back": "Retour",
+  "chat.change": "Modifier",
   "chat.continue": "Continuer",
   "chat.sending": "Envoi en cours…",
   "chat.sent": "C'est fait, nous avons bien reçu votre demande. Nous avons envoyé le récapitulatif à {email}. Vous recevrez votre devis à prix fixe sous 24 heures.",

@@ -239,6 +239,7 @@
   "chat.submit": "Anfrage senden",
   "chat.restart": "Neu beginnen",
   "chat.back": "Zurück",
+  "chat.change": "Ändern",
   "chat.continue": "Weiter",
   "chat.sending": "Wird gesendet…",
   "chat.sent": "Fertig, Ihre Anfrage ist bei uns. Die Zusammenfassung haben wir an {email} gesendet. Ihr Festpreisangebot erhalten Sie innerhalb von 24 Stunden.",

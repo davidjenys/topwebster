@@ -239,6 +239,7 @@
   "chat.submit": "Trimiteți solicitarea",
   "chat.restart": "Începeți din nou",
   "chat.back": "Înapoi",
+  "chat.change": "Modificați",
   "chat.continue": "Continuați",
   "chat.sending": "Se trimite…",
   "chat.sent": "Gata, am primit solicitarea. Am trimis rezumatul la {email}. Veți primi oferta cu preț fix în 24 de ore.",

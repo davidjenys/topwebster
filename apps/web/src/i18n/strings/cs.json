@@ -244,6 +244,7 @@
   "chat.submit": "Odeslat poptávku",
   "chat.restart": "Začít znovu",
   "chat.back": "Zpět",
+  "chat.change": "Změnit",
   "chat.continue": "Pokračovat",
   "chat.sending": "Odesílám…",
   "chat.sent": "Hotovo, poptávku máme. Shrnutí jsme poslali na {email}. Nabídku s pevnou cenou vám pošleme do 24 hodin.",

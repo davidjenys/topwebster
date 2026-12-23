@@ -52,13 +52,13 @@ const featured = 1;
         </tr>
       </thead>
       <tbody>
-        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.scope')}</th></tr>
+        <tr class="group"><th scope="rowgroup">{t('pricing.g.scope')}</th>{ids.map(() => <td aria-hidden="true"></td>)}</tr>
         <tr><th scope="row">{t('pricing.r.pages')}</th>{pkgs.map(([, p]) => <td>{t('pricing.pages', { n: p.pages })}</td>)}</tr>
         <tr><th scope="row">{t('pricing.r.langs')}</th>{pkgs.map(([, p]) => <td>{p.langs}</td>)}</tr>
         <tr><th scope="row">{t('pricing.r.weeks')}</th>{pkgs.map(([, p]) => <td>{t('pricing.weeks', { a: p.weeks[0], b: p.weeks[1] })}</td>)}</tr>
       </tbody>
       <tbody>
-        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.features')}</th></tr>
+        <tr class="group"><th scope="rowgroup">{t('pricing.g.features')}</th>{ids.map(() => <td aria-hidden="true"></td>)}</tr>
         {features.map(([f, has]) => (
           <tr>
             <th scope="row">{t(`pricing.f.${f}`)}</th>
@@ -74,7 +74,7 @@ const featured = 1;
         ))}
       </tbody>
       <tbody>
-        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.all')}</th></tr>
+        <tr class="group"><th scope="rowgroup">{t('pricing.g.all')}</th>{ids.map(() => <td aria-hidden="true"></td>)}</tr>
         {pricing.included.map((f) => (
           <tr>
             <th scope="row">{t(`pricing.f.${f}`, { days: pricing.freeFixDays })}</th>
@@ -88,7 +88,7 @@ const featured = 1;
         ))}
       </tbody>
       <tbody>
-        <tr class="group"><th scope="colgroup" colspan={ids.length + 1}>{t('pricing.g.extra')}</th></tr>
+        <tr class="group"><th scope="rowgroup">{t('pricing.g.extra')}</th>{ids.map(() => <td aria-hidden="true"></td>)}</tr>
         <tr><th scope="row">{t('pricing.x.page')}</th>{ids.map(() => <td>+<span data-eur={x.extraPage}>{eur(x.extraPage)}</span></td>)}</tr>
         <tr><th scope="row">{t('pricing.x.lang')}</th>{ids.map(() => <td>+<span data-eur={x.extraLanguage}>{eur(x.extraLanguage)}</span></td>)}</tr>
         <tr><th scope="row">{t('pricing.x.maint')}</th>{ids.map(() => <td><span data-eur={x.maintenanceMonthly}>{eur(x.maintenanceMonthly)}</span> {t('pricing.perMonth')}</td>)}</tr>
@@ -96,5 +96,5 @@ const featured = 1;
     </table>
   </div>
 
-  <p class="muted">{t('pricing.note')}</p>
+  <p class="muted price-note">{t('pricing.note')}</p>
 </section>

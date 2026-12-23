@@ -239,6 +239,7 @@
   "chat.submit": "Pošlji povpraševanje",
   "chat.restart": "Začni znova",
   "chat.back": "Nazaj",
+  "chat.change": "Spremeni",
   "chat.continue": "Naprej",
   "chat.sending": "Pošiljamo…",
   "chat.sent": "Končano, vaše povpraševanje je pri nas. Povzetek smo poslali na {email}. Ponudbo s fiksno ceno boste prejeli v 24 urah.",

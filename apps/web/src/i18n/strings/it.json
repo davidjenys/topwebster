@@ -239,6 +239,7 @@
   "chat.submit": "Invia la richiesta",
   "chat.restart": "Ricomincia",
   "chat.back": "Indietro",
+  "chat.change": "Modifica",
   "chat.continue": "Continua",
   "chat.sending": "Invio in corso…",
   "chat.sent": "Fatto, abbiamo ricevuto la tua richiesta. Abbiamo inviato il riepilogo a {email}. Riceverai il preventivo a prezzo fisso entro 24 ore.",

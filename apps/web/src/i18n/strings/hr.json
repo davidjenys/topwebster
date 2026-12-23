@@ -239,6 +239,7 @@
   "chat.submit": "Pošalji upit",
   "chat.restart": "Kreni ispočetka",
   "chat.back": "Natrag",
+  "chat.change": "Promijeni",
   "chat.continue": "Nastavi",
   "chat.sending": "Šaljemo…",
   "chat.sent": "Gotovo, vaš je upit kod nas. Sažetak smo poslali na {email}. Ponudu s fiksnom cijenom dobit ćete u roku od 24 sata.",

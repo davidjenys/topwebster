@@ -239,6 +239,7 @@
   "chat.submit": "Aanvraag versturen",
   "chat.restart": "Opnieuw beginnen",
   "chat.back": "Terug",
+  "chat.change": "Wijzigen",
   "chat.continue": "Verder",
   "chat.sending": "Versturen…",
   "chat.sent": "Klaar, we hebben je aanvraag. We hebben het overzicht naar {email} gestuurd. Je ontvangt de offerte met vaste prijs binnen 24 uur.",

@@ -43,12 +43,25 @@
   let aiStatus = null; // Promise<boolean>
   let sent = false;
 
+  // Posun konverzace: vždy ukázat nejnovější bublinu celou (u dlouhé její začátek), shrnutí od začátku.
+  // Spouští se i při změně výšky (volby pod konverzací, klávesnice na mobilu), aby otázka nezmizela z dohledu.
+  let pinTop = null;
+  const pin = () => requestAnimationFrame(() => {
+    const last = log.lastElementChild;
+    if (!last) return;
+    if (pinTop && pinTop.isConnected) { log.scrollTop = pinTop.offsetTop - 8; return; }
+    log.scrollTop = last.offsetHeight + 16 <= log.clientHeight ? log.scrollHeight : last.offsetTop - 8;
+  });
+  if (window.ResizeObserver) new ResizeObserver(pin).observe(log);
+  new MutationObserver(pin).observe(opts, { childList: true });
+
   const say = (text, who = 'bot') => {
     const li = document.createElement('li');
     li.className = who;
     li.textContent = text;
     log.appendChild(li);
-    li.scrollIntoView({ block: 'nearest' });
+    pinTop = null;
+    pin();
     return li;
   };
   const clear = () => opts.replaceChildren();
@@ -62,7 +75,6 @@
     return b;
   };
   const focusFirst = () => { const el = opts.querySelector('input, textarea, button'); if (el) el.focus({ preventScroll: true }); };
-  const backButton = () => { if (order.length && !returnToSummary) button(T['chat.back'], back, 'ghost'); };
 
   const active = () => STEPS.filter((s) => !s.when || s.when(answers));
   const nextStep = () => active().find((s) => !(s.id in answers) && !(s.contact && contact));
@@ -70,16 +82,34 @@
   function set(step, v, label) {
     answers[step.id] = { v, label };
     order.push(step.id);
-    say(label, 'me');
+    const li = say('', 'me');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'me-edit';
+    b.textContent = label;
+    b.setAttribute('aria-label', `${T['chat.change']}: ${label}`);
+    b.title = T['chat.change'];
+    b.addEventListener('click', () => rewind(step.id, li));
+    li.appendChild(b);
     advance();
   }
 
-  function back() {
-    const id = order.pop();
-    if (!id) return;
-    if (id === 'contact') contact = null;
-    delete answers[id];
-    if (id === 'details') { delete answers.ai; notes = ''; }
+  // Klepnutí na vlastní odpověď: vrátí průvodce k té otázce (náhrada tlačítka Zpět).
+  // Po zobrazení shrnutí funguje stejně jako úprava řádku ve shrnutí.
+  function rewind(id, li) {
+    if (sent) return;
+    if (returnToSummary) return edit(id);
+    const i = order.indexOf(id);
+    if (i < 0) return;
+    for (const k of order.splice(i)) {
+      if (k === 'contact') contact = null;
+      delete answers[k];
+      if (k === 'details') { delete answers.ai; notes = ''; chatSession = null; }
+    }
+    const q = li.previousElementSibling;
+    const start = q && !q.classList.contains('me') ? q : li;
+    while (log.lastElementChild && log.lastElementChild !== start) log.lastElementChild.remove();
+    start.remove();
     advance();
   }
 
@@ -98,7 +128,6 @@
     }
     if (step.text) return textInput(step);
     split(`chat.o.${step.id}`).forEach((label, i) => button(label, () => set(step, step.ids[i], label)));
-    backButton();
     focusFirst();
   }
 
@@ -127,7 +156,6 @@
     if (step.long) field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) f.requestSubmit(); });
     opts.appendChild(f);
     if (onSubmit && step.skip) button(T['chat.ai.skip'], step.skip, 'ghost');
-    backButton();
     field.focus({ preventScroll: true });
   }
 
@@ -218,7 +246,6 @@
       advance();
     });
     opts.appendChild(f);
-    backButton();
     f.querySelector('input').focus({ preventScroll: true });
   }
 
@@ -283,7 +310,8 @@
     }
     li.appendChild(dl);
     log.appendChild(li);
-    li.scrollIntoView({ block: 'start' });
+    pinTop = li;
+    pin();
     clear();
     button(T['chat.submit'], submit, 'primary');
     button(T['chat.restart'], restart, 'ghost');

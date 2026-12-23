@@ -239,6 +239,7 @@
   "chat.submit": "Enviar solicitud",
   "chat.restart": "Empezar de nuevo",
   "chat.back": "Atrás",
+  "chat.change": "Cambiar",
   "chat.continue": "Continuar",
   "chat.sending": "Enviando…",
   "chat.sent": "Listo, tenemos tu solicitud. Hemos enviado el resumen a {email}. Recibirás el presupuesto a precio fijo en 24 horas.",

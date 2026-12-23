@@ -239,6 +239,7 @@
   "chat.submit": "Ajánlatkérés elküldése",
   "chat.restart": "Újrakezdés",
   "chat.back": "Vissza",
+  "chat.change": "Módosítás",
   "chat.continue": "Tovább",
   "chat.sending": "Küldés…",
   "chat.sent": "Kész, megkaptuk az ajánlatkérését. Az összefoglalót elküldtük a(z) {email} címre. Fix áras ajánlatunkat 24 órán belül megkapja.",

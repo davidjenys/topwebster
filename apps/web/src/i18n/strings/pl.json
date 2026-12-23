@@ -239,6 +239,7 @@
   "chat.submit": "Wyślij zapytanie",
   "chat.restart": "Zacznij od nowa",
   "chat.back": "Wstecz",
+  "chat.change": "Zmień",
   "chat.continue": "Dalej",
   "chat.sending": "Wysyłanie…",
   "chat.sent": "Gotowe, mamy Twoje zapytanie. Podsumowanie wysłaliśmy na {email}. Ofertę ze stałą ceną dostaniesz w ciągu 24 godzin.",
