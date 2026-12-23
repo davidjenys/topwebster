@@ -39,9 +39,8 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
   <section class="hero" aria-labelledby="hero-h">
     <div class="hero-copy">
       <h1 id="hero-h">{t('hero.title')}</h1>
-      <p class="hero-sub">{t('hero.sub').split(/\{(from|typical)\}/).map((part, i) => (i % 2 === 0 ? part
-        : part === 'from' ? <span data-eur={pricing.packages.vizitka.priceEur}>{eurFmt.format(pricing.packages.vizitka.priceEur)}</span>
-        : <span data-eur={pricing.typicalEur} data-eur-approx>{eurFmt.format(pricing.typicalEur)}</span>))}</p>
+      <p class="hero-sub">{t('hero.sub').split(/\{(from)\}/).map((part, i) => (i % 2 === 0 ? part
+        : <span data-eur={pricing.packages.vizitka.priceEur}>{eurFmt.format(pricing.packages.vizitka.priceEur)}</span>))}</p>
       <script is:inline type="application/json" id="fx-data" set:html={fxData} />
       <script is:inline src="/fx.js"></script>
       <p class="ctas">
@@ -68,7 +67,7 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
               <p class="mini-p">{t('demo.site.p')}</p>
               <span class="mini-btn">{t('demo.site.cta')}</span>
             </div>
-            <div class="mini-grain" aria-hidden="true"></div>
+            <img class="mini-photo" src="/demo-kitchen.svg" alt="" width="320" height="220" decoding="async" />
           </div>
         </div>
       </div>
@@ -108,7 +107,7 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
       <article class="tile t-quality">
         <h3>{t('quality.title')}</h3>
         <ul class="scores">
-          {quality.map((q) => <li><span class="score" aria-hidden="true">95+</span><span>{q}</span></li>)}
+          {quality.map((q) => <li><span class="score" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span><span>{q}</span></li>)}
         </ul>
         <p>{t('quality.text')}</p>
       </article>

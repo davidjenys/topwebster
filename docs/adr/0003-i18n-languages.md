@@ -11,7 +11,7 @@
 - Přepínač v hlavičce: vlajky jako **self-hosted SVG** (bez externích CDN, kvůli rychlosti a GDPR), vedle vlajky vždy kód a název
   jazyka v daném jazyce (vlajka ≠ jazyk, např. němčina pro DE/AT).
 - Překlady: zdrojový jazyk **cs**, překládá i18n skill (Claude). CS/SK/EN/DE/PL kontroluje člověk (OQ-15),
-  ostatní jazyky označeny „Přeloženo pomocí AI“.
+  ostatní jazyky označeny „Strojový překlad“ (v jazyce stránky).
 - Chybějící klíč → fallback **en** a CI warning (`npm run i18n:check`), build neselže.
 - Fonty s latin-ext, greek a cyrillic subsetem (bg, el, uk).
 
