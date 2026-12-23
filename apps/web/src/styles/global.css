@@ -26,7 +26,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+html { touch-action: manipulation; scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -240,6 +240,8 @@ details[open] > summary::after { transform: rotate(45deg); }
 form { display: grid; gap: 14px; max-width: 760px; }
 label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
 input, textarea, select { font: inherit; color: var(--ink); min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); width: 100%; }
+/* Nejméně 16 px: menší písmo v poli způsobí, že iPhone při klepnutí do pole stránku sám přiblíží. */
+input, textarea, select { font-size: max(1rem, 16px); }
 textarea { resize: vertical; }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 fieldset { border: 0; padding: 0; margin: 0; }

@@ -3,7 +3,7 @@ import pricing from '../../../api/src/pricing.data.json';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
-// Ceny v odpovědích jsou zástupné symboly {vizitka} atd.; vykreslí se v eurech (ceny jen v EUR, bez přepínání měny).
+// Ceny v odpovědích jsou zástupné symboly {vizitka} atd.; vykreslí se jako data-eur, aby je public/fx.js převedl do místní měny.
 const prices: Record<string, number> = Object.fromEntries(Object.entries(pricing.packages).map(([id, p]) => [id, p.priceEur]));
 const eur = (v: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
 const parts = (s: string) => s.split(/\{(\w+)\}/).map((p, i) => (i % 2 && p in prices ? { eur: prices[p] } : p));

@@ -23,7 +23,7 @@ Každá otázka má **výchozí volbu**, se kterou agenti pracují, dokud ji maj
 ## Rozhodnuto
 | ID | Rozhodnutí | Datum | ADR |
 |---|---|---|---|
-| OQ-18 | Ceny na webu jen v eurech, bez přepínání a přepočtu měny (přepínáním a zaokrouhlením by šlo cenu „optimalizovat“). Potvrzení poptávky chodí v jazyce stránky (25 jazyků). Rozhodl majitel | 2026-12-23 | – |
+| OQ-18 | Ceny na webu v měně podle jazyka prohlížeče (kurz ECB, cenové zaokrouhlení), ale bez ručního přepínače měny (přepínáním a zaokrouhlením by šlo cenu „optimalizovat“). Potvrzení poptávky chodí v jazyce stránky (25 jazyků). Rozhodl majitel | 2026-12-23 | – |
 | OQ-17 | Právní dokumenty doplněny: datum účinnosti VOP 23. 12. 2026, ověřené DPA (Neon, Anthropic, Resend jsou součástí jejich podmínek se standardními smluvními doložkami), doplněn Seznam.cz jako poskytovatel schránky. Doporučeno nechat VOP a smlouvu zkontrolovat advokátem | 2026-12-23 | – |
 | OQ-02 | Dave není plátce DPH, je identifikovaná osoba k dani. Ceny jsou konečné; EU B2B reverse charge. DIČ jen na fakturách do EU, ne na webu | 2026-12-21 | 0006 |
 | OQ-19 | Hlavní doména **topwebster.com** (registrována u Cloudflare). Schránky: Seznam Email Profi (doporučeno), transakční e-maily přes Resend na `mail.topwebster.com` | 2026-12-21 | – |

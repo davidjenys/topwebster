@@ -3,7 +3,8 @@ import pricing from '../../../api/src/pricing.data.json';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
-// Ceny jen v eurech, bez přepínání měny (rozhodnutí 23. 12. 2026: přepínáním a zaokrouhlením by šlo cenu „optimalizovat“).
+// Bez JavaScriptu se ukážou eura; public/fx.js je přepíše do měny podle jazyka prohlížeče (data-eur = částka v eurech).
+// Ruční přepínač měny záměrně není (23. 12. 2026): přepínáním a zaokrouhlením by šlo cenu „optimalizovat“.
 const eur = (v: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
 type Pkg = { priceEur: number; weeks: number[]; pages: number; langs: number };
 const pkgs = Object.entries(pricing.packages) as [string, Pkg][];
