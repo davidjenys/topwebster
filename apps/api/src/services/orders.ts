@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type pg from 'pg';
 import { tx, nextOrderId } from '../lib/db.js';
 import { canTransition, GATED, AGENT_STATES, type State } from '../pipeline.js';
-import { greeting, mailLang, signature, type MailLang } from '../lib/mailText.js';
+import { confirmText } from '../lib/confirmText.js';
 import { sendMail } from '../lib/mail.js';
 import { brand, replyTo } from '../config.js';
 import { notifyPipeline } from '../lib/dispatch.js';
@@ -26,31 +26,14 @@ export const Intake = z.object({
 });
 export type IntakeData = z.infer<typeof Intake>;
 
-/** Shrnutí poptávky do potvrzovacího e-mailu, ať klient nemusí nic psát znovu. Prostý text, délky omezuje Intake. */
-function recap(d: IntakeData, l: MailLang): string {
-  const L = {
-    cs: { head: 'Shrnutí vaší poptávky', desc: 'Popis', notes: 'Upřesnění', more: 'Chcete něco doplnit? Stačí odpovědět na tento e-mail.' },
-    sk: { head: 'Zhrnutie vášho dopytu', desc: 'Popis', notes: 'Upresnenie', more: 'Chcete niečo doplniť? Stačí odpovedať na tento e-mail.' },
-    en: { head: 'Summary of your enquiry', desc: 'Description', notes: 'Details', more: 'Want to add something? Just reply to this e-mail.' }
-  }[l];
+/** Potvrzení poptávky celé v jazyce stránky (lib/confirmText.ts). Prostý text, délky omezuje Intake. */
+function confirmation(id: string, d: IntakeData, lang: string): { subject: string; text: string } {
+  const L = confirmText(lang);
+  const f = (s: string) => s.replace('{id}', id).replace('{brand}', brand());
   const lines = (d.answers ?? []).map((x) => `- ${x.q}: ${x.a}`);
-  return [`${L.head}:`, ...lines, '', `${L.desc}:`, d.purpose, ...(d.notes ? ['', `${L.notes}:`, d.notes] : []), '', L.more].join('\n');
+  const recap = [`${L.head}:`, ...lines, '', `${L.desc}:`, d.purpose, ...(d.notes ? ['', `${L.notes}:`, d.notes] : []), '', L.more].join('\n');
+  return { subject: f(L.subject), text: `${L.greet}\n\n${f(L.intro)}\n\n${recap}\n\n${f(L.team)}\n(${L.auto})\n${replyTo()}` };
 }
-
-const CONFIRM: Record<MailLang, (id: string, d: IntakeData) => { subject: string; text: string }> = {
-  cs: (id, d) => ({
-    subject: `[${id}] Děkujeme za poptávku`,
-    text: `${greeting('cs')}\n\npoptávku jsme přijali pod číslem ${id}. Nabídku s pevnou cenou vám pošleme do 24 hodin.\n\n${recap(d, 'cs')}\n\n${signature('cs', 'auto')}\n${replyTo()}`
-  }),
-  sk: (id, d) => ({
-    subject: `[${id}] Ďakujeme za dopyt`,
-    text: `${greeting('sk')}\n\ndopyt sme prijali pod číslom ${id}. Ponuku s pevnou cenou vám pošleme do 24 hodín.\n\n${recap(d, 'sk')}\n\n${signature('sk', 'auto')}\n${replyTo()}`
-  }),
-  en: (id, d) => ({
-    subject: `[${id}] Thank you for your enquiry`,
-    text: `${greeting('en', d.name)}\n\nwe have received your enquiry under reference ${id}. We will send you a fixed-price quote within 24 hours.\n\n${recap(d, 'en')}\n\n${signature('en', 'auto')}\n${replyTo()}`
-  })
-};
 
 const KIND: Record<IntakeData['kind'], string> = { presentation: 'prezentační web', system: 'webový systém', eshop: 'e-shop', other: 'něco jiného' };
 
@@ -62,7 +45,7 @@ async function notifyOwner(id: string, d: IntakeData, lang: string, source: 'cha
     `Nová poptávka ${id} (${source === 'chat' ? 'chat' : 'formulář'})`, '',
     `Jméno: ${d.name}`, `E-mail: ${d.email}`, ...(d.company ? [`Firma: ${d.company}`] : []), `Země: ${d.country}, jazyk: ${lang}`, `Typ: ${KIND[d.kind]}`,
     ...(d.deadline ? [`Termín: ${d.deadline}`] : []), '',
-    recap(d, 'cs').split('\n').slice(0, -2).join('\n'), '',
+    'Odpovědi klienta (v jeho jazyce):', ...(d.answers ?? []).map((x) => `- ${x.q}: ${x.a}`), '', 'Popis:', d.purpose, ...(d.notes ? ['', 'Upřesnění:', d.notes] : []), '',
     'Zákazníkovi jsme slíbili nabídku do 24 hodin. Odpověď na tento e-mail jde přímo jemu.'
   ].join('\n');
   await sendMail({ to, subject: `[${id}] Nová poptávka: ${KIND[d.kind]}`, text, replyTo: d.email })
@@ -85,7 +68,7 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
     await c.query("INSERT INTO order_events (order_id, to_state, actor, note) VALUES ($1,'NEW_LEAD','client',$2)", [id, `poptávka přes ${source}`]);
     return id;
   });
-  const m = CONFIRM[mailLang(lang)](orderId, data);
+  const m = confirmation(orderId, data, lang);
   await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
   await notifyOwner(orderId, data, lang, source);
   notifyPipeline(orderId, 'NEW_LEAD');

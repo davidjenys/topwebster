@@ -3,7 +3,7 @@ import pricing from '../../../api/src/pricing.data.json';
 import type { T } from '../i18n/t';
 interface Props { t: T; lang: string }
 const { t, lang } = Astro.props;
-// Bez JavaScriptu se ukážou eura; public/fx.js je přepíše do místní měny (data-eur = částka v eurech).
+// Ceny jen v eurech, bez přepínání měny (rozhodnutí 23. 12. 2026: přepínáním a zaokrouhlením by šlo cenu „optimalizovat“).
 const eur = (v: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
 type Pkg = { priceEur: number; weeks: number[]; pages: number; langs: number };
 const pkgs = Object.entries(pricing.packages) as [string, Pkg][];
@@ -15,10 +15,6 @@ const featured = 1;
 <section id="cenik" class="card" aria-labelledby="cenik-h">
   <div class="price-head">
     <h2 id="cenik-h">{t('pricing.title')}</h2>
-    <div class="cur-pick" hidden>
-      <label for="fx-currency">{t('pricing.currency')}</label>
-      <select id="fx-currency"></select>
-    </div>
   </div>
   <ul class="price-grid">
     {pkgs.map(([id, p], i) => (

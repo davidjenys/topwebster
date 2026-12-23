@@ -340,7 +340,8 @@
       email: contact.email,
       company: contact.company || undefined,
       country: contact.country,
-      consent: true
+      consent: true,
+      lang: cfg.lang // jazyk stránky = jazyk potvrzovacího e-mailu
     };
     try {
       body.pow = powLead ? await powLead.get() : undefined;

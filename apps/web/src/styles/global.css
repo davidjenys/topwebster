@@ -188,8 +188,6 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 .price .btn { margin-top: auto; }
 .price-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
 .price-head h2 { margin-bottom: 0; }
-.cur-pick { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; }
-.cur-pick select { width: auto; min-height: 44px; padding: 6px 36px 6px 14px; }
 
 /* Srovnávací tabulka balíčků */
 .compare-h { margin: 56px 0 16px; font-size: 1.35rem; }

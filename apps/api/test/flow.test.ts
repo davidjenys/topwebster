@@ -164,6 +164,14 @@ test('poptávka formulářem: validace, honeypot, potvrzení, unikátní čísla
   assert.equal(intake.answers.length, 2);
   assert.match(ids[0], /^TW-\d{4}-\d{4}$/);
   assert.match(lastMail('p0@example.com').subject, /Děkujeme za poptávku/);
+  // Potvrzení je celé v jazyce stránky (průvodce posílá lang), neznámý jazyk → angličtina.
+  resetRateLimits();
+  assert.equal((await postLead({ ...lead({ email: 'lang-de@example.com' }), lang: 'de', channel: 'chat', answers: [{ q: 'Was brauchen Sie?', a: 'Firmenwebsite mit Blog' }] })).status, 200);
+  const de = lastMail('lang-de@example.com');
+  assert.match(de.subject, /Vielen Dank für Ihre Anfrage/);
+  assert.match(de.text, /^Guten Tag,\n\nwir haben Ihre Anfrage unter der Nummer TW-/);
+  assert.match(de.text, /Zusammenfassung Ihrer Anfrage:\n- Was brauchen Sie\?: Firmenwebsite mit Blog/);
+  assert.doesNotMatch(de.text, /Thank you|Summary of your enquiry|Shrnutí/);
 });
 
 test('admin vyžaduje token', { skip }, async () => {
