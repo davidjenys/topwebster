@@ -28,4 +28,5 @@ export const LOCALES = [
 ];
 export const FALLBACK = 'en';
 /** Jazyky s lidskou kontrolou překladu (OQ-15). Ostatní zobrazí štítek „Přeloženo pomocí AI“. */
-export const HUMAN_REVIEWED = ['cs', 'sk', 'en', 'de', 'pl'];
+// de a pl přeložila AI (23. 12. 2026); po kontrole rodilým mluvčím je sem přidat.
+export const HUMAN_REVIEWED = ['cs', 'sk', 'en'];
