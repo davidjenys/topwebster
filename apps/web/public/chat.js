@@ -287,7 +287,7 @@
 
   function summary() {
     returnToSummary = true;
-    log.querySelectorAll('.summary .row').forEach((b) => { b.disabled = true; }); // starší shrnutí už nejde upravovat
+    log.querySelectorAll('.summary .sum-row').forEach((b) => { b.disabled = true; }); // starší shrnutí už nejde upravovat
     say(T['chat.summary']);
     const li = document.createElement('li');
     li.className = 'summary';
@@ -296,7 +296,7 @@
     for (const r of summaryRows()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'row';
+      b.className = 'sum-row';
       const dt = document.createElement('dt'); dt.textContent = r.q;
       const dd = document.createElement('dd'); dd.textContent = r.a;
       b.append(dt, dd);
@@ -305,7 +305,7 @@
     }
     if (est) {
       const div = document.createElement('div');
-      div.className = 'row est';
+      div.className = 'sum-row est';
       const dt = document.createElement('dt'); dt.textContent = T['chat.s.estimate'];
       const dd = document.createElement('dd'); dd.textContent = est;
       div.append(dt, dd);
@@ -349,7 +349,7 @@
       if (!res.ok) throw new Error('lead');
       sent = true;
       say(fill(T['chat.sent'], { email: contact.email }));
-      log.querySelectorAll('.summary .row').forEach((b) => { b.disabled = true; });
+      log.querySelectorAll('.summary .sum-row').forEach((b) => { b.disabled = true; });
     } catch {
       status.remove();
       if (powLead) powLead.reset();
