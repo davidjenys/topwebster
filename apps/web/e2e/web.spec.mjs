@@ -181,3 +181,19 @@ test('WEB-16 formulář odešle poptávku s jazykem stránky', async ({ page, ap
   expect(api.leads).toHaveLength(1);
   expect(api.leads[0]).toMatchObject({ lang: 'de', email: 'e2e@example.com', consent: true });
 });
+
+test('WEB-17 popisky záložek v ukázce se nelámou uprostřed slova', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'jen mobil');
+  const bad = [];
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const l of LANGS) {
+    await page.goto(`/${l}/`);
+    const cut = await page.locator('.demo-tabs button').evaluateAll((list) => list.filter((b) => {
+      const node = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!node) return false;
+      return [...node.textContent.matchAll(/[^\s-]+/g)].some((m) => { const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1; });
+    }).map((b) => b.textContent.trim()));
+    if (cut.length) bad.push(`${l}: ${cut.join(', ')}`);
+  }
+  expect(bad).toEqual([]);
+});

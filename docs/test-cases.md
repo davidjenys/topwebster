@@ -23,6 +23,7 @@ počítač (Chromium 1280 × 900), Android (Pixel 7, Chromium) a iPhone 15 (WebK
 | WEB-14 | Právní tabulky mají na mobilu u hodnot název sloupce | Nečitelné tabulky GDPR a cookies |
 | WEB-15 | Pole mají písmo aspoň 16 px a zoom prsty zůstává povolený | iPhone při psaní přibližoval |
 | WEB-16 | Formulář odešle poptávku s jazykem stránky | Potvrzení napůl anglicky |
+| WEB-17 | Popisky záložek v ukázce se nelámou uprostřed slova (všechny jazyky, 360 px) | Nalezeno při opravě přetékání |
 | CHAT-01 | Na mobilu je asistent přes celou obrazovku a web pod ním není vidět | Pod chatem se posouval web |
 | CHAT-02 | Otázka je v každém kroku celá vidět | Chat byl špatně posunutý |
 | CHAT-03 | Klepnutí na odpověď vrátí průvodce k otázce, tlačítko Zpět neexistuje | Zbytečné tlačítko Zpět |
