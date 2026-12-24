@@ -35,7 +35,7 @@ const featured = 1;
 
   <h3 class="compare-h" id="compare-h">{t('pricing.compare.title')}</h3>
   <div class="compare-wrap">
-    <table class="compare" aria-labelledby="compare-h">
+    <table class="compare" role="table" aria-labelledby="compare-h">
       <colgroup><col class="c-feat" />{ids.map((_, i) => <col class={i === featured ? 'c-pkg featured' : 'c-pkg'} />)}</colgroup>
       <thead>
         <tr>
@@ -70,7 +70,7 @@ const featured = 1;
           </tr>
         ))}
       </tbody>
-      <tbody>
+      <tbody class="in-all">
         <tr class="group"><th scope="rowgroup">{t('pricing.g.all')}</th>{ids.map(() => <td aria-hidden="true"></td>)}</tr>
         {pricing.included.map((f) => (
           <tr>

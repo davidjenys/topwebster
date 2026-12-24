@@ -105,7 +105,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
   .mini-body { grid-template-columns: 1fr; }
   .mini-photo { min-height: 120px; max-height: 160px; }
   .demo-tabs { grid-template-columns: repeat(3, minmax(0, auto)); gap: 2px; }
-  .demo-tabs button { font-size: .84rem; padding: 0 4px; white-space: normal; overflow-wrap: anywhere; }
+  .demo-tabs button { font-size: .84rem; padding: 0 4px; white-space: normal; }
 }
 
 .g-search { display: flex; gap: 10px; align-items: center; background: var(--surface); border-radius: 999px; padding: 10px 16px; font-size: .95rem; border: 1px solid var(--line); }
@@ -215,15 +215,31 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 .compare td.yes { color: var(--accent); }
 .compare td.no { color: var(--muted); opacity: .55; }
 .compare td svg { display: inline-block; vertical-align: middle; }
+/* Mobil: název funkce má vlastní řádek nad hodnotami balíčků, aby se dlouhá slova vešla celá (na webu se slova nikdy nedělí). */
 @media (max-width: 640px) {
-  .compare { font-size: .88rem; }
-  .compare col.c-feat { width: 42%; }
-  .compare tbody th[scope="row"] { padding: 11px 8px 11px 12px; }
-  .compare td { padding: 11px 4px; }
-  .compare tr.group > * { padding: 22px 12px 6px; }
-  .pkg-name { font-size: .9rem; }
-  .pkg-price { font-size: .78rem; white-space: normal; }
-  .compare thead th { padding: 14px 4px 10px; }
+  .compare, .compare thead, .compare tbody { display: block; }
+  .compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare colgroup, .compare thead td, .compare tr.group td { display: none; }
+  .compare thead { position: sticky; top: var(--top-h, 68px); z-index: 2; background: var(--surface); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .compare.stuck thead { border-radius: 0; }
+  .compare thead th { position: static; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 3px 10px; }
+  .compare thead th:nth-child(2) { border-top-left-radius: var(--r-lg); }
+  .compare.stuck thead th { border-radius: 0; }
+  .compare tbody th[scope="row"], .compare tr.group th { grid-column: 1 / -1; padding: 12px 16px 4px; font-size: .95rem; }
+  .compare tr.group th { padding: 26px 16px 8px; font-size: .9rem; }
+  .compare tbody tr:not(.group) > td { border-top: 0; padding: 2px 3px 12px; font-size: .88rem; }
+  .compare tbody td:nth-child(3) { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .pkg-name { font-size: clamp(.6rem, 3.1vw, .95rem); letter-spacing: -.02em; }
+  .pkg-price { font-size: .8rem; white-space: normal; }
+  .pkg-price [data-eur] { white-space: nowrap; }
+  .compare td.no { opacity: 1; }
+  .compare td.no svg { opacity: .55; }
+  /* Co je v každém balíčku, stačí na mobilu odškrtnout jednou. */
+  .compare .in-all tr:not(.group) { grid-template-columns: 38px minmax(0, 1fr); align-items: center; border-top: 1px solid var(--line); }
+  .compare .in-all tr:not(.group) > * { border-top: 0; }
+  .compare .in-all tr:not(.group) th { grid-column: 2; grid-row: 1; padding: 11px 16px 11px 4px; }
+  .compare .in-all tr:not(.group) td { grid-column: 1; grid-row: 1; padding: 11px 0 11px 12px; background: none; }
+  .compare .in-all tr:not(.group) td ~ td { display: none; }
 }
 
 .reviews { list-style: none; padding: 0; display: grid; gap: 12px; }
@@ -287,7 +303,7 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .legal table { border-collapse: collapse; width: 100%; }
 .legal th, .legal td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
 .legal th { white-space: nowrap; }
-.legal td { overflow-wrap: anywhere; vertical-align: top; }
+.legal td { overflow-wrap: break-word; vertical-align: top; }
 /* Na mobilu se řádky tabulek skládají pod sebe: každý řádek je karta, u hodnot je název sloupce (data-label). */
 @media (max-width: 700px) {
   .legal table, .legal tbody, .legal tr, .legal td { display: block; width: 100%; }
@@ -387,26 +403,8 @@ footer nav a { display: inline-block; padding: 10px 0; color: var(--muted); }
 .star-pick input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .star-pick svg { transition: none; } }
 
-/* Dlouhá slova v překladech (nizozemština, finština, bulharština…) se na úzké obrazovce dělí, místo aby roztáhla stránku. */
-@media (max-width: 900px) {
-  h1, h2, h3, .compare th, .compare td { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; overflow-wrap: anywhere; }
-}
-@media (max-width: 600px) {
-  .compare { table-layout: fixed; }
-  .compare col.c-feat { width: 31%; }
-  .compare thead th, .compare td { padding-left: 2px; padding-right: 2px; }
-  .compare tbody th[scope="row"] { padding-left: 10px; padding-right: 4px; }
-  .pkg-name { font-size: .82rem; letter-spacing: -.02em; }
-  .compare td { font-size: .82rem; }
-  .compare tr.group th { white-space: nowrap; hyphens: none; overflow-wrap: normal; }
-}
-@media (max-width: 380px) {
-  .demo-tabs button { font-size: .78rem; }
-  .pkg-name { font-size: .74rem; }
-  .compare td, .pkg-price { font-size: .74rem; }
-}
-@media (max-width: 350px) {
-  .pkg-name, .compare td, .pkg-price { font-size: .69rem; }
-  .demo-tabs button { font-size: .74rem; padding: 0 2px; }
-}
+/* Slova se na webu nikdy nedělí. Dlouhá slova v překladech řeší velikost písma a rozvržení; hlídá to test WEB-17. */
+html { -webkit-hyphens: manual; hyphens: manual; }
+@media (max-width: 380px) { .demo-tabs button { font-size: .78rem; } }
+@media (max-width: 350px) { .demo-tabs button { font-size: .74rem; padding: 0 2px; } }
 .legal a { overflow-wrap: anywhere; }

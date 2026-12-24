@@ -106,9 +106,9 @@ test('WEB-10 patička lícuje s obsahem', async ({ page }) => {
   expect(Math.abs(text - (await box(page.locator('#cenik h2'))).left), 'text patičky začíná pod nadpisem').toBeLessThanOrEqual(1);
 });
 
-test('WEB-11 v rohu přilepeného záhlaví tabulky neprosvítá text', async ({ page }) => {
+test('WEB-11 v rohu přilepeného záhlaví tabulky neprosvítá text', async ({ page }, info) => {
   await page.goto('/cs/');
-  const cell = page.locator('.compare thead td');
+  const cell = page.locator(isPhone(info) ? '.compare thead th:nth-child(2)' : '.compare thead td'); // první viditelná buňka
   await jump(page.locator('.compare'), -400);
   await expect(cell).not.toHaveCSS('border-top-left-radius', '0px');
   await jump(page.locator('.compare'), 300);
@@ -182,18 +182,34 @@ test('WEB-16 formulář odešle poptávku s jazykem stránky', async ({ page, ap
   expect(api.leads[0]).toMatchObject({ lang: 'de', email: 'e2e@example.com', consent: true });
 });
 
-test('WEB-17 popisky záložek v ukázce se nelámou uprostřed slova', async ({ page }, info) => {
-  test.skip(!isPhone(info), 'jen mobil');
+test('WEB-17 žádné slovo na webu se nedělí ani nepřesahuje buňku tabulky', async ({ page }, info) => {
+  test.setTimeout(180_000);
   const bad = [];
-  await page.setViewportSize({ width: 360, height: 740 });
-  for (const l of LANGS) {
-    await page.goto(`/${l}/`);
-    const cut = await page.locator('.demo-tabs button').evaluateAll((list) => list.filter((b) => {
-      const node = [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-      if (!node) return false;
-      return [...node.textContent.matchAll(/[^\s-]+/g)].some((m) => { const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1; });
-    }).map((b) => b.textContent.trim()));
-    if (cut.length) bad.push(`${l}: ${cut.join(', ')}`);
+  for (const width of isPhone(info) ? [320, 360, 393] : [768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const path of [...DOCS.map((d) => `/cs/${d}/`), ...LANGS.map((l) => `/${l}/`)]) {
+      await page.goto(path);
+      const found = await page.evaluate(() => {
+        const out = new Set();
+        // Dělení slov umí každý prohlížeč jinak (iPhone česky dělí, Chrome na Linuxu ne), proto se hlídá i samotné nastavení.
+        for (const e of document.querySelectorAll('body, body *')) if (getComputedStyle(e).hyphens === 'auto' || getComputedStyle(e).webkitHyphens === 'auto') out.add(`zapnuté dělení: ${e.tagName}`);
+        if (document.body.textContent.includes('\u00AD')) out.add('měkký rozdělovník v textu');
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n; (n = walk.nextNode());) {
+          const e = n.parentElement;
+          if (!e.getClientRects().length || e.closest('script, style, pre, code, .sr-only') || /https?:|@/.test(e.textContent)) continue; // adresy se zalomit smějí
+          for (const m of n.textContent.matchAll(/[\p{L}\p{M}\p{N}]{2,}/gu)) {
+            const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+            const parts = [...r.getClientRects()].filter((q) => q.width > 0);
+            if (new Set(parts.map((q) => Math.round(q.top))).size > 1) out.add(`rozdělené: ${m[0]}`);
+            const cell = e.closest('.compare th, .compare td');
+            if (cell && parts.length) { const c = cell.getBoundingClientRect(); const w = r.getBoundingClientRect(); if (w.right > c.right + 1 || w.left < c.left - 1) out.add(`přesahuje buňku: ${m[0]}`); }
+          }
+        }
+        return [...out];
+      });
+      if (found.length) bad.push(`${path} při ${width} px: ${found.join(', ')}`);
+    }
   }
   expect(bad).toEqual([]);
 });
