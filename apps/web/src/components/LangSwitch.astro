@@ -6,7 +6,7 @@ const { lang, path } = Astro.props;
 const cur = LOCALES.find((l) => l.code === lang)!;
 ---
 <details class="lang">
-  <summary aria-label={`Language: ${cur.name}`}>
+  <summary aria-label={`${cur.code.toUpperCase()} – Language: ${cur.name}`}>
     <img src={`/flags/${cur.flag}.svg`} alt="" width="22" height="16" />
     <span>{cur.code.toUpperCase()}</span>
   </summary>

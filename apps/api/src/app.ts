@@ -9,6 +9,7 @@ import { chat } from './routes/chat.js';
 import { pub } from './routes/public.js';
 import { webhooks } from './routes/webhooks.js';
 import { admin } from './routes/admin.js';
+import { clientIp, hashIp, rateLimit } from './lib/security.js';
 
 export function createApp() {
   const app = new Hono();
@@ -37,6 +38,7 @@ export function createApp() {
   });
   app.get('/health/db', async (c) => {
     c.header('Cache-Control', 'no-store');
+    if (!rateLimit(`health-db:${hashIp(clientIp(c))}`, 60, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
     try {
       await pool.query('SELECT 1');
       return c.json({ ok: true });

@@ -369,17 +369,19 @@ admin.post('/privacy', async (c) => {
   const [cl] = await q<{ id: string }>('SELECT id FROM clients WHERE email = $1', [email]);
   if (!cl) return c.json({ found: false });
   if (b.action === 'export') {
-    const [client, orders, chats, reviews] = await Promise.all([
+    const [client, orders, chats, reviews, messages] = await Promise.all([
       q('SELECT email, name, company, ico, dic, country, lang, billing, consent_at, created_at FROM clients WHERE id = $1', [cl.id]),
       q('SELECT id, status, package, intake, quote, price_eur, created_at FROM orders WHERE client_id = $1', [cl.id]),
       q('SELECT s.created_at, s.messages FROM chat_sessions s JOIN orders o ON o.id = s.order_id WHERE o.client_id = $1', [cl.id]),
-      q('SELECT r.rating, r.body, r.created_at FROM reviews r JOIN orders o ON o.id = r.order_id WHERE o.client_id = $1', [cl.id])
+      q('SELECT r.rating, r.body, r.created_at FROM reviews r JOIN orders o ON o.id = r.order_id WHERE o.client_id = $1', [cl.id]),
+      q('SELECT m.kind, m.subject, m.body, m.created_at FROM messages m JOIN orders o ON o.id = m.order_id WHERE o.client_id = $1 ORDER BY m.id', [cl.id])
     ]);
-    return c.json({ found: true, client: client[0], orders, chats, reviews });
+    return c.json({ found: true, client: client[0], orders, chats, reviews, messages });
   }
-  const gate = b.gateId ? await q("SELECT 1 FROM gates WHERE id = $1 AND gate = 'G5' AND decision = 'approve'", [b.gateId]) : [];
-  if (!gate.length) return c.json({ error: 'gate_G5_required' }, 409);
   const result = await tx(async (t) => {
+    // Schválení se spotřebuje ve stejné transakci: jedna brána = jeden výmaz, nejde ji použít na jiného klienta.
+    const gate = b.gateId ? await t.query("UPDATE gates SET consumed_at = now() WHERE id = $1 AND gate = 'G5' AND decision = 'approve' AND consumed_at IS NULL RETURNING id", [b.gateId]) : null;
+    if (!gate?.rows.length) return null;
     const legal = await t.query(
       `SELECT 1 FROM orders o WHERE o.client_id = $1 AND (EXISTS (SELECT 1 FROM invoices i WHERE i.order_id = o.id)
          OR EXISTS (SELECT 1 FROM contracts ct WHERE ct.order_id = o.id AND ct.accepted_at IS NOT NULL))`, [cl.id]
@@ -389,14 +391,16 @@ admin.post('/privacy', async (c) => {
     await t.query('UPDATE reviews SET display_name = NULL WHERE order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
     await t.query('UPDATE site_references SET withdrawn_at = now() WHERE withdrawn_at IS NULL AND order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
     await t.query('UPDATE orders SET reference_consent_at = NULL WHERE client_id = $1', [cl.id]);
+    await t.query('UPDATE contracts SET contract_md = NULL WHERE accepted_at IS NULL AND order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
     if (legal.rows.length) return 'restricted_legal_retention';
+    await t.query('DELETE FROM messages WHERE order_id IN (SELECT id FROM orders WHERE client_id = $1)', [cl.id]);
     await t.query(
       `UPDATE clients SET email = 'anon-' || id || '@invalid', name = NULL, company = NULL, ico = NULL, dic = NULL,
          billing = '{}'::jsonb, anonymized_at = now() WHERE id = $1`, [cl.id]
     );
     return 'anonymized';
   });
-  await q('UPDATE gates SET consumed_at = now() WHERE id = $1', [b.gateId]);
+  if (!result) return c.json({ error: 'gate_G5_required' }, 409);
   return c.json({ found: true, result });
 });
 
@@ -419,7 +423,10 @@ admin.post('/retention', async (c) => {
      )
      SELECT id FROM upd`
   );
-  await q(`DELETE FROM chat_sessions WHERE order_id = ANY($1)`, [leads.map((l) => l.id)]);
+  const ids = leads.map((l) => l.id);
+  await q('DELETE FROM chat_sessions WHERE order_id = ANY($1)', [ids]);
+  await q('DELETE FROM messages WHERE order_id = ANY($1)', [ids]);
+  await q('UPDATE contracts SET contract_md = NULL WHERE accepted_at IS NULL AND order_id = ANY($1)', [ids]); // návrh smlouvy obsahuje jméno a adresu
   const clients = await q(
     `UPDATE clients SET email = 'anon-' || id || '@invalid', name = NULL, company = NULL, ico = NULL, dic = NULL, billing = '{}'::jsonb, anonymized_at = now()
      WHERE anonymized_at IS NULL AND NOT EXISTS (

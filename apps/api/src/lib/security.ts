@@ -9,7 +9,19 @@ const secret = () => {
 };
 
 export const sha256 = (v: string | Buffer) => createHash('sha256').update(v).digest('hex');
-export const hashIp = (ip: string) => sha256(`${ip}:${secret()}`).slice(0, 16);
+
+/** IP pro limity: u IPv6 celá síť /64 (jeden zákazník jich má 2^64 a střídáním adres by limit obešel). */
+export function rateKeyIp(ip: string): string {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (isIP(ip) !== 6) return ip;
+  const [head, tail] = ip.split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const full = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${full.slice(0, 4).map((h) => parseInt(h, 16).toString(16)).join(':')}::/64`;
+}
+export const hashIp = (ip: string) => sha256(`${rateKeyIp(ip)}:${secret()}`).slice(0, 16);
 
 /** Porovnání řetězců v konstantním čase (délka se neprozrazuje přes hash). */
 export function safeEqual(a: string, b: string): boolean {

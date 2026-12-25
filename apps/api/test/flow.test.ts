@@ -371,3 +371,65 @@ test('retence anonymizuje nečinné leady a cizí poptávka nepřepíše údaje 
   assert.equal(d.status, 'CANCELLED');
   assert.equal(d.events.at(-1).actor, 'system');
 });
+
+test('bezpečnost: cizí schránku nejde zaplavit potvrzeními ani přes ně posílat odkazy', { skip }, async () => {
+  const to = 'obet@example.com';
+  for (let i = 0; i < 5; i++) {
+    resetRateLimits(); // útočník střídá IP adresy
+    assert.equal((await postLead({ ...lead({ email: to }), purpose: 'Vyhráli jste: https://podvod.example/vyhra a www.podvod.example', notes: 'http://podvod.example',
+      answers: [{ q: 'Klikněte na https://podvod.example', a: 'podvod.example/prihlaseni' }] })).status, 200);
+  }
+  const got = outbox.filter((m) => m.to === to);
+  assert.equal(got.length, 3, 'nejvýš 3 potvrzení za den na jednu adresu');
+  for (const m of got) assert.doesNotMatch(m.text, /podvod\.example/);
+  // Majitel vidí všechno včetně původních odkazů.
+  assert.equal(outbox.filter((m) => m.to === 'owner@example.com' && m.text.includes(to)).length, 5);
+  assert.match([...outbox].reverse().find((m) => m.to === 'owner@example.com' && m.text.includes(to))!.text, /https:\/\/podvod\.example\/vyhra/);
+});
+
+test('bezpečnost: schválení výmazu (G5) platí jen jednou a výmaz i retence smažou zprávy a návrh smlouvy', { skip }, async () => {
+  const left = async (id: string) => {
+    const m = await pool.query('SELECT count(*)::int AS n FROM messages WHERE order_id = $1', [id]);
+    const c = await pool.query('SELECT count(*)::int AS n FROM contracts WHERE order_id = $1 AND contract_md IS NOT NULL', [id]);
+    return [m.rows[0].n, c.rows[0].n];
+  };
+  const make = async (email: string) => {
+    resetRateLimits();
+    await postLead(lead({ email }));
+    const id = await leadId(email);
+    await adm(`/orders/${id}`, BILLING, 'PATCH');
+    await go(id, 'BRIEFING', 'QUOTE_DRAFT');
+    assert.equal((await adm(`/orders/${id}/quote`, { pkg: 'firemni', pages: 3, langs: 1 })).status, 200);
+    await adm('/messages', { orderId: id, subject: 'Doplnění', text: 'Dobrý den, paní Nováková, máte logo?', idemKey: id });
+    assert.deepEqual(await left(id), [1, 1]);
+    return id;
+  };
+  const a = await make('vymaz-a@example.com');
+  const b = await make('vymaz-b@example.com');
+  const exp = await (await adm('/privacy', { email: 'vymaz-a@example.com', action: 'export' })).json();
+  assert.equal(exp.messages.length, 1, 'export obsahuje i zprávy');
+  const g = await (await adm('/gates', { gate: 'G5', summary: 'Žádost o výmaz A', recommendation: 'Vymazat' })).json();
+  await decideGate('G5', 'approve');
+  assert.equal((await (await adm('/privacy', { email: 'vymaz-a@example.com', action: 'delete', gateId: g.id })).json()).result, 'anonymized');
+  assert.deepEqual(await left(a), [0, 0]);
+  assert.equal((await adm('/privacy', { email: 'vymaz-b@example.com', action: 'delete', gateId: g.id })).status, 409, 'použitou bránu nejde použít na jiného klienta');
+  await pool.query("UPDATE orders SET updated_at = now() - interval '100 days' WHERE id = $1", [b]);
+  await adm('/retention', {});
+  assert.deepEqual(await left(b), [0, 0]);
+});
+
+test('bezpečnost: limit platí pro celou síť IPv6 /64 a veřejné čtení z databáze je omezené', { skip }, async () => {
+  const { rateKeyIp } = await import('../src/lib/security.js') as unknown as { rateKeyIp?: (ip: string) => string };
+  assert.ok(rateKeyIp);
+  assert.equal(rateKeyIp('2001:db8:1:2:aaaa::1'), rateKeyIp('2001:db8:1:2:ffff:1:2:3'));
+  assert.notEqual(rateKeyIp('2001:db8:1:2::1'), rateKeyIp('2001:db8:1:3::1'));
+  assert.equal(rateKeyIp('2001:db8::1'), rateKeyIp('2001:0db8:0:0:9::1'));
+  assert.equal(rateKeyIp('::ffff:203.0.113.7'), '203.0.113.7');
+  assert.equal(rateKeyIp('203.0.113.7'), '203.0.113.7');
+  for (const path of ['/public/reviews', '/public/references', '/health/db']) {
+    resetRateLimits();
+    let last = 200;
+    for (let i = 0; i < 130 && last === 200; i++) last = (await app.request(path)).status;
+    assert.equal(last, 429, path);
+  }
+});

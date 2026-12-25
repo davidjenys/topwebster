@@ -28,6 +28,7 @@ pub.get('/challenge', (c) => {
 
 /** Zveřejněné reference (web je stahuje při sestavení, viz apps/web/scripts/references-update.mjs). */
 pub.get('/references', async (c) => {
+  if (!rateLimit(`read:${hashIp(clientIp(c))}`, 120, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
   c.header('Cache-Control', 'public, max-age=300');
   return c.json(await publicReferences());
 });
@@ -194,6 +195,7 @@ pub.post('/reviews', async (c) => {
 });
 
 pub.get('/reviews', async (c) => {
+  if (!rateLimit(`read:${hashIp(clientIp(c))}`, 120, 10 * 60_000)) return c.json({ error: 'rate_limited' }, 429);
   const rows = await q(
     `SELECT r.rating, r.body, r.display_name, r.lang, r.reply, r.published_at, o.package
      FROM reviews r JOIN orders o ON o.id = r.order_id WHERE r.status = 'published' ORDER BY r.published_at DESC LIMIT 50`

@@ -22,7 +22,7 @@ jobs:
     outputs:
       ready: ${{ steps.c.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { sparse-checkout: deploy }
       - id: c
         run: |
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/gcp
         with: { service_account: agents }
       - name: Tajné hodnoty agentů (ADMIN_TOKEN, ANTHROPIC_API_KEY)
@@ -54,7 +54,7 @@ jobs:
           echo "pending=$n" >> "$GITHUB_OUTPUT"
       - name: Spustit orchestrátora (Claude Code)
         if: steps.check.outputs.pending != '0' && env.ANTHROPIC_API_KEY != ''
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
           prompt: |

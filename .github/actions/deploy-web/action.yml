@@ -3,7 +3,7 @@ description: Sestaví web s adresou API (kurzy ECB a reference se stáhnou při 
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
     - name: Build webu s adresou API
       shell: bash
@@ -17,4 +17,4 @@ runs:
     - name: Nasadit na Firebase Hosting
       shell: bash
       working-directory: apps/web
-      run: npx --yes firebase-tools@14 deploy --only hosting --project "$GCP_PROJECT" --non-interactive
+      run: npx --yes firebase-tools@14.27.0 deploy --only hosting --project "$GCP_PROJECT" --non-interactive

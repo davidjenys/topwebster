@@ -26,12 +26,17 @@ export const Intake = z.object({
 });
 export type IntakeData = z.infer<typeof Intake>;
 
+/** Nejvýš tolik potvrzení za 24 h na jednu adresu: poptávku může s cizím e-mailem odeslat kdokoli. */
+const MAX_CONFIRMATIONS_PER_DAY = 3;
+/** Text z formuláře jde na nepotvrzenou adresu, proto bez odkazů (jinak by šel zneužít k phishingu z naší domény). */
+export const noLinks = (s: string) => s.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+|\bwww\.\S+|[\p{L}\d][\p{L}\d-]*(?:\.[\p{L}\d-]+)*\.[a-z]{2,}(?![\p{L}\d])(?:[/:?#]\S*)?/giu, '[…]');
+
 /** Potvrzení poptávky celé v jazyce stránky (lib/confirmText.ts). Prostý text, délky omezuje Intake. */
 function confirmation(id: string, d: IntakeData, lang: string): { subject: string; text: string } {
   const L = confirmText(lang);
   const f = (s: string) => s.replace('{id}', id).replace('{brand}', brand());
-  const lines = (d.answers ?? []).map((x) => `- ${x.q}: ${x.a}`);
-  const recap = [`${L.head}:`, ...lines, '', `${L.desc}:`, d.purpose, ...(d.notes ? ['', `${L.notes}:`, d.notes] : []), '', L.more].join('\n');
+  const lines = (d.answers ?? []).map((x) => noLinks(`- ${x.q}: ${x.a}`));
+  const recap = [`${L.head}:`, ...lines, '', `${L.desc}:`, noLinks(d.purpose), ...(d.notes ? ['', `${L.notes}:`, noLinks(d.notes)] : []), '', L.more].join('\n');
   return { subject: f(L.subject), text: `${L.greet}\n\n${f(L.intro)}\n\n${recap}\n\n${f(L.team)}\n(${L.auto})\n${replyTo()}` };
 }
 
@@ -54,7 +59,7 @@ async function notifyOwner(id: string, d: IntakeData, lang: string, source: 'cha
 
 export async function createLead(raw: unknown, lang: string, source: 'chat' | 'form') {
   const data = Intake.parse(raw);
-  const orderId = await tx(async (c) => {
+  const { orderId, recent } = await tx(async (c) => {
     const id = await nextOrderId(c);
     const cl = await c.query<{ id: string }>(
       `INSERT INTO clients (email, name, company, ico, country, lang, consent_at) VALUES ($1,$2,$3,$4,$5,$6, now())
@@ -66,10 +71,11 @@ export async function createLead(raw: unknown, lang: string, source: 'chat' | 'f
     );
     await c.query('INSERT INTO orders (id, client_id, lang, intake) VALUES ($1,$2,$3,$4)', [id, cl.rows[0].id, lang, JSON.stringify({ ...data, source })]);
     await c.query("INSERT INTO order_events (order_id, to_state, actor, note) VALUES ($1,'NEW_LEAD','client',$2)", [id, `poptávka přes ${source}`]);
-    return id;
+    const n = await c.query<{ n: number }>("SELECT count(*)::int AS n FROM orders WHERE client_id = $1 AND created_at > now() - interval '24 hours'", [cl.rows[0].id]);
+    return { orderId: id, recent: n.rows[0].n };
   });
   const m = confirmation(orderId, data, lang);
-  await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
+  if (recent <= MAX_CONFIRMATIONS_PER_DAY) await sendMail({ to: data.email, ...m }).catch((e) => console.warn('[mail] potvrzení poptávky:', (e as Error).message));
   await notifyOwner(orderId, data, lang, source);
   notifyPipeline(orderId, 'NEW_LEAD');
   return { orderId };

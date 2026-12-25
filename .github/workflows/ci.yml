@@ -21,8 +21,8 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/api/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
@@ -34,8 +34,8 @@ jobs:
     timeout-minutes: 15
     defaults: { run: { working-directory: apps/web } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npm test
@@ -44,7 +44,11 @@ jobs:
       - run: npm run legal:check   # nevyplněná místa jen hlásí; před spuštěním webu musí být 0 (G2)
       - run: npm audit --omit=dev --audit-level=high
       - name: Interní odkazy
-        run: npx --yes linkinator@6 dist --recurse --skip "^(mailto:|https?://)"
+        run: |
+          set -o pipefail
+          npx --yes linkinator@6.3.0 dist --recurse --skip "^mailto:" --skip "^https?://(?!localhost)" | tee /tmp/links.txt
+          # Kontrola, která nic neprojde, nic nehlídá (tak to dřív bylo).
+          n=$(grep -oE "scanned [0-9]+" /tmp/links.txt | grep -oE "[0-9]+"); test "${n:-0}" -ge 100
       - name: Lighthouse (mobil) ≥ 95
         run: >-
           npx --yes @lhci/cli@0.14 autorun --collect.staticDistDir=dist
@@ -59,22 +63,22 @@ jobs:
     timeout-minutes: 20
     defaults: { run: { working-directory: apps/web } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: failure()
         with: { name: e2e-nalezy, path: apps/web/test-results, retention-days: 7 }
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
 
   # Dokud scripts/bootstrap-gcp.sh nevyplní deploy/gcp.env, nic se nepřihlašuje ani nenasazuje (žádné červené běhy).
@@ -83,7 +87,7 @@ jobs:
     outputs:
       ready: ${{ steps.c.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { sparse-checkout: deploy }
       - id: c
         run: |
@@ -98,12 +102,12 @@ jobs:
     permissions: { contents: read, id-token: write }
     concurrency: { group: deploy-api, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/gcp
         with: { service_account: deploy }
       - name: Kontrola konfigurace
         run: test -n "$GCP_PROJECT" || { echo "deploy/gcp.env není vyplněný (scripts/bootstrap-gcp.sh)"; exit 1; }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/api/package-lock.json }
       - name: Migrace databáze (role vlastníka jen v tomto kroku)
         working-directory: apps/api
@@ -136,7 +140,7 @@ jobs:
     permissions: { contents: read, id-token: write }
     concurrency: { group: deploy-web, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/gcp
         with: { service_account: deploy }
       - uses: ./.github/actions/deploy-web
