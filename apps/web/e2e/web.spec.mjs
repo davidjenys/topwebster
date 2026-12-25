@@ -215,3 +215,42 @@ test('WEB-17 žádné slovo na webu se nedělí ani nepřesahuje buňku tabulky'
   }
   expect(bad).toEqual([]);
 });
+
+test('WEB-18 každý jazyk má písmo webu, ne náhradní systémové', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'použité písmo umí prozradit jen Chromium');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const bad = [];
+  for (const l of LANGS) {
+    await page.goto(`/${l}/`);
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of ['.hero h1', '.hero-sub', '#cenik h2']) {
+      const system = async () => {
+        const { root } = await cdp.send('DOM.getDocument');
+        const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        return (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter((f) => !f.isCustomFont).map((f) => f.familyName);
+      };
+      await page.locator(selector).scrollIntoViewIfNeeded();
+      try { await expect.poll(async () => (await system()).length, { timeout: 3000 }).toBe(0); } catch { bad.push(`${l} ${selector}: ${(await system()).join(', ')}`); }
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
+test('WEB-19 ve výběru jazyků je vidět všech 25 jazyků bez posouvání', async ({ page }, info) => {
+  for (const [width, height] of isPhone(info) ? [[320, 568], [360, 640], [375, 550], [390, 660], [393, 660], [430, 740], [844, 390], [667, 330]] : [[1280, 720], [1024, 600], [768, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/sl/'); // aktuální jazyk je tučně, slovinština je nejdelší
+    await page.locator('.lang summary').click();
+    const links = page.locator('.lang ul a');
+    await expect(links).toHaveCount(LANGS.length);
+    const cut = await links.evaluateAll((list) => {
+      const box = list[0].closest('ul').getBoundingClientRect();
+      return list.filter((a) => {
+        const r = a.getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(a); const w = t.getBoundingClientRect();
+        return r.bottom > Math.min(box.bottom, innerHeight) + 1 || r.top < box.top - 1 || box.left < 0 || w.right > r.right + 1 || w.height > r.height + 1;
+      }).map((a) => a.textContent.trim());
+    });
+    expect(cut, `nevejde se při ${width} × ${height}`).toEqual([]);
+  }
+});

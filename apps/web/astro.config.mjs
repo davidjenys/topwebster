@@ -13,6 +13,7 @@ export default defineConfig({
   site: SITE.url,
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' }, // CSP bez unsafe-inline
+  vite: { build: { assetsInlineLimit: 0 } }, // malé fonty nevkládat do CSS jako data:, CSP je blokuje
   i18n: {
     locales: codes,
     defaultLocale: 'en',

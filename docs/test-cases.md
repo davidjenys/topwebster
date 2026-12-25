@@ -24,6 +24,8 @@ počítač (Chromium 1280 × 900), Android (Pixel 7, Chromium) a iPhone 15 (WebK
 | WEB-15 | Pole mají písmo aspoň 16 px a zoom prsty zůstává povolený | iPhone při psaní přibližoval |
 | WEB-16 | Formulář odešle poptávku s jazykem stránky | Potvrzení napůl anglicky |
 | WEB-17 | Žádné slovo na webu se nedělí na dva řádky ani nepřesahuje buňku tabulky (všechny jazyky a právní stránky, 320–1280 px). Zalomit se smí jen dlouhé webové a e-mailové adresy | „rozu-mí“ v hlavním nadpisu na iPhonu |
+| WEB-18 | Každý jazyk používá písmo webu, ne náhradní systémové (jen Chromium) | Bulharština, ukrajinština a řečtina neměly naše písmo |
+| WEB-19 | Ve výběru jazyků je vidět všech 25 jazyků bez posouvání, na výšku i na šířku | Ukrajinština byla schovaná pod okrajem, posouvání nebylo poznat |
 | CHAT-01 | Na mobilu je asistent přes celou obrazovku a web pod ním není vidět | Pod chatem se posouval web |
 | CHAT-02 | Otázka je v každém kroku celá vidět | Chat byl špatně posunutý |
 | CHAT-03 | Klepnutí na odpověď vrátí průvodce k otázce, tlačítko Zpět neexistuje | Zbytečné tlačítko Zpět |

@@ -2,6 +2,7 @@
    Space Grotesk na nadpisy (technická přesnost ze směru A), Instrument Sans na text (čitelnost ze směru C). */
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/manrope'; /* azbuka a řečtina (bg, uk, el), které první dva fonty nemají; jinde se nestahuje */
 
 :root {
   color-scheme: light dark;
@@ -10,8 +11,8 @@
   --deep: #15133A; --deep-ink: #ECEBFF; --deep-muted: #B9B7DD;
   --ok: #0B7A3E; --err: #B42318;
   --r-lg: 26px; --r-md: 16px; --r-sm: 10px;
-  --display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --text: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Space Grotesk Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --text: 'Instrument Sans Variable', 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --shadow: 0 1px 0 rgba(21, 19, 58, .04), 0 18px 40px -24px rgba(21, 19, 58, .35);
 }
 @media (prefers-color-scheme: dark) {
@@ -74,6 +75,10 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 /* Hero: vlevo slib, vpravo důkaz (jeden web, tři čtenáři) */
 .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(40px, 8vw, 96px) 0 0; }
 .hero h1 { font-size: clamp(min(2.6rem, 10.5vw), 4.7vw, 3.75rem); letter-spacing: -0.045em; line-height: 1.04; max-width: 18ch; text-wrap: balance; }
+/* Ogonek (ą, ę) se při těsném prostrkání dotýká sousedního písmene. */
+:is(h1, h2, h3, .mini-h):lang(pl), :is(h1, h2, h3, .mini-h):lang(lt) { letter-spacing: -0.015em; }
+.hero h1:lang(pl), .hero h1:lang(lt) { letter-spacing: -0.02em; }
+.hero h1:lang(pl) { font-size: clamp(min(2.4rem, 9.6vw), 4.7vw, 3.75rem); }
 .hero-sub { margin: 24px 0 28px; font-size: clamp(1.1rem, 1.6vw, 1.25rem); color: var(--muted); max-width: 46ch; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; color: var(--muted); font-weight: 500; }
@@ -319,9 +324,16 @@ code { overflow-wrap: anywhere; }
 .lang { position: relative; }
 .lang summary { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; list-style: none; font-weight: 500; }
 .lang summary::-webkit-details-marker { display: none; }
-.lang ul { position: absolute; right: 0; top: 52px; width: 380px; max-width: 86vw; max-height: 70vh; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 10px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); }
+/* Všech 25 jazyků je vidět najednou. Když se na velmi malý displej nevejdou, stín na okraji ukáže, že seznam pokračuje. */
+.lang ul { position: absolute; right: 0; top: 52px; width: 540px; max-width: calc(100vw - 32px); max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 10px; list-style: none; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow);
+  background: linear-gradient(var(--surface) 30%, transparent) top / 100% 40px no-repeat local, linear-gradient(transparent, var(--surface) 70%) bottom / 100% 40px no-repeat local, linear-gradient(rgb(20 16 60 / .22), transparent) top / 100% 14px no-repeat scroll, linear-gradient(transparent, rgb(20 16 60 / .22)) bottom / 100% 14px no-repeat scroll, var(--surface); }
 .lang a { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
 .lang a[aria-current] { background: var(--surface-2); font-weight: 600; }
+.lang a img { flex: none; }
+@media (max-width: 600px) { .lang a { gap: 7px; padding: 0 5px; font-size: .84rem; } .lang a img { width: 19px; height: 14px; } }
+@media (max-width: 385px) { .lang ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 6px; } .lang a { min-height: 36px; padding: 0 8px; font-size: .92rem; } }
+@media (max-height: 480px) and (min-width: 560px) { .lang ul { width: 760px; grid-template-columns: repeat(5, minmax(0, 1fr)); } .lang a { padding: 0 6px; font-size: .92rem; } }
+@media (max-width: 900px) { body:has(.lang[open]) #bw-chat-toggle { visibility: hidden; } }
 
 footer { width: min(1160px, 100% - 2 * clamp(16px, 4vw, 40px)); margin: 0 auto; padding: 40px 0 120px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
