@@ -198,7 +198,9 @@ test('WEB-17 žádné slovo na webu se nedělí ani nepřesahuje buňku tabulky'
         for (let n; (n = walk.nextNode());) {
           const e = n.parentElement;
           if (!e.getClientRects().length || e.closest('script, style, pre, code, .sr-only') || /https?:|@/.test(e.textContent)) continue; // adresy se zalomit smějí
-          for (const m of n.textContent.matchAll(/[\p{L}\p{M}\p{N}]{2,}/gu)) {
+          // V hlavním nadpisu se nesmí zalomit ani za spojovníkem („MI-t“).
+          const word = e.closest('h1') ? /[\p{L}\p{M}\p{N}\u2060-]{2,}/gu : /[\p{L}\p{M}\p{N}]{2,}/gu;
+          for (const m of n.textContent.matchAll(word)) {
             const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
             const parts = [...r.getClientRects()].filter((q) => q.width > 0);
             if (new Set(parts.map((q) => Math.round(q.top))).size > 1) out.add(`rozdělené: ${m[0]}`);

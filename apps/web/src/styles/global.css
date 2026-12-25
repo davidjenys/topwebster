@@ -73,7 +73,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 96px
 
 /* Hero: vlevo slib, vpravo důkaz (jeden web, tři čtenáři) */
 .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(32px, 5vw, 72px); align-items: center; padding: clamp(40px, 8vw, 96px) 0 0; }
-.hero h1 { font-size: clamp(min(2.6rem, 10.5vw), 5.6vw, 4.5rem); letter-spacing: -0.045em; line-height: 1.02; max-width: 14ch; }
+.hero h1 { font-size: clamp(min(2.6rem, 10.5vw), 4.7vw, 3.75rem); letter-spacing: -0.045em; line-height: 1.04; max-width: 18ch; text-wrap: balance; }
 .hero-sub { margin: 24px 0 28px; font-size: clamp(1.1rem, 1.6vw, 1.25rem); color: var(--muted); max-width: 46ch; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; color: var(--muted); font-weight: 500; }
