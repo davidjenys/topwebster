@@ -247,5 +247,9 @@
   "chat.err": "Versturen is mislukt. Probeer het opnieuw of mail naar {email}.",
   "chat.tooShort": "Schrijf alsjeblieft minstens een paar woorden.",
   "chat.faq.q": "Wat wil je weten?",
-  "chat.faq.o": "Wat kost het?|Hoe lang duurt het?|Van wie is de website?|Wat kost de hosting?|Ik wil een aanvraag versturen"
+  "chat.faq.o": "Wat kost het?|Hoe lang duurt het?|Van wie is de website?|Wat kost de hosting?|Ik wil een aanvraag versturen",
+  "consent.text": "Mogen we meten hoe u de website gebruikt? Google Analytics en Microsoft Clarity (klikkaarten en opname van bewegingen op de pagina) helpen ons de site te verbeteren. Zonder uw toestemming starten ze niet.",
+  "consent.yes": "Toestaan",
+  "consent.no": "Weigeren",
+  "consent.settings": "Meetinstellingen"
 }

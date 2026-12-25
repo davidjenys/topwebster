@@ -429,3 +429,11 @@ html { -webkit-hyphens: manual; hyphens: manual; }
 @media (max-width: 380px) { .demo-tabs button { font-size: .78rem; } }
 @media (max-width: 350px) { .demo-tabs button { font-size: .74rem; padding: 0 2px; } }
 .legal a { overflow-wrap: anywhere; }
+
+/* Souhlas s měřením: lišta dole, obě volby stejně výrazné, nic neposouvá. */
+.consent { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 55; max-width: 620px; margin: 0 auto; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); font-size: .92rem; }
+.consent p { margin: 0 0 12px; }
+.consent-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.consent-btns .btn { justify-content: center; padding: 0 10px; min-height: 44px; font-size: .92rem; }
+.consent-open #bw-chat-toggle { visibility: hidden; }
+footer .link { padding: 10px 0; border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; }

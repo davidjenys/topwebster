@@ -252,5 +252,9 @@
   "chat.err": "Odoslanie sa nepodarilo. Skúste to prosím znova alebo napíšte na {email}.",
   "chat.tooShort": "Napíšte prosím aspoň pár slov.",
   "chat.faq.q": "Na čo sa chcete opýtať?",
-  "chat.faq.o": "Koľko to stojí?|Ako dlho to trvá?|Komu web patrí?|Koľko stojí prevádzka?|Chcem dopytovať web"
+  "chat.faq.o": "Koľko to stojí?|Ako dlho to trvá?|Komu web patrí?|Koľko stojí prevádzka?|Chcem dopytovať web",
+  "consent.text": "Smieme merať, ako web používate? Google Analytics a Microsoft Clarity (mapy kliknutí a záznam pohybu po stránke) nám pomáhajú web zlepšovať. Bez Vášho súhlasu sa nespustia.",
+  "consent.yes": "Povoliť meranie",
+  "consent.no": "Odmietnuť",
+  "consent.settings": "Nastavenie merania"
 }

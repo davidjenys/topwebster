@@ -10,6 +10,9 @@
 | Účetnictví a daně | údaje na fakturách | právní povinnost (písm. c) | 10 let |
 | Záznam o uzavření smlouvy | e-mail, čas, IP adresa, prohlížeč | oprávněný zájem na prokázání smlouvy (písm. f) | po dobu smlouvy + 4 roky |
 | Ověřené recenze | text, hodnocení, zvolené zobrazované jméno | souhlas (písm. a) | do odvolání souhlasu |
+[[měření]]
+| Měření návštěvnosti a používání webu (Google Analytics, Microsoft Clarity) | identifikátor v cookies, zařízení, přibližná poloha, zobrazené stránky, kliknutí a pohyb po stránce | souhlas (písm. a) | Google Analytics 2 měsíce, záznamy Clarity 30 dní |
+[[/měření]]
 | Bezpečnost a ochrana proti zneužití | zkrácený otisk IP adresy, technické logy | oprávněný zájem (písm. f) | 30 dní |
 
 ## Zpracovatelé a příjemci
@@ -19,6 +22,9 @@
 - Fakturoid s.r.o. (fakturace)
 - Plus Five Five, Inc. (Resend; odesílání automatických e-mailů; DPA se standardními smluvními doložkami je součástí podmínek služby)
 - Cloudflare, Inc. (DNS domény)
+[[měření]]
+- Google Ireland Ltd. (Google Analytics) a Microsoft Ireland Operations Ltd. (Microsoft Clarity), jen pokud souhlasíte s měřením
+[[/měření]]
 - Seznam.cz, a.s. (e-mailová schránka info@topwebster.com)
 - GitHub, Inc. (správa zdrojového kódu a automatizace; osobní údaje klientů se v repozitáři neukládají)
 
@@ -33,4 +39,10 @@ Přístup, oprava, výmaz, omezení zpracování, přenositelnost, námitka prot
 Napište na info@topwebster.com, odpovíme do 30 dní. Máte právo podat stížnost u Úřadu pro ochranu osobních údajů (www.uoou.cz).
 
 ## Cookies
-Viz samostatný dokument Cookies. Web nepoužívá reklamní ani analytické cookies.
+Viz samostatný dokument Cookies.
+[[bez měření]]
+Web nepoužívá reklamní ani analytické cookies.
+[[/bez měření]]
+[[měření]]
+Analytické cookies používáme jen s Vaším souhlasem, reklamní nepoužíváme.
+[[/měření]]

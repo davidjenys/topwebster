@@ -247,5 +247,9 @@
   "chat.err": "A küldés nem sikerült. Próbálja újra, vagy írjon a(z) {email} címre.",
   "chat.tooShort": "Kérjük, írjon legalább néhány szót.",
   "chat.faq.q": "Mit szeretne tudni?",
-  "chat.faq.o": "Mennyibe kerül?|Mennyi ideig tart?|Kié a weboldal?|Mennyibe kerül a tárhely?|Ajánlatot szeretnék kérni"
+  "chat.faq.o": "Mennyibe kerül?|Mennyi ideig tart?|Kié a weboldal?|Mennyibe kerül a tárhely?|Ajánlatot szeretnék kérni",
+  "consent.text": "Mérhetjük, hogyan használja a weboldalt? A Google Analytics és a Microsoft Clarity (kattintási térképek és az oldalon végzett mozgás rögzítése) segít a fejlesztésben. Az Ön hozzájárulása nélkül nem indulnak el.",
+  "consent.yes": "Engedélyezem",
+  "consent.no": "Elutasítom",
+  "consent.settings": "Mérés beállításai"
 }

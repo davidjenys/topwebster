@@ -349,6 +349,7 @@
       status.remove();
       if (!res.ok) throw new Error('lead');
       sent = true;
+      document.dispatchEvent(new CustomEvent('tw:lead', { detail: 'chat' }));
       say(fill(T['chat.sent'], { email: contact.email }));
       log.querySelectorAll('.summary .sum-row').forEach((b) => { b.disabled = true; });
     } catch {

@@ -253,5 +253,9 @@
   "pricing.pages.few": "до {n} сторінок",
   "pricing.pages.many": "до {n} сторінок",
   "pricing.langs.few": "{n} мови",
-  "pricing.langs.many": "{n} мов"
+  "pricing.langs.many": "{n} мов",
+  "consent.text": "Чи можемо ми вимірювати, як Ви користуєтеся сайтом? Google Analytics і Microsoft Clarity (карти кліків і запис рухів на сторінці) допомагають нам його покращувати. Без Вашої згоди вони не запускаються.",
+  "consent.yes": "Дозволити",
+  "consent.no": "Відхилити",
+  "consent.settings": "Налаштування вимірювання"
 }

@@ -253,5 +253,9 @@
   "pricing.pages.few": "iki {n} puslapių",
   "pricing.pages.many": "iki {n} puslapių",
   "pricing.langs.few": "{n} kalbos",
-  "pricing.langs.many": "{n} kalbos"
+  "pricing.langs.many": "{n} kalbos",
+  "consent.text": "Ar galime matuoti, kaip naudojatės svetaine? „Google Analytics“ ir „Microsoft Clarity“ (paspaudimų žemėlapiai ir judėjimo puslapyje įrašas) padeda mums ją tobulinti. Be Jūsų sutikimo jie nepaleidžiami.",
+  "consent.yes": "Leisti",
+  "consent.no": "Atmesti",
+  "consent.settings": "Matavimo nustatymai"
 }

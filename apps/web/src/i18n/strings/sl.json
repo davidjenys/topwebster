@@ -253,5 +253,9 @@
   "pricing.pages.two": "do {n} strani",
   "pricing.pages.few": "do {n} strani",
   "pricing.langs.two": "{n} jezika",
-  "pricing.langs.few": "{n} jeziki"
+  "pricing.langs.few": "{n} jeziki",
+  "consent.text": "Ali smemo meriti, kako uporabljate spletno stran? Google Analytics in Microsoft Clarity (zemljevidi klikov in posnetek gibanja po strani) nam pomagata pri izboljšavah. Brez Vaše privolitve se ne zaženeta.",
+  "consent.yes": "Dovoli",
+  "consent.no": "Zavrni",
+  "consent.settings": "Nastavitve merjenja"
 }

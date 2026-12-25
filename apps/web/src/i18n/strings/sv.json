@@ -247,5 +247,9 @@
   "chat.err": "Det gick inte att skicka. Försök igen eller skriv till {email}.",
   "chat.tooShort": "Skriv gärna åtminstone några ord.",
   "chat.faq.q": "Vad vill du veta?",
-  "chat.faq.o": "Vad kostar det?|Hur lång tid tar det?|Vem äger webbplatsen?|Vad kostar hosting?|Jag vill skicka en förfrågan"
+  "chat.faq.o": "Vad kostar det?|Hur lång tid tar det?|Vem äger webbplatsen?|Vad kostar hosting?|Jag vill skicka en förfrågan",
+  "consent.text": "Får vi mäta hur du använder webbplatsen? Google Analytics och Microsoft Clarity (klickkartor och inspelning av rörelser på sidan) hjälper oss att förbättra den. De startar inte utan ditt samtycke.",
+  "consent.yes": "Tillåt",
+  "consent.no": "Avböj",
+  "consent.settings": "Inställningar för mätning"
 }

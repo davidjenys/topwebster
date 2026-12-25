@@ -12,7 +12,7 @@ const msgs = { ok: t('lead.ok'), err: t('lead.err', { email: SITE.email }) };
 <section id="poptavka" class="card lead" aria-labelledby="lead-h">
   <h2 id="lead-h">{t('lead.title')}</h2>
   <p>{t('lead.text')}</p>
-  <form id="lead-form" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)} novalidate>
+  <form id="lead-form" data-clarity-mask="true" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)} novalidate>
     <fieldset>
       <legend>{t('lead.kind')}</legend>
       <div class="chips">

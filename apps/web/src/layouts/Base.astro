@@ -5,10 +5,13 @@ import { useT, isTranslated, translatedLocales, contentLang } from '../i18n/t';
 import { SITE } from '../site.mjs';
 import LangSwitch from '../components/LangSwitch.astro';
 import ChatWidget from '../components/ChatWidget.astro';
+import Consent from '../components/Consent.astro';
+import { analyticsOn } from '../analytics.mjs';
 import '../styles/global.css';
 
-interface Props { lang: string; path?: string; title?: string; description?: string; noindex?: boolean; jsonLd?: Record<string, unknown>[]; chat?: boolean }
-const { lang, path = '', title, description, noindex = false, jsonLd = [], chat = true } = Astro.props;
+interface Props { lang: string; path?: string; title?: string; description?: string; noindex?: boolean; jsonLd?: Record<string, unknown>[]; chat?: boolean; measure?: boolean }
+const { lang, path = '', title, description, noindex = false, jsonLd = [], chat = true, measure = true } = Astro.props;
+const consent = measure && analyticsOn;
 const t = useT(lang);
 const site = Astro.site!.origin;
 const translated = isTranslated(lang);
@@ -76,9 +79,11 @@ const legal = [['obchodni-podminky', 'legal.terms'], ['ochrana-udaju', 'legal.pr
       <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
       <nav aria-label="Legal">
         {legal.map(([slug, key]) => <a href={`/${lang}/${slug}/`}>{t(key)}</a>)}
+        {consent && <button type="button" id="consent-open" class="link">{t('consent.settings')}</button>}
       </nav>
       {translated && !HUMAN_REVIEWED.includes(lang) && <p class="ai-note">{t('footer.ai')}</p>}
     </footer>
     {chat && <ChatWidget lang={lang} />}
+    {consent && <Consent t={t} lang={lang} />}
   </body>
 </html>

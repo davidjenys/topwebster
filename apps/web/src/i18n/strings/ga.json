@@ -256,5 +256,9 @@
   "pricing.pages.many": "suas le {n} leathanach",
   "pricing.langs.two": "{n} theanga",
   "pricing.langs.few": "{n} theanga",
-  "pricing.langs.many": "{n} dteanga"
+  "pricing.langs.many": "{n} dteanga",
+  "consent.text": "An bhfuil cead againn a thomhas conas a úsáideann tú an suíomh? Cuidíonn Google Analytics agus Microsoft Clarity (léarscáileanna cliceanna agus taifeadadh gluaiseachta ar an leathanach) linn é a fheabhsú. Ní thosaíonn siad gan do thoiliú.",
+  "consent.yes": "Ceadaigh",
+  "consent.no": "Diúltaigh",
+  "consent.settings": "Socruithe tomhais"
 }

@@ -20,7 +20,7 @@ const msgs = {
   }
 };
 ---
-<Base lang={lang} path="nabidka/" title={t('quote.title')} noindex chat={false}>
+<Base lang={lang} path="nabidka/" title={t('quote.title')} noindex chat={false} measure={false}>
   <section class="card quote" aria-labelledby="q-h">
     <h1 id="q-h">{t('quote.title')}</h1>
     <div id="quote" data-api={SITE.api} data-lang={lang} data-msgs={JSON.stringify(msgs)}>

@@ -250,5 +250,9 @@
   "chat.faq.o": "Koliko stoji?|Koliko traje?|Kome pripada stranica?|Koliko stoji hosting?|Želim poslati upit",
   "pricing.weeks.few": "{a}–{b} tjedna",
   "pricing.pages.few": "do {n} stranice",
-  "pricing.langs.few": "{n} jezika"
+  "pricing.langs.few": "{n} jezika",
+  "consent.text": "Smijemo li mjeriti kako koristite stranicu? Google Analytics i Microsoft Clarity (karte klikova i snimanje kretanja po stranici) pomažu nam da je poboljšamo. Bez Vašeg pristanka se ne pokreću.",
+  "consent.yes": "Dopusti",
+  "consent.no": "Odbij",
+  "consent.settings": "Postavke mjerenja"
 }

@@ -247,5 +247,9 @@
   "chat.err": "Senden fehlgeschlagen. Bitte versuchen Sie es erneut oder schreiben Sie an {email}.",
   "chat.tooShort": "Bitte schreiben Sie wenigstens ein paar Worte.",
   "chat.faq.q": "Was möchten Sie wissen?",
-  "chat.faq.o": "Was kostet das?|Wie lange dauert es?|Wem gehört die Website?|Was kostet das Hosting?|Ich möchte anfragen"
+  "chat.faq.o": "Was kostet das?|Wie lange dauert es?|Wem gehört die Website?|Was kostet das Hosting?|Ich möchte anfragen",
+  "consent.text": "Dürfen wir messen, wie Sie die Website nutzen? Google Analytics und Microsoft Clarity (Klickkarten und Aufzeichnung der Bewegungen auf der Seite) helfen uns, sie zu verbessern. Ohne Ihre Einwilligung starten sie nicht.",
+  "consent.yes": "Erlauben",
+  "consent.no": "Ablehnen",
+  "consent.settings": "Messung einstellen"
 }

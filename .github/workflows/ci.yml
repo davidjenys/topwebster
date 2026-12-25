@@ -45,10 +45,9 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - name: Interní odkazy
         run: |
-          set -o pipefail
-          npx --yes linkinator@6.3.0 dist --recurse --skip "^mailto:" --skip "^https?://(?!localhost)" | tee /tmp/links.txt
+          npx --yes linkinator@6.3.0 dist --recurse --skip "^mailto:" --skip "^https?://(?!localhost)" --format json > /tmp/links.json || { jq -r '.links[] | select(.state=="BROKEN") | "\(.status) \(.url) ← \(.parent)"' /tmp/links.json; exit 1; }
           # Kontrola, která nic neprojde, nic nehlídá (tak to dřív bylo).
-          n=$(grep -oE "scanned [0-9]+" /tmp/links.txt | grep -oE "[0-9]+"); test "${n:-0}" -ge 100
+          n=$(jq '.links | length' /tmp/links.json); echo "Zkontrolováno odkazů: $n"; test "$n" -ge 100
       - name: Lighthouse (mobil) ≥ 95
         run: >-
           npx --yes @lhci/cli@0.14 autorun --collect.staticDistDir=dist

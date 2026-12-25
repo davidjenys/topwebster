@@ -250,5 +250,9 @@
   "chat.faq.o": "Quanto custa?|Quanto tempo demora?|A quem pertence o site?|Quanto custa o alojamento?|Quero enviar um pedido",
   "pricing.weeks.many": "{a}–{b} semanas",
   "pricing.pages.many": "até {n} páginas",
-  "pricing.langs.many": "{n} línguas"
+  "pricing.langs.many": "{n} línguas",
+  "consent.text": "Podemos medir como utiliza o site? O Google Analytics e o Microsoft Clarity (mapas de cliques e registo do movimento na página) ajudam-nos a melhorá-lo. Não são ativados sem o seu consentimento.",
+  "consent.yes": "Permitir",
+  "consent.no": "Recusar",
+  "consent.settings": "Definições de medição"
 }

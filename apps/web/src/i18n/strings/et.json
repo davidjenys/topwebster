@@ -247,5 +247,9 @@
   "chat.err": "Saatmine ebaõnnestus. Proovige uuesti või kirjutage aadressile {email}.",
   "chat.tooShort": "Palun kirjutage vähemalt paar sõna.",
   "chat.faq.q": "Mida soovite teada?",
-  "chat.faq.o": "Kui palju see maksab?|Kui kaua see aega võtab?|Kellele veebileht kuulub?|Kui palju majutus maksab?|Soovin päringu saata"
+  "chat.faq.o": "Kui palju see maksab?|Kui kaua see aega võtab?|Kellele veebileht kuulub?|Kui palju majutus maksab?|Soovin päringu saata",
+  "consent.text": "Kas tohime mõõta, kuidas Te veebilehte kasutate? Google Analytics ja Microsoft Clarity (klikikaardid ja lehel liikumise salvestus) aitavad meil seda paremaks teha. Ilma Teie nõusolekuta need ei käivitu.",
+  "consent.yes": "Luban",
+  "consent.no": "Keeldun",
+  "consent.settings": "Mõõtmise seaded"
 }

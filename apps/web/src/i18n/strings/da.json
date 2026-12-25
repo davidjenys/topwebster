@@ -247,5 +247,9 @@
   "chat.err": "Afsendelsen mislykkedes. Prøv igen, eller skriv til {email}.",
   "chat.tooShort": "Skriv venligst mindst et par ord.",
   "chat.faq.q": "Hvad vil du gerne vide?",
-  "chat.faq.o": "Hvad koster det?|Hvor lang tid tager det?|Hvem ejer hjemmesiden?|Hvad koster hosting?|Jeg vil sende en forespørgsel"
+  "chat.faq.o": "Hvad koster det?|Hvor lang tid tager det?|Hvem ejer hjemmesiden?|Hvad koster hosting?|Jeg vil sende en forespørgsel",
+  "consent.text": "Må vi måle, hvordan du bruger hjemmesiden? Google Analytics og Microsoft Clarity (klikkort og optagelse af bevægelser på siden) hjælper os med at forbedre den. De starter ikke uden dit samtykke.",
+  "consent.yes": "Tillad",
+  "consent.no": "Afvis",
+  "consent.settings": "Indstillinger for måling"
 }

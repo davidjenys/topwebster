@@ -253,5 +253,9 @@
   "pricing.pages.few": "do {n} stron",
   "pricing.pages.many": "do {n} stron",
   "pricing.langs.few": "{n} języki",
-  "pricing.langs.many": "{n} języków"
+  "pricing.langs.many": "{n} języków",
+  "consent.text": "Czy możemy mierzyć, jak korzystają Państwo ze strony? Google Analytics i Microsoft Clarity (mapy kliknięć i zapis ruchu na stronie) pomagają nam ją ulepszać. Bez Państwa zgody nie zostaną uruchomione.",
+  "consent.yes": "Zezwól",
+  "consent.no": "Odrzuć",
+  "consent.settings": "Ustawienia pomiaru"
 }

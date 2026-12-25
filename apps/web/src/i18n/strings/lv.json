@@ -250,5 +250,9 @@
   "chat.faq.o": "Cik tas maksā?|Cik ilgi tas aizņem?|Kam pieder mājaslapa?|Cik maksā hostings?|Vēlos nosūtīt pieprasījumu",
   "pricing.weeks.zero": "{a}–{b} nedēļas",
   "pricing.pages.zero": "līdz {n} lapām",
-  "pricing.langs.zero": "{n} valodas"
+  "pricing.langs.zero": "{n} valodas",
+  "consent.text": "Vai drīkstam mērīt, kā lietojat vietni? Google Analytics un Microsoft Clarity (klikšķu kartes un kustību ieraksts lapā) palīdz mums to uzlabot. Bez Jūsu piekrišanas tie netiek palaisti.",
+  "consent.yes": "Atļaut",
+  "consent.no": "Noraidīt",
+  "consent.settings": "Mērījumu iestatījumi"
 }

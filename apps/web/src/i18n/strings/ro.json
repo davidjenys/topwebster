@@ -250,5 +250,9 @@
   "chat.faq.o": "Cât costă?|Cât durează?|Cui aparține site-ul?|Cât costă găzduirea?|Vreau să trimit o solicitare",
   "pricing.weeks.few": "{a}–{b} săptămâni",
   "pricing.pages.few": "până la {n} pagini",
-  "pricing.langs.few": "{n} limbi"
+  "pricing.langs.few": "{n} limbi",
+  "consent.text": "Putem măsura cum folosiți site-ul? Google Analytics și Microsoft Clarity (hărți de clicuri și înregistrarea mișcării pe pagină) ne ajută să îl îmbunătățim. Nu pornesc fără acordul dumneavoastră.",
+  "consent.yes": "Permit",
+  "consent.no": "Refuz",
+  "consent.settings": "Setări de măsurare"
 }

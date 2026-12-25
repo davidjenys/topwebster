@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import { LOCALES } from '../../i18n/locales.mjs';
 import { useT } from '../../i18n/t';
 import { DOCS } from '../../legal.mjs';
+import { legalText } from '../../analytics.mjs';
 
 const sources = import.meta.glob<string>('../../../../../docs/legal/*.md', { query: '?raw', import: 'default', eager: true });
 
@@ -14,7 +15,7 @@ export function getStaticPaths() {
 const { lang, doc } = Astro.params as { lang: string; doc: string };
 const t = useT(lang);
 const d = DOCS[doc as keyof typeof DOCS];
-const md = Object.entries(sources).find(([path]) => path.endsWith(`/${d.file}`))![1];
+const md = legalText(Object.entries(sources).find(([path]) => path.endsWith(`/${d.file}`))![1]);
 // Zdroj je náš repozitář (důvěryhodný), přesto HTML v Markdownu zakazujeme; nevyplněná místa jsou vidět.
 const html = (marked.parse(md.replace(/</g, '&lt;'), { async: false }) as string)
   .replace(/\[DOPLNIT[^\]]*\]/g, (m) => `<mark class="todo">${m}</mark>`)

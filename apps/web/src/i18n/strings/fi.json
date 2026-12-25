@@ -247,5 +247,9 @@
   "chat.err": "Lähetys epäonnistui. Yritä uudelleen tai kirjoita osoitteeseen {email}.",
   "chat.tooShort": "Kirjoita ainakin muutama sana.",
   "chat.faq.q": "Mitä haluat tietää?",
-  "chat.faq.o": "Paljonko se maksaa?|Kauanko se kestää?|Kenelle sivusto kuuluu?|Paljonko ylläpito maksaa?|Haluan lähettää tarjouspyynnön"
+  "chat.faq.o": "Paljonko se maksaa?|Kauanko se kestää?|Kenelle sivusto kuuluu?|Paljonko ylläpito maksaa?|Haluan lähettää tarjouspyynnön",
+  "consent.text": "Saammeko mitata, miten käytät sivustoa? Google Analytics ja Microsoft Clarity (klikkauskartat ja sivulla liikkumisen tallennus) auttavat meitä parantamaan sitä. Ne eivät käynnisty ilman suostumustasi.",
+  "consent.yes": "Salli",
+  "consent.no": "Kiellä",
+  "consent.settings": "Mittauksen asetukset"
 }

@@ -247,5 +247,9 @@
   "chat.err": "Sending failed. Please try again or write to {email}.",
   "chat.tooShort": "Please write at least a few words.",
   "chat.faq.q": "What would you like to know?",
-  "chat.faq.o": "How much does it cost?|How long does it take?|Who owns the website?|What does hosting cost?|I want to enquire"
+  "chat.faq.o": "How much does it cost?|How long does it take?|Who owns the website?|What does hosting cost?|I want to enquire",
+  "consent.text": "May we measure how you use this website? Google Analytics and Microsoft Clarity (click maps and recordings of movement on the page) help us improve it. They do not start without your consent.",
+  "consent.yes": "Allow",
+  "consent.no": "Decline",
+  "consent.settings": "Measurement settings"
 }

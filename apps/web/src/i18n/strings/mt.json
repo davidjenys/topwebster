@@ -256,5 +256,9 @@
   "pricing.pages.many": "sa {n} paġna",
   "pricing.langs.two": "{n} lingwi",
   "pricing.langs.few": "{n} lingwi",
-  "pricing.langs.many": "{n} lingwa"
+  "pricing.langs.many": "{n} lingwa",
+  "consent.text": "Nistgħu nkejlu kif tuża s-sit? Google Analytics u Microsoft Clarity (mapep tal-klikks u reġistrazzjoni tal-moviment fil-paġna) jgħinuna ntejbuh. Ma jibdewx mingħajr il-kunsens tiegħek.",
+  "consent.yes": "Ippermetti",
+  "consent.no": "Irrifjuta",
+  "consent.settings": "Settings tal-kejl"
 }

@@ -12,7 +12,7 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "legal:check": "node scripts/legal-check.mjs",
     "test": "node --test test/*.test.mjs",
-    "e2e": "playwright test"
+    "e2e": "PUBLIC_GA_ID=G-TEST123 PUBLIC_CLARITY_ID=testclarity astro build --outDir dist-e2e --silent && playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

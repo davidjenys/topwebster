@@ -35,6 +35,13 @@ počítač (Chromium 1280 × 900), Android (Pixel 7, Chromium) a iPhone 15 (WebK
 | CHAT-06 | Poptávka odchází s jazykem stránky | Potvrzení ve dvou jazycích |
 | CHAT-07 | S otevřenou klávesnicí je panel jen ve viditelné části a web neprosvítá | Pod asistentem byl vidět web |
 | CHAT-08 | Každé pole kontaktu zůstane při psaní nad klávesnicí | Nalezeno testem CHAT-07 |
+| ANA-01 | Bez souhlasu se nenačte nic od Googlu ani Microsoftu | Nová funkce |
+| ANA-02 | Po souhlasu běží Google Analytics i Clarity, reklamní funkce vypnuté | Nová funkce |
+| ANA-03 | Souhlas jde odvolat v patičce, cookies měření zmizí | Nová funkce |
+| ANA-04 | Odeslaná poptávka se započítá bez osobních údajů, formulář a asistent jsou v záznamu skryté | Nová funkce |
+| ANA-05 | Stránka s nabídkou a smlouvou se neměří nikdy | Nová funkce |
+| ANA-06 | Lišta se vejde ve všech jazycích, tlačítka jsou stejně velká | Nová funkce |
+| ANA-07 | Stránky Cookies a Ochrana údajů odpovídají tomu, jestli se měří | Nová funkce |
 
 Texty hlídá `npm test`: velké „Vám/Vás“ v češtině, texty potvrzení pro všechny jazyky, úplný seznam úložiště v cookies.
 Jazyk a obsah potvrzovacích e-mailů hlídají testy v `apps/api`.

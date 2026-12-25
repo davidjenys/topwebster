@@ -1,0 +1,15 @@
+---
+// Souhlas s měřením. Obě tlačítka jsou stejně výrazná; skripty třetích stran načte až public/consent.js po souhlasu.
+import type { T } from '../i18n/t';
+import { ANALYTICS } from '../analytics.mjs';
+interface Props { t: T; lang: string }
+const { t, lang } = Astro.props;
+---
+<section id="consent" class="consent" aria-label={t('consent.settings')} data-ga={ANALYTICS.ga} data-clarity={ANALYTICS.clarity} hidden>
+  <p>{t('consent.text')} <a href={`/${lang}/cookies/`}>{t('legal.cookies')}</a></p>
+  <div class="consent-btns">
+    <button type="button" class="btn ghost" data-consent="no">{t('consent.no')}</button>
+    <button type="button" class="btn ghost" data-consent="yes">{t('consent.yes')}</button>
+  </div>
+</section>
+<script is:inline src="/consent.js" defer></script>

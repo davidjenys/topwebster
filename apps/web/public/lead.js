@@ -26,6 +26,7 @@
       status.textContent = msgs.ok;
       status.className = 'ok';
       f.reset();
+      document.dispatchEvent(new CustomEvent('tw:lead', { detail: 'form' }));
     } catch {
       if (pow) pow.reset();
       status.textContent = msgs.err;

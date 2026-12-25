@@ -24,7 +24,7 @@ const cfg = {
 };
 ---
 <div id="bw-chat" data-config={JSON.stringify(cfg)}>
-  <section id="bw-chat-panel" hidden aria-label={t('chat.title')}>
+  <section id="bw-chat-panel" data-clarity-mask="true" hidden aria-label={t('chat.title')}>
     <header>
       <strong>{t('chat.title')}</strong>
       <small>{t('chat.disclosure')} <a href={`/${lang}/ai-asistent/`}>{t('legal.ai')}</a></small>
