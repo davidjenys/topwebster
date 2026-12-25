@@ -1,4 +1,4 @@
-// Ukázka v hero: přepínání Člověk / Vyhledávač / AI (ARIA tabs). Jednou automaticky projde všechny pohledy,
+// Ukázka „jeden web, tři čtenáři“: přepínání Člověk / Vyhledávač / AI (ARIA tabs). Jednou automaticky projde všechny pohledy,
 // jakmile je vidět; první interakce automatiku zastaví. Bez automatiky při prefers-reduced-motion.
 (() => {
   const demo = document.getElementById('demo');

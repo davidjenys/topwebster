@@ -49,44 +49,6 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
       </p>
       <ul class="facts">{facts.map((f) => <li>{f}</li>)}</ul>
     </div>
-
-    <figure class="demo" id="demo">
-      <figcaption class="demo-cap">{t('hero.demo.label')}</figcaption>
-      <div class="demo-tabs" role="tablist" aria-label={t('hero.demo.label')}>
-        {tabs.map(([id, label], i) => (
-          <button type="button" role="tab" id={`tab-${id}`} aria-controls={`pane-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>
-        ))}
-      </div>
-
-      <div class="demo-pane pane-human" role="tabpanel" id="pane-human" aria-labelledby="tab-human">
-        <div class="mini-site">
-          <div class="mini-nav"><strong>{t('demo.site.name')}</strong><ul>{navItems.map((n) => <li>{n}</li>)}</ul></div>
-          <div class="mini-body">
-            <div>
-              <p class="mini-h">{t('demo.site.h')}</p>
-              <p class="mini-p">{t('demo.site.p')}</p>
-              <span class="mini-btn">{t('demo.site.cta')}</span>
-            </div>
-            <img class="mini-photo" src="/demo-kitchen.svg" alt="" width="320" height="220" decoding="async" />
-          </div>
-        </div>
-      </div>
-
-      <div class="demo-pane pane-google" role="tabpanel" id="pane-google" aria-labelledby="tab-google" hidden>
-        <p class="g-search"><span aria-hidden="true">⌕</span> {t('demo.google.q')}</p>
-        <div class="g-result">
-          <p class="g-crumb">{t('demo.google.crumb')}</p>
-          <p class="g-title">{t('demo.google.title')}</p>
-          <p class="g-desc">{t('demo.google.desc')}</p>
-          <p class="g-links">{gLinks.map((l) => <span>{l}</span>)}</p>
-        </div>
-      </div>
-
-      <div class="demo-pane pane-ai" role="tabpanel" id="pane-ai" aria-labelledby="tab-ai" hidden>
-        <p class="ai-q">{t('demo.ai.q')}</p>
-        <p class="ai-a">{t('demo.ai.a')}</p>
-      </div>
-    </figure>
   </section>
 
   <section id="sluzby" class="section" aria-labelledby="sluzby-h">
@@ -155,6 +117,47 @@ const tabs = [['human', t('hero.tab.human')], ['google', t('hero.tab.google')], 
   <Pricing t={t} lang={lang} />
   <Reviews t={t} lang={lang} />
   <Faq t={t} lang={lang} />
+  <section id="ukazka" class="section" aria-labelledby="ukazka-h">
+    <h2 id="ukazka-h">{t('hero.demo.label')}</h2>
+    <div class="demo" id="demo">
+      <div class="demo-tabs" role="tablist" aria-label={t('hero.demo.label')}>
+        {tabs.map(([id, label], i) => (
+          <button type="button" role="tab" id={`tab-${id}`} aria-controls={`pane-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>
+        ))}
+      </div>
+
+      <div class="demo-panes">
+      <div class="demo-pane pane-human" role="tabpanel" id="pane-human" aria-labelledby="tab-human">
+        <div class="mini-site">
+          <div class="mini-nav"><strong>{t('demo.site.name')}</strong><ul>{navItems.map((n) => <li>{n}</li>)}</ul></div>
+          <div class="mini-body">
+            <div>
+              <p class="mini-h">{t('demo.site.h')}</p>
+              <p class="mini-p">{t('demo.site.p')}</p>
+              <span class="mini-btn">{t('demo.site.cta')}</span>
+            </div>
+            <img class="mini-photo" src="/demo-kitchen.svg" alt="" width="320" height="220" decoding="async" />
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-pane pane-google" role="tabpanel" id="pane-google" aria-labelledby="tab-google" hidden>
+        <p class="g-search"><span aria-hidden="true">⌕</span> {t('demo.google.q')}</p>
+        <div class="g-result">
+          <p class="g-crumb">{t('demo.google.crumb')}</p>
+          <p class="g-title">{t('demo.google.title')}</p>
+          <p class="g-desc">{t('demo.google.desc')}</p>
+          <p class="g-links">{gLinks.map((l) => <span>{l}</span>)}</p>
+        </div>
+      </div>
+
+      <div class="demo-pane pane-ai" role="tabpanel" id="pane-ai" aria-labelledby="tab-ai" hidden>
+        <p class="ai-q">{t('demo.ai.q')}</p>
+        <p class="ai-a">{t('demo.ai.a')}</p>
+      </div>
+      </div>
+    </div>
+  </section>
   <LeadForm t={t} lang={lang} />
   <script is:inline src="/hero.js" defer></script>
 </Base>

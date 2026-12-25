@@ -58,7 +58,7 @@
   const say = (text, who = 'bot') => {
     const li = document.createElement('li');
     li.className = who;
-    li.textContent = text;
+    li.textContent = String(text).replace(/(^|[\s(„"])(\p{L})-(?=\p{L})/gu, '$1$2\u2060-\u2060'); // „e-shop“ se nesmí zalomit
     log.appendChild(li);
     pinTop = null;
     pin();

@@ -199,7 +199,7 @@ test('WEB-17 žádné slovo na webu se nedělí ani nepřesahuje buňku tabulky'
           const e = n.parentElement;
           if (!e.getClientRects().length || e.closest('script, style, pre, code, .sr-only') || /https?:|@/.test(e.textContent)) continue; // adresy se zalomit smějí
           // V hlavním nadpisu se nesmí zalomit ani za spojovníkem („MI-t“).
-          const word = e.closest('h1') ? /[\p{L}\p{M}\p{N}\u2060-]{2,}/gu : /[\p{L}\p{M}\p{N}]{2,}/gu;
+          const word = e.closest('h1') ? /[\p{L}\p{M}\p{N}\u2060-]{2,}/gu : /(?<![\p{L}\p{N}-])\p{L}\u2060?-\u2060?\p{L}+|\p{L}+\u2060?-\u2060?\p{L}(?!\p{L})|[\p{L}\p{M}\p{N}]{2,}/gu; // i „e-shop“
           for (const m of n.textContent.matchAll(word)) {
             const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
             const parts = [...r.getClientRects()].filter((q) => q.width > 0);
@@ -253,4 +253,27 @@ test('WEB-19 ve výběru jazyků je vidět všech 25 jazyků bez posouvání', a
     });
     expect(cut, `nevejde se při ${width} × ${height}`).toEqual([]);
   }
+});
+
+test('WEB-20 ukázka je na konci stránky a při přepnutí záložky nemění výšku', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // bez automatického střídání, záložky přepíná test
+  const bad = [];
+  for (const width of isPhone(info) ? [320, 393] : [768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    for (const l of LANGS) {
+      await page.goto(`/${l}/`);
+      const seen = [];
+      for (const id of ['human', 'google', 'ai']) {
+        await page.locator(`#tab-${id}`).click();
+        await expect(page.locator(`#pane-${id}`)).toBeVisible();
+        await expect(page.locator('.demo-pane:visible')).toHaveCount(1);
+        seen.push(await page.evaluate(() => `${Math.round(document.getElementById('demo').offsetHeight)}/${document.documentElement.scrollHeight}`));
+      }
+      if (new Set(seen).size > 1) bad.push(`${l} při ${width} px: ${seen.join(', ')}`);
+    }
+  }
+  expect(bad).toEqual([]);
+  const order = await page.locator('main section[id]').evaluateAll((x) => x.map((e) => e.id));
+  expect(order.slice(-2)).toEqual(['ukazka', 'poptavka']);
 });

@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { LOCALES } from './src/i18n/locales.mjs';
 import { SITE } from './src/site.mjs';
 import { readdirSync } from 'node:fs';
+import { keepShortHyphens } from './src/keep-hyphens.mjs';
 
 // Do sitemap jen jazyky s hotovým překladem (nepřeložené verze jsou noindex, ADR 0003).
 const translated = readdirSync(new URL('./src/i18n/strings/', import.meta.url)).map((f) => f.replace('.json', ''));
@@ -20,6 +21,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false }
   },
   integrations: [
+    keepShortHyphens(),
     sitemap({
       filter: (page) => {
         const m = new URL(page).pathname.match(/^\/([a-z]{2})\//);
